@@ -674,7 +674,7 @@
                 shirt: '#f472b6',
                 shorts: '#fce7f3',
                 shoes: '#ffffff',
-                hair: '#3f2305',
+                hair: '#6b3e26',
                 hatType: 'crown',
                 hp: 480,
                 speed: 250,
@@ -734,7 +734,7 @@
                 shirt: '#fef9c3',
                 shorts: '#ffffff',
                 shoes: '#fde047',
-                hair: '#2c1810',
+                hair: '#6b3e26',
                 hatType: 'halo',
                 hp: 490,
                 speed: 255,
@@ -936,6 +936,138 @@
             }
         }
 
+        const PIXEL_FONT_5X7 = {
+            '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+            '1': ['00100', '01100', '10100', '00100', '00100', '00100', '11111'],
+            '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+            '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+            '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+            '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+            '6': ['01110', '10000', '11110', '10001', '10001', '10001', '01110'],
+            '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+            '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+            '9': ['01110', '10001', '10001', '01111', '00001', '10001', '01110'],
+            'A': ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+            'D': ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+            'E': ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+            'F': ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+            'G': ['01110', '10001', '10000', '10111', '10001', '10001', '01110'],
+            'H': ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+            'I': ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+            'K': ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+            'O': ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+            'R': ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+            'S': ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+            'T': ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+            'Y': ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+            '!': ['01100', '01100', '01100', '01100', '01100', '00000', '01100'],
+            '.': ['00000', '00000', '00000', '00000', '00000', '01100', '01100'],
+            '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
+            ' ': ['000', '000', '000', '000', '000', '000', '000']
+        };
+
+        function drawPixelBannerText(c, text, cx, cy, pxSize, palette, shadowDepth = 2) {
+            const chars = String(text).toUpperCase().split('');
+            const spacing = 1;
+            const glyphs = chars.map(ch => PIXEL_FONT_5X7[ch] || PIXEL_FONT_5X7[' ']);
+            const totalCols = glyphs.reduce((acc, g, idx) => acc + g[0].length + (idx > 0 ? spacing : 0), 0);
+            const totalRows = 7;
+            const u = Math.max(2, Math.round(pxSize));
+            const startX = Math.round(cx - (totalCols * u) / 2);
+            const startY = Math.round(cy - (totalRows * u) / 2);
+
+            c.save();
+            c.imageSmoothingEnabled = false;
+
+            const forEachLitPixel = (fn) => {
+                let colOffset = 0;
+                for (let gi = 0; gi < glyphs.length; gi++) {
+                    const g = glyphs[gi];
+                    const gw = g[0].length;
+                    for (let r = 0; r < totalRows; r++) {
+                        const rowStr = g[r];
+                        for (let col = 0; col < gw; col++) {
+                            if (rowStr[col] === '1') {
+                                fn(colOffset + col, r);
+                            }
+                        }
+                    }
+                    colOffset += gw + spacing;
+                }
+            };
+
+            // 1. 街機立體像素陰影（右下方塊偏移）
+            c.fillStyle = palette.shadow || '#020617';
+            forEachLitPixel((gx, gy) => {
+                c.fillRect(
+                    startX + (gx + shadowDepth) * u,
+                    startY + (gy + shadowDepth) * u,
+                    u,
+                    u
+                );
+            });
+
+            // 2. 1-pixel 黑色粗框描邊
+            c.fillStyle = palette.outline || '#090d16';
+            forEachLitPixel((gx, gy) => {
+                const bx = startX + gx * u;
+                const by = startY + gy * u;
+                c.fillRect(bx - u, by, u * 3, u);
+                c.fillRect(bx, by - u, u, u * 3);
+                c.fillRect(bx - u, by - u, u * 3, u * 3);
+            });
+
+            // 3. 16-bit 復古分層色帶填充（頂部高光 → 主色 → 中深色 → 底部暗部）
+            const rowColors = [
+                palette.top || '#ffffff',
+                palette.upper || '#fef08a',
+                palette.mid || '#facc15',
+                palette.mid || '#facc15',
+                palette.lower || '#f97316',
+                palette.bottom || '#ea580c',
+                palette.deep || '#b91c1c'
+            ];
+            forEachLitPixel((gx, gy) => {
+                c.fillStyle = rowColors[gy] || palette.mid;
+                c.fillRect(startX + gx * u, startY + gy * u, u, u);
+            });
+
+            // 4. 頂部點狀高光光澤
+            if (palette.gloss) {
+                c.fillStyle = palette.gloss;
+                forEachLitPixel((gx, gy) => {
+                    if (gy === 0) {
+                        c.fillRect(startX + gx * u, startY + gy * u, Math.max(1, Math.floor(u * 0.65)), Math.max(1, Math.floor(u * 0.45)));
+                    }
+                });
+            }
+
+            c.restore();
+        }
+
+        function drawPixelBurstLines(c, cx, cy, halfW, halfH, u, colors) {
+            c.save();
+            c.imageSmoothingEnabled = false;
+            const bars = [
+                { y: -halfH + u * 2, len: u * 10, xOff: halfW + u * 3, color: colors[0] },
+                { y: 0, len: u * 14, xOff: halfW + u * 2, color: colors[1] },
+                { y: halfH - u * 2, len: u * 9, xOff: halfW + u * 4, color: colors[2] }
+            ];
+            bars.forEach(b => {
+                // 左側像素速度線
+                c.fillStyle = '#090d16';
+                c.fillRect(Math.round(cx - b.xOff - b.len - u), Math.round(cy + b.y - u), b.len + u * 2, u * 3);
+                c.fillStyle = b.color;
+                c.fillRect(Math.round(cx - b.xOff - b.len), Math.round(cy + b.y), b.len, u);
+                // 右側像素速度線
+                c.fillStyle = '#090d16';
+                c.fillRect(Math.round(cx + b.xOff - u), Math.round(cy + b.y - u), b.len + u * 2, u * 3);
+                c.fillStyle = b.color;
+                c.fillRect(Math.round(cx + b.xOff), Math.round(cy + b.y), b.len, u);
+            });
+            c.restore();
+        }
+
         function drawPixelAccessory(c, hatType, cx, topY, u, sideView = false) {
             const out = '#090d16';
             if (hatType === 'broccoli') {
@@ -1021,6 +1153,15 @@
                 pxBox(c, cx - 6, cy - 3, 12, 11, '#0a0c10', u, '#05070b');
                 px(c, cx - 5, cy + 1, 1, 5, '#334155', u);
                 px(c, cx + 4, cy + 1, 1, 5, '#334155', u);
+            } else if (fighter.id === 'jessie' || fighter.id === 'crystal') {
+                pxBox(c, cx - 6, cy - 3, 12, 11, '#6b3e26', u, '#3b1f10');
+                px(c, cx - 5, cy + 1, 1, 6, '#9c623e', u);
+                px(c, cx + 4, cy + 1, 1, 6, '#9c623e', u);
+            } else if (fighter.id === 'yan') {
+                // 甜蜜蜜阿昕頭像背後側綁短馬尾
+                pxBox(c, cx - 7, cy - 3, 3, 5, fighter.hair, u, '#090d16');
+                px(c, cx - 6, cy - 2, 1, 3, '#475569', u);
+                pxBox(c, cx - 5, cy - 3, 2, 2, '#f472b6', u, '#090d16');
             }
 
             pxBox(c, cx - 5, cy + 3, 10, 5, fighter.shirt, u);
@@ -1050,6 +1191,14 @@
                 px(c, cx + 3, cy - 2, 2, 9, '#0a0c10', u);
                 px(c, cx - 5, cy + 2, 1, 3, '#334155', u);
                 px(c, cx + 4, cy + 2, 1, 3, '#334155', u);
+            } else if (fighter.id === 'jessie' || fighter.id === 'crystal') {
+                pxBox(c, cx - 4, cy - 4, 8, 2, '#6b3e26', u, '#3b1f10');
+                px(c, cx - 2, cy - 4, 2, 1, '#a9714b', u);
+                px(c, cx + 1, cy - 4, 1, 1, '#8c5838', u);
+                px(c, cx - 5, cy - 2, 2, 10, '#6b3e26', u);
+                px(c, cx + 3, cy - 2, 2, 10, '#6b3e26', u);
+                px(c, cx - 5, cy + 2, 1, 4, '#a9714b', u);
+                px(c, cx + 4, cy + 2, 1, 4, '#a9714b', u);
             } else if (fighter.hatType !== 'broccoli') {
                 pxBox(c, cx - 4, cy - 4, 8, 2, fighter.hair, u);
                 px(c, cx - 4, cy - 2, 1, 1, fighter.hair, u);
@@ -1223,6 +1372,11 @@
             shakeTimer: 0,
             flashTimer: 0,
             hitStopTimer: 0,
+            countdownTimer: 0,
+            countdownLastSec: 0,
+            fightBannerTimer: 0,
+            koTimer: 0,
+            koDuration: 1.6,
             lastTime: 0
         };
 
@@ -2951,7 +3105,7 @@
             sfx.init();
             btnA.classList.add('pressed');
             const p1 = game.fighters[0];
-            if (!p1 || game.screen !== 'FIGHT') return;
+            if (!p1 || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
             const now = performance.now();
             lastAPressTime = now;
             if (now - lastBPressTime < 140) {
@@ -2966,7 +3120,7 @@
             sfx.init();
             btnB.classList.add('pressed');
             const p1 = game.fighters[0];
-            if (!p1 || game.screen !== 'FIGHT') return;
+            if (!p1 || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
             const now = performance.now();
             lastBPressTime = now;
             if (now - lastAPressTime < 140 || Math.abs(inputState.joyX) > 0.55) {
@@ -3002,7 +3156,7 @@
                 if (e.code === 'ArrowRight' || e.code === 'KeyD') registerHorizontalPulse(1);
             }
             const p1 = game.fighters[0];
-            if (!p1 || game.screen !== 'FIGHT') return;
+            if (!p1 || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
             if (e.code === 'KeyJ' || e.code === 'KeyZ') p1.triggerAttack(e.shiftKey || inputState.dash || inputState.dashGraceTimer > 0);
             if (e.code === 'KeyK' || e.code === 'KeyX' || e.code === 'Space') p1.triggerJump();
             if (e.code === 'KeyL' || e.code === 'KeyC') p1.triggerSpecial();
@@ -3146,6 +3300,10 @@
             game.particles = [];
             game.popups = [];
             game.cameraX = 120;
+            game.countdownTimer = 3.0;
+            game.countdownLastSec = 4;
+            game.fightBannerTimer = 0;
+            game.koTimer = 0;
             game.screen = 'FIGHT';
 
             drawFighterPortrait(document.getElementById('hud-p1-face'), p1Cfg);
@@ -3163,7 +3321,7 @@
             document.getElementById('battle-hud').classList.add('flex');
             document.getElementById('touch-controls').classList.remove('hidden');
 
-            spawnTextPopup(590, 120, 0.5, `STAGE ${game.arcadeStage} ・ FIGHT!`, '#facc15');
+            // 開戰前 3 秒倒數結束後顯示 FIGHT!
         }
 
         function showModal(badge, title, desc, primaryLabel, onPrimary) {
@@ -3685,6 +3843,24 @@
                 pxBox(ctx, -6, -29, 5, 10, hairColor, u);
                 pxBox(ctx, -7 + hairSway, -19, 5, 8, hairColor, u);
                 px(ctx, -5 + hairSway, -18, 1, 5, hairSheen, u);
+            } else if (cfg.id === 'jessie' || cfg.id === 'crystal') {
+                const isActionSway = cfg.id === 'jessie' ? isJessieFlowerMagic : (f.state === 'DASH');
+                const hairSway = isMoving ? (walkFrame % 2 === 1 ? -2 : -1) : ((!f.isGrounded || isActionSway) ? -2 : 0);
+                pxBox(ctx, -6, -29, 5, 11, hairColor, u, '#3b1f10');
+                pxBox(ctx, -7 + hairSway, -18, 5, 10, hairColor, u, '#3b1f10');
+                px(ctx, -5 + hairSway, -24, 1, 6, '#a9714b', u);
+                px(ctx, -5 + hairSway, -17, 1, 7, '#a9714b', u);
+            } else if (cfg.id === 'yan') {
+                // 甜蜜蜜阿昕：俐落短馬尾（粉紅髮圈＋隨跑跳輕微擺動的短馬尾）
+                const tailSway = isMoving ? (walkFrame % 2 === 1 ? -2 : -1) : ((!f.isGrounded || isYanFlashbangGun) ? -2 : 0);
+                // 粉紅髮圈結點
+                pxBox(ctx, -6, -28, 2, 3, '#f472b6', u, '#090d16');
+                px(ctx, -6, -27, 1, 1, '#fef08a', u);
+                // 短馬尾主體（及頸／肩上長度）
+                pxBox(ctx, -9 + Math.round(tailSway * 0.5), -28, 3, 5, hairColor, u, '#090d16');
+                px(ctx, -8 + Math.round(tailSway * 0.5), -27, 1, 3, hairSheen, u);
+                // 短馬尾髮尾尖端
+                pxBox(ctx, -9 + tailSway, -23, 2, 3, hairColor, u, '#090d16');
             }
             pxBox(ctx, -4, -21, 9, 10, shirtColor, u);
             if (isHulk) {
@@ -3712,6 +3888,12 @@
                 pxBox(ctx, -6, -28, 3, 8, hairColor, u);
                 px(ctx, -2, -28, 2, 11, hairColor, u);
                 px(ctx, -2, -24, 1, 4, hairSheen, u);
+            } else if (cfg.id === 'jessie' || cfg.id === 'crystal') {
+                pxBox(ctx, -5, -31, 10, 3, hairColor, u, '#3b1f10');
+                px(ctx, -2, -31, 3, 1, '#a9714b', u);
+                pxBox(ctx, -6, -28, 3, 9, hairColor, u, '#3b1f10');
+                px(ctx, -2, -28, 2, 13, hairColor, u);
+                px(ctx, -2, -25, 1, 7, '#a9714b', u);
             } else if (cfg.hatType !== 'broccoli') {
                 pxBox(ctx, -4, -31, 9, 3, hairColor, u);
                 px(ctx, -4, -28, 2, 2, hairColor, u);
@@ -5049,7 +5231,90 @@
             const h = viewH;
 
             if (game.screen === 'FIGHT') {
-                if (game.hitStopTimer > 0) {
+                if (game.fightBannerTimer > 0) {
+                    game.fightBannerTimer = Math.max(0, game.fightBannerTimer - rawDt);
+                }
+                if (game.countdownTimer > 0) {
+                    game.countdownTimer = Math.max(0, game.countdownTimer - rawDt);
+                    const sec = Math.ceil(game.countdownTimer);
+                    if (sec > 0 && sec !== game.countdownLastSec) {
+                        game.countdownLastSec = sec;
+                        sfx.tone(520 + (3 - sec) * 90, 440 + (3 - sec) * 80, 0.14, 'triangle', 0.18);
+                    } else if (game.countdownTimer <= 0 && game.countdownLastSec !== 0) {
+                        game.countdownLastSec = 0;
+                        game.fightBannerTimer = 0.75;
+                        sfx.special();
+                    }
+                    // 倒數期間角色保持待機呼吸動畫，不可移動或攻擊
+                    game.fighters.forEach(f => {
+                        if (f) f.animTime += rawDt * 8;
+                    });
+                    const p1 = game.fighters[0];
+                    const p2 = game.fighters[1];
+                    if (p1 && p2) {
+                        const midX = (p1.x + p2.x) * 0.5 - w * 0.5;
+                        const clampedCam = Math.max(0, Math.min(game.worldWidth - w, midX));
+                        game.cameraX += (clampedCam - game.cameraX) * Math.min(1, rawDt * 8);
+                    }
+                    updateHUD();
+                } else if (game.koTimer > 0) {
+                    game.koTimer = Math.max(0, game.koTimer - rawDt);
+                    const slowDt = rawDt * 0.35;
+                    game.fighters.forEach(f => {
+                        if (!f) return;
+                        f.animTime += slowDt * 8;
+                        if (f.y > 0 || f.vy > 0) {
+                            f.y += f.vy * slowDt;
+                            f.vy -= 1480 * slowDt;
+                            if (f.y <= 0) {
+                                f.y = 0;
+                                f.vy = 0;
+                            }
+                        }
+                        if (f.state === 'KNOCKDOWN') {
+                            f.x = Math.max(55, Math.min(game.worldWidth - 55, f.x + f.vx * slowDt));
+                            f.vx *= Math.pow(0.08, slowDt);
+                        }
+                    });
+                    updateHUD();
+                    if (game.koTimer <= 0) {
+                        const p1 = game.fighters[0];
+                        const p2 = game.fighters[1];
+                        game.screen = 'END';
+                        if (p1 && p2) {
+                            if (p1.hp > 0) {
+                                if (game.mode === 'arcade' && game.arcadeStage < 5) {
+                                    showModal(
+                                        `STAGE ${game.arcadeStage} CLEAR!`,
+                                        `擊敗 ${p2.cfg.name}！`,
+                                        `準備進入第 ${game.arcadeStage + 1} 關，下一位對手：${game.arcadeOpponents[game.arcadeStage].name}`,
+                                        `挑戰第 ${game.arcadeStage + 1} 關`,
+                                        () => {
+                                            game.arcadeStage += 1;
+                                            spawnStageCombatants();
+                                        }
+                                    );
+                                } else {
+                                    showModal(
+                                        'CHAMPION ・ K.O.!',
+                                        `${p1.cfg.name} 稱霸跑界擂台！`,
+                                        game.mode === 'arcade' ? '恭喜連破 5 關，成為 GPO 跑界格鬥總冠軍！' : `成功撃倒 ${p2.cfg.name}！`,
+                                        '再戰一場',
+                                        startMatch
+                                    );
+                                }
+                            } else {
+                                showModal(
+                                    'K.O. ・ 體力耗盡',
+                                    `${p2.cfg.name} 獲勝`,
+                                    '試吓善用雙推搖桿衝刺重擊同前＋A＋B氣功波反擊！',
+                                    '重新挑戰',
+                                    startMatch
+                                );
+                            }
+                        }
+                    }
+                } else if (game.hitStopTimer > 0) {
                     game.hitStopTimer -= rawDt;
                 } else {
                     const dt = rawDt;
@@ -5665,39 +5930,12 @@
                         game.cameraX += (clampedCam - game.cameraX) * Math.min(1, dt * 8);
                     }
 
-                    if (p1 && p2 && (p1.hp <= 0 || p2.hp <= 0)) {
+                    if (p1 && p2 && (p1.hp <= 0 || p2.hp <= 0) && game.koTimer <= 0) {
                         sfx.ko();
-                        game.screen = 'END';
-                        if (p1.hp > 0) {
-                            if (game.mode === 'arcade' && game.arcadeStage < 5) {
-                                showModal(
-                                    `STAGE ${game.arcadeStage} CLEAR!`,
-                                    `擊敗 ${p2.cfg.name}！`,
-                                    `準備進入第 ${game.arcadeStage + 1} 關，下一位對手：${game.arcadeOpponents[game.arcadeStage].name}`,
-                                    `挑戰第 ${game.arcadeStage + 1} 關`,
-                                    () => {
-                                        game.arcadeStage += 1;
-                                        spawnStageCombatants();
-                                    }
-                                );
-                            } else {
-                                showModal(
-                                    'CHAMPION ・ K.O.!',
-                                    `${p1.cfg.name} 稱霸跑界擂台！`,
-                                    game.mode === 'arcade' ? '恭喜連破 5 關，成為 GPO 跑界格鬥總冠軍！' : `成功撃倒 ${p2.cfg.name}！`,
-                                    '再戰一場',
-                                    startMatch
-                                );
-                            }
-                        } else {
-                            showModal(
-                                'K.O. ・ 體力耗盡',
-                                `${p2.cfg.name} 獲勝`,
-                                '試吓善用雙推搖桿衝刺重擊同前＋A＋B氣功波反擊！',
-                                '重新挑戰',
-                                startMatch
-                            );
-                        }
+                        game.koTimer = game.koDuration;
+                        game.shakeTimer = 0.35;
+                        game.flashTimer = 0.22;
+                        resetJoystick();
                     }
                 }
                 updateHUD();
@@ -5832,6 +6070,105 @@
                 ctx.save();
                 ctx.fillStyle = `rgba(255, 245, 250, ${Math.min(0.45, game.flashTimer * 2.8)})`;
                 ctx.fillRect(0, 0, w, h);
+                ctx.restore();
+            }
+
+            // 戰鬥開始前 3 秒倒數畫面（16-bit Pixel Art 風格）
+            if (game.screen === 'FIGHT' && game.countdownTimer > 0) {
+                const sec = Math.ceil(game.countdownTimer);
+                const frac = game.countdownTimer - Math.floor(game.countdownTimer); // 1 -> 0
+                const steppedScale = frac > 0.72 ? 1.32 : (frac > 0.48 ? 1.14 : 1.0);
+                const baseUnit = Math.max(8, Math.round(Math.min(w, h) / 36));
+                const numUnit = Math.round(baseUnit * steppedScale);
+                const titleUnit = Math.max(3, Math.round(baseUnit * 0.34));
+                const cx = Math.round(w * 0.5);
+                const cy = Math.round(h * 0.47);
+
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
+                ctx.fillRect(0, 0, w, h);
+
+                // 像素關卡準備標題
+                const stageTitle = game.mode === 'arcade' ? `STAGE ${game.arcadeStage} - READY` : 'READY';
+                drawPixelBannerText(ctx, stageTitle, cx, cy - numUnit * 5.2, titleUnit, {
+                    top: '#ffffff',
+                    upper: '#e0f2fe',
+                    mid: '#38bdf8',
+                    lower: '#0284c7',
+                    bottom: '#0369a1',
+                    deep: '#1e3a8a',
+                    outline: '#090d16',
+                    shadow: '#020617',
+                    gloss: '#ffffff'
+                }, 1);
+
+                // 像素大數字 3 -> 2 -> 1
+                drawPixelBannerText(ctx, String(sec), cx, cy + numUnit * 0.4, numUnit, {
+                    top: '#ffffff',
+                    upper: '#fef08a',
+                    mid: '#facc15',
+                    lower: '#f59e0b',
+                    bottom: '#ea580c',
+                    deep: '#b91c1c',
+                    outline: '#090d16',
+                    shadow: '#020617',
+                    gloss: '#ffffff'
+                }, 2);
+                ctx.restore();
+            } else if (game.screen === 'FIGHT' && game.fightBannerTimer > 0) {
+                const t = game.fightBannerTimer / 0.75;
+                const steppedScale = t > 0.78 ? 1.2 : 1.0;
+                const baseUnit = Math.max(7, Math.round(Math.min(w, h) / 42));
+                const fightUnit = Math.round(baseUnit * steppedScale);
+                const cx = Math.round(w * 0.5);
+                const cy = Math.round(h * 0.46);
+
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                ctx.globalAlpha = Math.min(1, t * 2.4);
+
+                drawPixelBurstLines(ctx, cx, cy, fightUnit * 19, fightUnit * 4, Math.max(3, Math.round(fightUnit * 0.5)), ['#fef08a', '#f97316', '#ef4444']);
+                drawPixelBannerText(ctx, 'FIGHT!', cx, cy, fightUnit, {
+                    top: '#ffffff',
+                    upper: '#fef08a',
+                    mid: '#facc15',
+                    lower: '#f97316',
+                    bottom: '#ef4444',
+                    deep: '#991b1b',
+                    outline: '#090d16',
+                    shadow: '#020617',
+                    gloss: '#ffffff'
+                }, 2);
+                ctx.restore();
+            }
+
+            // 戰鬥結束 K.O.! 畫面（16-bit Pixel Art 風格）
+            if (game.screen === 'FIGHT' && game.koTimer > 0) {
+                const elapsed = game.koDuration - game.koTimer;
+                const steppedScale = elapsed < 0.1 ? 1.42 : (elapsed < 0.2 ? 1.18 : 1.0);
+                const baseUnit = Math.max(9, Math.round(Math.min(w, h) / 34));
+                const koUnit = Math.round(baseUnit * steppedScale);
+                const cx = Math.round(w * 0.5);
+                const cy = Math.round(h * 0.46);
+
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.36)';
+                ctx.fillRect(0, 0, w, h);
+
+                drawPixelBurstLines(ctx, cx, cy, koUnit * 15, koUnit * 4, Math.max(3, Math.round(koUnit * 0.5)), ['#fef08a', '#ef4444', '#f97316']);
+                drawPixelBannerText(ctx, 'K.O.!', cx, cy, koUnit, {
+                    top: '#ffffff',
+                    upper: '#fef08a',
+                    mid: '#fb923c',
+                    lower: '#ef4444',
+                    bottom: '#dc2626',
+                    deep: '#7f1d1d',
+                    outline: '#090d16',
+                    shadow: '#020617',
+                    gloss: '#ffffff'
+                }, 2);
                 ctx.restore();
             }
 
@@ -5988,6 +6325,9 @@
             resetJoystick();
             inputState.keys = {};
             game.screen = 'SELECT';
+            game.countdownTimer = 0;
+            game.fightBannerTimer = 0;
+            game.koTimer = 0;
             game.fighters = [];
             game.cheerleaders = [];
             game.projectiles = [];
