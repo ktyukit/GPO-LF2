@@ -1446,6 +1446,8 @@
                 this.runTime = 0;
                 this.dashBufferTimer = 0;
                 this.dashDustTimer = 0;
+                this.postBlinkTimer = 0;
+                this.postBlinkFacing = 0;
                 this.superArmor = false;
             }
 
@@ -1587,16 +1589,24 @@
                             spawnHitSparks(oldX, oldY + 42, oldZ, '#fbcfe8', 16);
 
                             if (target) {
-                                const behindX = target.x - target.facing * 64;
-                                this.x = Math.max(58, Math.min(game.worldWidth - 58, behindX));
+                                // 瞬移至對手背後 54px（處於普攻範圍內，且不會即時觸發對手轉身）
+                                const behindX = target.x - target.facing * 54;
+                                const clampedX = Math.max(55, Math.min(game.worldWidth - 55, behindX));
+                                this.x = clampedX;
                                 this.zNorm = Math.max(0.05, Math.min(0.95, target.zNorm));
-                                this.facing = target.x >= this.x ? 1 : -1;
+                                // 面向對手背部（若因貼牆令 X 與對手重疊，則保持與對手同向以朝向其背部方向）
+                                this.facing = target.x === this.x ? target.facing : (target.x > this.x ? 1 : -1);
+                                // 短暫鎖定朝向，避免殘留的衝刺方向輸入令 Crystal 瞬移後立即轉走
+                                this.postBlinkTimer = 0.28;
+                                this.postBlinkFacing = this.facing;
                             } else {
                                 this.x = Math.max(58, Math.min(game.worldWidth - 58, this.x + this.facing * 240));
                             }
 
                             this.vx = 0;
                             this.vz = 0;
+                            this.runTime = 0;
+                            this.dashBufferTimer = 0;
                             this.invulnTimer = Math.max(this.invulnTimer, 0.25);
                             this.state = 'IDLE';
                             sfx.tone(680, 1280, 0.14, 'sine', 0.16);
@@ -2612,6 +2622,7 @@
                 if (this.muzzleFlashTimer > 0) this.muzzleFlashTimer = Math.max(0, this.muzzleFlashTimer - dt);
                 if (this.specialCooldown > 0) this.specialCooldown = Math.max(0, this.specialCooldown - dt);
                 if (this.dashCooldown > 0) this.dashCooldown = Math.max(0, this.dashCooldown - dt);
+                if (this.postBlinkTimer > 0) this.postBlinkTimer = Math.max(0, this.postBlinkTimer - dt);
 
                 if (this.isSummon && this.summonLife > 0) {
                     this.summonLife -= dt;
@@ -2817,9 +2828,15 @@
                         }
                     }
                 } else {
-                    const moveX = inputDir.x;
+                    let moveX = inputDir.x;
                     const moveZ = inputDir.z;
-                    if (Math.abs(moveX) > 0.12) {
+                    if (this.postBlinkTimer > 0 && this.postBlinkFacing !== 0) {
+                        this.facing = this.postBlinkFacing;
+                        // 瞬移後短時間內忽略反方向殘留搖桿／按鍵，避免背對對手走開
+                        if (Math.sign(moveX) === -this.postBlinkFacing) {
+                            moveX = 0;
+                        }
+                    } else if (Math.abs(moveX) > 0.12) {
                         this.facing = moveX > 0 ? 1 : -1;
                     }
 
