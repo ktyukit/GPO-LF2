@@ -70,6 +70,14 @@
         }
 
         /* 完整內置等價 Tailwind 排版與樣式類別（零外部依賴） */
+        .w-3 { width: 0.75rem; }
+        .h-3 { height: 0.75rem; }
+        .w-3\.5 { width: 0.875rem; }
+        .h-3\.5 { height: 0.875rem; }
+        .overflow-y-auto { overflow-y: auto; }
+        .max-h-\[90vh\] { max-height: 90vh; }
+        .pr-1 { padding-right: 0.25rem; }
+
         .hidden { display: none !important; }
         .flex { display: flex; }
         .inline-flex { display: inline-flex; }
@@ -94,6 +102,7 @@
         .z-20 { z-index: 20; }
         .z-30 { z-index: 30; }
         .z-40 { z-index: 40; }
+        .z-50 { z-index: 50; }
         .pointer-events-none { pointer-events: none; }
         .pointer-events-auto { pointer-events: auto; }
         .select-none { user-select: none; -webkit-user-select: none; }
@@ -342,9 +351,30 @@
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .whitespace-nowrap { white-space: nowrap !important; }
+        #screen-select button { white-space: nowrap; }
+        #screen-select button > span, #screen-select button > canvas { flex-shrink: 0; }
+
     </style>
 </head>
 <body>
+
+        <!-- 遊戲前導畫面（不強制打橫＋彈出輸入暱稱訊息框，輸入後才進入遊戲選單） -->
+    <div id="screen-entry" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/92 backdrop-blur-md p-4" style="z-index: 50; touch-action: auto; user-select: auto; -webkit-user-select: auto;">
+        <div class="glass rounded-3xl p-5 max-w-sm w-full text-center flex flex-col gap-3 border-amber-400/70 shadow-2xl" style="touch-action: auto; user-select: auto; -webkit-user-select: auto;">
+            <div class="font-tech text-xs font-black text-amber-300 tracking-widest uppercase">GPO 齊打交</div>
+            <h2 class="text-xl font-black text-white">歡迎來到 GPO 齊打交</h2>
+            <p class="text-xs text-slate-200 leading-relaxed">
+                請輸入你的出戰暱稱進入遊戲選單<br>
+                ⚠️ <span class="text-amber-300 font-black">暱稱一經鎖定便不能更改</span>
+            </p>
+            <input id="entry-nick-input" type="text" maxlength="16" placeholder="輸入你的暱稱（最多16字）" style="touch-action: auto; user-select: text; -webkit-user-select: text;" class="w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
+            <div id="entry-nick-error" class="text-[11px] font-bold text-rose-300 min-h-[1rem]"></div>
+            <button id="btn-entry-nick-confirm" type="button" style="touch-action: manipulation;" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg active:scale-95">
+                進入遊戲選單
+            </button>
+        </div>
+    </div>
 
     <div id="game-viewport">
     <canvas id="battle-canvas"></canvas>
@@ -380,7 +410,7 @@
             <div class="flex flex-col items-center gap-1 shrink-0">
                 <div class="glass rounded-xl px-2.5 py-1 text-center border-amber-400/60">
                     <div id="hud-stage-label" class="font-tech text-[10px] sm:text-xs font-black text-amber-300">STAGE 1 / 5</div>
-                    <div id="hud-combo-label" class="font-tech text-[10px] font-bold text-cyan-200">中環郵政總局 1/F 大堂</div>
+                    <div id="hud-combo-label" class="font-tech text-[10px] font-bold text-cyan-200">GPO 1/F大堂</div>
                 </div>
                 <button id="btn-pause" type="button" style="touch-action: manipulation;" class="pointer-events-auto glass rounded-xl px-3.5 py-1.5 text-xs font-black text-amber-200 border-amber-400/70 shadow-md active:scale-95 transition">
                     ⏸ 暫停
@@ -427,23 +457,37 @@
     </div>
 
     <!-- 選角主畫面（橫屏緊湊佈局） -->
-    <div id="screen-select" class="fixed inset-0 z-30 flex flex-col justify-between p-2.5 sm:p-4 bg-slate-950/88 backdrop-blur-md">
+    <div id="screen-select" class="hidden fixed inset-0 z-30 flex flex-col justify-between p-2.5 sm:p-4 bg-slate-950/88 backdrop-blur-md">
         <!-- 頂部標題與模式切換 -->
         <div class="flex items-center justify-between gap-2 max-w-5xl mx-auto w-full shrink-0">
-            <div>
-                <div class="text-[10px] font-tech font-black text-amber-300 tracking-widest">LITTLE FIGHTER 2 STYLE ・ 2.5D ACTION</div>
-                <h1 class="text-lg sm:text-2xl font-black text-white leading-tight">GPO 齊打交</h1>
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+                <div>
+                    <div class="text-[10px] font-tech font-black text-amber-300 tracking-widest">LITTLE FIGHTER 2 STYLE ・ 2.5D ACTION</div>
+                    <h1 class="text-lg sm:text-2xl font-black text-white leading-tight">GPO 齊打交</h1>
+                </div>
+                <div id="select-nickname-badge" class="glass border-cyan-400/70 bg-slate-900/80 rounded-xl px-2.5 py-1 text-xs font-black text-cyan-200 truncate max-w-[160px] sm:max-w-[200px]">
+                    👤 暱稱：未設定
+                </div>
+                <div id="inline-nickname-box" class="inline-flex items-center gap-1 shrink-0">
+                    <input id="inline-nick-input" type="text" maxlength="16" placeholder="輸入暱稱（鎖定後不可改）" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 154px;" class="rounded-lg px-2 py-1 text-[11px] font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
+                    <button id="btn-inline-nick-lock" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-1 text-[11px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 active:scale-95 transition">
+                        鎖定
+                    </button>
+                </div>
             </div>
-            <div class="flex items-center gap-1.5">
-                <button type="button" data-mode="arcade" class="mode-btn glass border-amber-400 bg-cyan-900/60 rounded-xl px-2.5 py-1.5 text-xs font-black text-amber-300">
+            <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
+                <button type="button" data-mode="arcade" class="mode-btn glass border-amber-400 bg-cyan-900/60 rounded-xl px-2.5 py-1.5 text-xs font-black text-amber-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                     1 vs 1 模式
                 </button>
                 <button id="btn-boss-mode" type="button" disabled aria-disabled="true" class="glass border-slate-700 bg-slate-900/70 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-500 grayscale opacity-55 cursor-not-allowed pointer-events-none select-none inline-flex items-center gap-1.5">
                     <canvas id="boss-icon-canvas" width="32" height="32" class="w-5 h-5 rounded-md bg-slate-950 border border-slate-600 shrink-0"></canvas>
                     <span>Boss關卡</span>
                 </button>
-                <div class="glass border-emerald-400/70 rounded-xl px-2.5 py-1.5 text-xs font-black text-emerald-200">
-                    📮 場地：中環郵政總局 1/F 大堂
+                <button id="btn-open-leaderboard" type="button" style="touch-action: manipulation;" class="glass border-amber-400/80 bg-amber-400/15 rounded-xl px-2.5 py-1.5 text-xs font-black text-amber-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition">
+                    🏆 龍虎榜
+                </button>
+                <div class="glass border-emerald-400/70 rounded-xl px-2.5 py-1.5 text-xs font-black text-emerald-200 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                    📮 場地：GPO 1/F大堂
                 </div>
             </div>
         </div>
@@ -451,7 +495,7 @@
         <!-- 13 位跑手橫向選角列 -->
         <div class="max-w-5xl mx-auto w-full shrink-0">
             <div class="flex items-center justify-between px-1 mb-1">
-                <span class="text-[11px] font-black text-cyan-300">選擇出戰跑手（12 位可用・1 位 Coming soon）</span>
+                <span class="text-[11px] font-black text-cyan-300">選擇出戰角色（12 位可用・1 位 Coming soon）</span>
                 <span id="select-counter" class="font-tech text-[11px] font-bold text-amber-300">1 / 13</span>
             </div>
             <div id="char-roster-scroll" class="no-scrollbar flex items-center gap-2 overflow-x-auto py-1 px-1"></div>
@@ -495,6 +539,42 @@
             </button>
         </div>
     </div>
+
+    <!-- 方案B 龍虎榜彈窗 -->
+    <div id="screen-leaderboard" class="hidden fixed inset-0 z-40 items-center justify-center bg-slate-950/88 backdrop-blur-md p-1.5 sm:p-2.5">
+        <div class="glass rounded-2xl p-4 sm:p-5 w-full h-full flex flex-col gap-2.5 shadow-2xl" style="border-radius: 16px; max-width: 96vw; max-height: 95vh; border-width: 2px; border-color: #fb923c; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35), 0 25px 50px -12px rgba(0, 0, 0, 0.45);">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0 flex-1">
+                    <div class="font-tech text-[10px] font-black text-amber-300 tracking-widest">ARCADE SCORE RANKING ・ TOP 20</div>
+                    <h2 class="text-sm sm:text-lg font-black text-white whitespace-nowrap">🏆 GPO 齊打交 龍虎榜（綜合評分制）</h2>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
+                    <button id="btn-lb-refresh" type="button" aria-label="重新整理" title="重新整理" style="touch-action: manipulation;" class="glass rounded-xl p-1.5 text-cyan-200 border-cyan-400/50 active:scale-95 inline-flex items-center justify-center">
+                        <svg id="lb-refresh-icon" width="14" height="14" style="width:14px;height:14px;min-width:14px;max-width:14px;min-height:14px;max-height:14px;" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                            <polyline points="21 3 21 9 15 9"></polyline>
+                        </svg>
+                    </button>
+                    <button id="btn-lb-close" type="button" aria-label="關閉" title="關閉" style="touch-action: manipulation;" class="glass rounded-xl p-1.5 text-amber-200 border-amber-400/70 active:scale-95 inline-flex items-center justify-center">
+                        <svg id="lb-close-icon" width="14" height="14" style="width:14px;height:14px;min-width:14px;max-width:14px;min-height:14px;max-height:14px;" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-[11px] bg-slate-900/70 border border-slate-700 rounded-xl px-3 py-1.5 shrink-0">
+                <div id="lb-player-info" class="font-bold text-cyan-200">角色暱稱：未設定（首次上榜時鎖定）</div>
+                <div class="font-tech text-[10px] text-amber-300 shrink-0">通關＋血量＋速度</div>
+            </div>
+
+            <div id="lb-status-msg" class="text-center text-xs font-bold text-amber-200 py-1 shrink-0">正在讀取龍虎榜資料...</div>
+
+            <div id="lb-list-container" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-1"></div>
+        </div>
+    </div>
+
     </div>
 
     <script>
@@ -891,7 +971,7 @@
         const STAGES = [
             {
                 id: 'gpo_hall',
-                name: '中環郵政總局 1/F 大堂',
+                name: 'GPO 1/F大堂',
                 skyTop: '#d6d3c8',
                 skyBot: '#c7c2b2',
                 groundTop: '#d4cfc3',
@@ -1340,6 +1420,8 @@
         tryLockLandscape(false);
 
         window.addEventListener('pointerdown', () => {
+            const entryEl = document.getElementById('screen-entry');
+            if (entryEl && !entryEl.classList.contains('hidden')) return;
             if (!hasTriedNativeLock && isVirtualLandscape) {
                 hasTriedNativeLock = true;
                 tryLockLandscape(true);
@@ -1377,6 +1459,13 @@
             fightBannerTimer: 0,
             koTimer: 0,
             koDuration: 1.6,
+            stageCombatTime: 0,
+            totalCombatTime: 0,
+            totalScore: 0,
+            stageClears: 0,
+            hpPctSum: 0,
+            stageScored: false,
+            lastRunSummary: null,
             lastTime: 0
         };
 
@@ -3027,6 +3116,471 @@
 
         /**
          * ============================================================================
+         * 4B. 方案 B 綜合戰鬥總分計分器 ＋ Google Sheet 龍虎榜連線
+         * ============================================================================
+         */
+        const LEADERBOARD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzM1QHkh6qtCgq4Hq3em69aRhSRlO0Hx6RHwnHPE6dmdlawAB7tNPmJ_mqrFzKYGq0YHA/exec';
+        const LB_PLAYER_ID_KEY = 'gpo_fight_player_id_v1';
+        const LB_NICKNAME_KEY = 'gpo_fight_nickname_v1';
+        const LB_CACHE_KEY = 'gpo_fight_lb_cache_v1';
+
+        function getOrCreatePlayerId() {
+            try {
+                let pid = localStorage.getItem(LB_PLAYER_ID_KEY);
+                if (!pid) {
+                    pid = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+                    localStorage.setItem(LB_PLAYER_ID_KEY, pid);
+                }
+                return pid;
+            } catch (_) {
+                return 'p_guest_' + Date.now().toString(36);
+            }
+        }
+
+        function getSavedNickname() {
+            try {
+                return (localStorage.getItem(LB_NICKNAME_KEY) || '').trim();
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function saveLockedNickname(name) {
+            const clean = String(name || '').trim().slice(0, 16);
+            if (!clean) return '';
+            try {
+                localStorage.setItem(LB_NICKNAME_KEY, clean);
+            } catch (_) {}
+            return clean;
+        }
+
+        function computeRankGrade(score, stageClears, totalStages) {
+            if (stageClears >= totalStages && score >= 12000) return 'S';
+            if (stageClears >= totalStages && score >= 9000) return 'A';
+            if (score >= 5000 || stageClears >= 3) return 'B';
+            return 'C';
+        }
+
+        function resetRunScoreState() {
+            game.stageCombatTime = 0;
+            game.totalCombatTime = 0;
+            game.totalScore = 0;
+            game.stageClears = 0;
+            game.hpPctSum = 0;
+            game.stageScored = false;
+            game.lastRunSummary = null;
+        }
+
+        function settleStageVictory(p1) {
+            if (game.stageScored || !p1) return;
+            game.stageScored = true;
+
+            const totalStages = game.mode === 'arcade' ? 5 : 1;
+            const hpRatio = Math.max(0, Math.min(1, p1.hp / Math.max(1, p1.maxHp)));
+            const hpPct = Math.round(hpRatio * 100);
+            const clearPoints = 1000;
+            const hpPoints = Math.round(hpRatio * 1000);
+            const perfectBonus = hpPct >= 100 ? 500 : 0;
+            const speedBonus = Math.max(0, Math.round((60 - Math.min(60, game.stageCombatTime)) * 15));
+            let stagePoints = clearPoints + hpPoints + perfectBonus + speedBonus;
+
+            game.stageClears += 1;
+            game.hpPctSum += hpPct;
+            game.totalCombatTime += game.stageCombatTime;
+
+            const isFinalClear = game.mode === 'arcade' ? (game.arcadeStage >= totalStages) : true;
+            const fullClearBonus = (game.mode === 'arcade' && isFinalClear) ? 2000 : 0;
+            stagePoints += fullClearBonus;
+            game.totalScore += stagePoints;
+
+            const avgHpPct = Math.round(game.hpPctSum / Math.max(1, game.stageClears));
+            const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages);
+
+            game.lastRunSummary = {
+                charId: p1.cfg.id,
+                charName: p1.cfg.name,
+                score: game.totalScore,
+                lastStagePoints: stagePoints,
+                rankGrade,
+                stageCleared: `${game.stageClears}/${totalStages}`,
+                totalTime: Number(game.totalCombatTime.toFixed(1)),
+                avgHpPct: `${avgHpPct}%`,
+                isRunFinished: isFinalClear
+            };
+        }
+
+        function buildDefeatRunSummary(p1) {
+            const totalStages = game.mode === 'arcade' ? 5 : 1;
+            const finalTime = game.totalCombatTime + game.stageCombatTime;
+            const avgHpPct = game.stageClears > 0 ? Math.round(game.hpPctSum / game.stageClears) : 0;
+            const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages);
+
+            return {
+                charId: p1 ? p1.cfg.id : 'bp',
+                charName: p1 ? p1.cfg.name : '血壓哥阿Sean',
+                score: game.totalScore,
+                lastStagePoints: 0,
+                rankGrade,
+                stageCleared: `${game.stageClears}/${totalStages}`,
+                totalTime: Number(finalTime.toFixed(1)),
+                avgHpPct: `${avgHpPct}%`,
+                isRunFinished: true
+            };
+        }
+
+        async function submitScoreToSheet(summary, nicknameInput) {
+            if (!summary || summary.score <= 0) {
+                return { ok: false, message: '未有可上榜分數（需至少過 1 關）' };
+            }
+            const lockedNick = getSavedNickname();
+            const finalNick = lockedNick || saveLockedNickname(nicknameInput);
+            if (!finalNick) {
+                return { ok: false, message: '請先輸入跑手暱稱' };
+            }
+            refreshNicknameHeader();
+
+            const payload = {
+                playerId: getOrCreatePlayerId(),
+                nickname: finalNick,
+                charId: summary.charId,
+                charName: summary.charName,
+                score: summary.score,
+                rankGrade: summary.rankGrade,
+                stageCleared: summary.stageCleared,
+                totalTime: summary.totalTime,
+                avgHpPct: summary.avgHpPct
+            };
+
+            try {
+                const res = await fetch(LEADERBOARD_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (data && (data.status === 'ok' || data.status === 'updated' || data.status === 'created' || data.status === 'kept')) {
+                    return {
+                        ok: true,
+                        newBest: data.newBest !== false,
+                        message: data.newBest === false
+                            ? `已記錄（目前保留你更高紀錄）`
+                            : `✅ 已更新龍虎榜（${summary.score} 分・${summary.rankGrade} 級）`
+                    };
+                }
+                return { ok: false, message: (data && data.message) || '上傳失敗，請稍後再試' };
+            } catch (_) {
+                return { ok: false, message: '網絡逾時或無法連線至龍虎榜伺服器' };
+            }
+        }
+
+        async function fetchLeaderboardRows(force = false) {
+            const statusEl = document.getElementById('lb-status-msg');
+            if (!force) {
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem(LB_CACHE_KEY) || 'null');
+                    if (cached && Array.isArray(cached.rows) && Date.now() - cached.ts < 15000) {
+                        renderLeaderboardRows(cached.rows);
+                        if (statusEl) statusEl.textContent = `顯示最新前 ${cached.rows.length} 名（按綜合總分排序）`;
+                        return;
+                    }
+                } catch (_) {}
+            }
+
+            if (statusEl) statusEl.textContent = '正從GPO 齊打交龍虎榜讀取... ';
+            try {
+                const url = `${LEADERBOARD_ENDPOINT}?t=${Date.now()}`;
+                const res = await fetch(url, { method: 'GET' });
+                const data = await res.json();
+                const rows = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+                try {
+                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now() }));
+                } catch (_) {}
+                renderLeaderboardRows(rows);
+                if (statusEl) {
+                    statusEl.textContent = rows.length > 0
+                        ? `共 ${rows.length} 筆紀錄（總分高者優先，同分比耗時）`
+                        : '暫時未有上榜紀錄，快啲打爆機爭頭位！';
+                }
+            } catch (_) {
+                if (statusEl) statusEl.textContent = '⚠️ 暫時未能讀取龍虎榜，請檢查網絡或稍後再試';
+            }
+        }
+
+        function renderLeaderboardRows(rows) {
+            const container = document.getElementById('lb-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const myId = getOrCreatePlayerId();
+            const myNick = getSavedNickname();
+
+            if (!rows || rows.length === 0) {
+                container.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-xs text-slate-300">暫無排行數據</div>';
+                return;
+            }
+
+            rows.forEach((item, idx) => {
+                const rank = idx + 1;
+                const isMe = (myId && item.playerId === myId) || (myNick && item.nickname === myNick);
+                const fighterObj = FIGHTERS.find(f => f.id === item.charId) || FIGHTERS[0];
+                const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
+                const gradeBadgeColor = item.rankGrade === 'S'
+                    ? 'text-amber-200 bg-amber-400/20 border-amber-400/70'
+                    : (item.rankGrade === 'A'
+                        ? 'text-emerald-200 bg-emerald-500/20 border-emerald-400/60'
+                        : 'text-cyan-200 bg-cyan-900/60 border-cyan-400/50');
+
+                const rowEl = document.createElement('div');
+                rowEl.className = `rounded-2xl px-2.5 py-2 flex items-center justify-between gap-2 overflow-hidden border ${isMe ? 'bg-cyan-950/70 border-amber-400' : 'bg-slate-900/80 border-slate-700/80'}`;
+
+                const leftGroup = document.createElement('div');
+                leftGroup.className = 'flex items-center gap-2 min-w-0 flex-1 overflow-hidden';
+
+                const rankSpan = document.createElement('span');
+                rankSpan.className = 'font-tech text-xs font-black w-7 text-center text-amber-300 shrink-0';
+                rankSpan.textContent = medal;
+
+                const avatarCanvas = document.createElement('canvas');
+                avatarCanvas.width = 40;
+                avatarCanvas.height = 40;
+                avatarCanvas.className = 'w-8 h-8 rounded-xl bg-slate-950 border border-slate-600 shrink-0';
+                drawFighterPortrait(avatarCanvas, fighterObj);
+
+                const nameCol = document.createElement('div');
+                nameCol.className = 'min-w-0 flex-1 overflow-hidden';
+                const topLine = document.createElement('div');
+                topLine.className = 'flex items-center gap-1.5 min-w-0';
+                const nickSpan = document.createElement('span');
+                nickSpan.className = 'text-xs sm:text-sm font-black text-white min-w-0';
+                nickSpan.textContent = item.nickname;
+                topLine.appendChild(nickSpan);
+
+                if (isMe) {
+                    const meTag = document.createElement('span');
+                    meTag.className = 'text-[9px] font-black px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0';
+                    meTag.textContent = '我';
+                    topLine.appendChild(meTag);
+                }
+
+                const subLine = document.createElement('div');
+                subLine.className = 'text-[10px] font-bold text-slate-300 mt-0.5';
+                subLine.textContent = `${item.charName || fighterObj.name} ・ 進度 ${item.stageCleared} ・ ${item.totalTime}s ・ 平均血量 ${item.avgHpPct}`;
+
+                nameCol.appendChild(topLine);
+                nameCol.appendChild(subLine);
+
+                leftGroup.appendChild(rankSpan);
+                leftGroup.appendChild(avatarCanvas);
+                leftGroup.appendChild(nameCol);
+
+                const rightGroup = document.createElement('div');
+                rightGroup.className = 'flex items-center gap-1.5 shrink-0 text-right';
+
+                const gradeSpan = document.createElement('span');
+                gradeSpan.className = `font-tech text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded-lg border shrink-0 ${gradeBadgeColor}`;
+                gradeSpan.textContent = `${item.rankGrade}級`;
+
+                const scoreSpan = document.createElement('div');
+                scoreSpan.className = 'font-tech text-xs sm:text-sm font-black text-amber-300 whitespace-nowrap';
+                scoreSpan.textContent = `${Number(item.score).toLocaleString()}分`;
+
+                rightGroup.appendChild(gradeSpan);
+                rightGroup.appendChild(scoreSpan);
+
+                rowEl.appendChild(leftGroup);
+                rowEl.appendChild(rightGroup);
+                container.appendChild(rowEl);
+            });
+        }
+
+        let nickPromptTimer = null;
+
+        function promptUnsetNickname() {
+            const badgeEl = document.getElementById('select-nickname-badge');
+            const inlineBox = document.getElementById('inline-nickname-box');
+            const input = document.getElementById('inline-nick-input');
+
+            if (inlineBox) inlineBox.classList.remove('hidden');
+            if (badgeEl) {
+                badgeEl.textContent = '⚠️ 暱稱：未設定（請輸入暱稱）';
+                badgeEl.classList.remove('border-cyan-400/70', 'text-cyan-200');
+                badgeEl.classList.add('border-rose-400', 'text-rose-300');
+            }
+            if (input) {
+                input.classList.remove('border-amber-400/70');
+                input.classList.add('border-rose-400');
+                setTimeout(() => { try { input.focus(); } catch (_) {} }, 30);
+            }
+            if (nickPromptTimer) clearTimeout(nickPromptTimer);
+            nickPromptTimer = setTimeout(() => {
+                refreshNicknameHeader();
+            }, 2200);
+        }
+
+        function refreshNicknameHeader() {
+            const infoEl = document.getElementById('lb-player-info');
+            const badgeEl = document.getElementById('select-nickname-badge');
+            const inlineBox = document.getElementById('inline-nickname-box');
+            const input = document.getElementById('inline-nick-input');
+            const nick = getSavedNickname();
+            if (infoEl) {
+                infoEl.textContent = nick
+                    ? `🔒 已鎖定角色暱稱：${nick}（不能更改）`
+                    : '角色暱稱：未設定（輸入並鎖定後不能更改）';
+            }
+            if (badgeEl) {
+                badgeEl.textContent = nick
+                    ? `🔒 暱稱：${nick}`
+                    : '👤 暱稱：未設定';
+                badgeEl.classList.remove('border-rose-400', 'text-rose-300');
+                badgeEl.classList.add('border-cyan-400/70', 'text-cyan-200');
+            }
+            if (inlineBox) {
+                inlineBox.classList.toggle('hidden', Boolean(nick));
+            }
+            if (input) {
+                input.classList.remove('border-rose-400');
+                input.classList.add('border-amber-400/70');
+            }
+        }
+
+        function lockInlineNickname() {
+            const input = document.getElementById('inline-nick-input');
+            if (!input) return;
+            const existing = getSavedNickname();
+            if (existing) {
+                refreshNicknameHeader();
+                return true;
+            }
+            const rawVal = String(input.value || '').trim();
+            if (!rawVal) {
+                promptUnsetNickname();
+                return false;
+            }
+            saveLockedNickname(rawVal.slice(0, 16));
+            if (nickPromptTimer) {
+                clearTimeout(nickPromptTimer);
+                nickPromptTimer = null;
+            }
+            refreshNicknameHeader();
+            return true;
+        }
+
+        function openLeaderboardModal() {
+            sfx.init();
+            sfx.swing();
+            refreshNicknameHeader();
+            const lbModal = document.getElementById('screen-leaderboard');
+            if (lbModal) {
+                lbModal.classList.remove('hidden');
+                lbModal.classList.add('flex');
+            }
+            fetchLeaderboardRows(false);
+        }
+
+        function closeLeaderboardModal() {
+            sfx.init();
+            sfx.swing();
+            const lbModal = document.getElementById('screen-leaderboard');
+            if (lbModal) {
+                lbModal.classList.add('hidden');
+                lbModal.classList.remove('flex');
+            }
+        }
+
+        function openEndSummaryModal(summary, isVictory, nextStageFn) {
+            const badge = isVictory
+                ? (game.mode === 'arcade' && game.arcadeStage < 5
+                    ? `STAGE ${game.arcadeStage} CLEAR! ・ ${summary.rankGrade} 級`
+                    : `CHAMPION ・ ${summary.rankGrade} 級`)
+                : `K.O. ・ ${summary.rankGrade} 級`;
+            const title = isVictory
+                ? (game.mode === 'arcade' && game.arcadeStage < 5
+                    ? `擊敗 ${game.fighters[1] ? game.fighters[1].cfg.name : '對手'}！`
+                    : `${summary.charName} 稱霸跑界擂台！`)
+                : `${game.fighters[1] ? game.fighters[1].cfg.name : '對手'} 獲勝`;
+            const desc = isVictory && game.mode === 'arcade' && game.arcadeStage < 5
+                ? `本關 +${summary.lastStagePoints} 分（累計 ${summary.score} 分）・準備挑戰第 ${game.arcadeStage + 1} 關`
+                : `綜合總分：${summary.score} 分（${summary.rankGrade} 級）｜進度 ${summary.stageCleared}｜耗時 ${summary.totalTime}s｜平均血量 ${summary.avgHpPct}`;
+
+            showModal(
+                badge,
+                title,
+                desc,
+                isVictory && game.mode === 'arcade' && game.arcadeStage < 5 ? `挑戰第 ${game.arcadeStage + 1} 關` : '再戰一場',
+                isVictory && game.mode === 'arcade' && game.arcadeStage < 5 ? nextStageFn : startMatch
+            );
+
+            // 在結算卡片內動態插入「上榜／查看龍虎榜」區塊，不影響原有按鈕結構
+            const modalCard = document.querySelector('#screen-modal .glass');
+            if (!modalCard) return;
+            const oldBox = document.getElementById('end-lb-box');
+            if (oldBox) oldBox.remove();
+
+            if (summary.score > 0 && summary.isRunFinished) {
+                const box = document.createElement('div');
+                box.id = 'end-lb-box';
+                box.className = 'rounded-2xl p-2.5 bg-slate-900/85 border border-cyan-400/40 flex flex-col gap-2 text-left';
+
+                const lockedNick = getSavedNickname();
+                refreshNicknameHeader();
+
+                const lockedRow = document.createElement('div');
+                lockedRow.className = 'text-[11px] font-black text-cyan-200 flex items-center justify-between';
+                lockedRow.textContent = lockedNick
+                    ? `🔒 角色暱稱：${lockedNick}（不能更改）`
+                    : '⚠️ 尚未鎖定暱稱';
+                box.appendChild(lockedRow);
+
+                const statusLine = document.createElement('div');
+                statusLine.className = 'text-[11px] font-bold text-amber-200';
+                statusLine.textContent = `⏳ 正在自動登記龍虎榜（${summary.score} 分・${summary.rankGrade} 級）...`;
+                box.appendChild(statusLine);
+
+                const viewBtn = document.createElement('button');
+                viewBtn.type = 'button';
+                viewBtn.style.touchAction = 'manipulation';
+                viewBtn.className = 'w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs active:scale-95';
+                viewBtn.textContent = '🏆 查看龍虎榜';
+                viewBtn.onclick = openLeaderboardModal;
+                box.appendChild(viewBtn);
+
+                const btnSelect = document.getElementById('btn-modal-select');
+                modalCard.insertBefore(box, btnSelect);
+
+                const runSnapshot = { ...summary };
+                (async () => {
+                    if (!lockedNick) {
+                        statusLine.textContent = '⚠️ 未鎖定暱稱，未能自動上榜';
+                        statusLine.className = 'text-[11px] font-bold text-rose-300';
+                        return;
+                    }
+                    const res = await submitScoreToSheet(runSnapshot, lockedNick);
+                    if (!document.body.contains(statusLine)) return;
+                    statusLine.textContent = res.ok
+                        ? `${res.message}（暱稱：${lockedNick}）`
+                        : `⚠️ ${res.message}`;
+                    statusLine.className = res.ok
+                        ? 'text-[11px] font-bold text-emerald-200'
+                        : 'text-[11px] font-bold text-rose-300';
+                    if (res.ok) {
+                        try { sessionStorage.removeItem(LB_CACHE_KEY); } catch (_) {}
+                    }
+                })();
+            } else {
+                const viewOnlyBtn = document.createElement('button');
+                viewOnlyBtn.id = 'end-lb-box';
+                viewOnlyBtn.type = 'button';
+                viewOnlyBtn.style.touchAction = 'manipulation';
+                viewOnlyBtn.className = 'w-full py-2 rounded-2xl bg-slate-900 text-cyan-200 border border-cyan-400/50 font-black text-xs active:scale-95';
+                viewOnlyBtn.textContent = '🏆 查看龍虎榜';
+                viewOnlyBtn.onclick = openLeaderboardModal;
+                const btnSelect = document.getElementById('btn-modal-select');
+                modalCard.insertBefore(viewOnlyBtn, btnSelect);
+            }
+        }
+
+        /**
+         * ============================================================================
          * 5. 虛擬搖桿（Joystick）+ A / B 街機按鈕 + 鍵盤控制
          * ============================================================================
          */
@@ -3274,6 +3828,11 @@
         function startMatch() {
             sfx.init();
             tryLockLandscape(true);
+            if (!getSavedNickname()) {
+                sfx.tone(180, 120, 0.12, 'square', 0.12);
+                promptUnsetNickname();
+                return;
+            }
             let p1Cfg = FIGHTERS[game.selectedIdx] || FIGHTERS[0];
             // 防止選中已凍結角色
             if (p1Cfg.locked) {
@@ -3282,6 +3841,7 @@
                 game.selectedIdx = FIGHTERS.indexOf(fallback);
             }
 
+            resetRunScoreState();
             if (game.mode === 'arcade') {
                 game.arcadeStage = 1;
                 const pool = FIGHTERS.filter(f => f.id !== p1Cfg.id && !f.locked).sort(() => Math.random() - 0.5);
@@ -3321,6 +3881,8 @@
             game.countdownLastSec = 4;
             game.fightBannerTimer = 0;
             game.koTimer = 0;
+            game.stageCombatTime = 0;
+            game.stageScored = false;
             game.screen = 'FIGHT';
 
             drawFighterPortrait(document.getElementById('hud-p1-face'), p1Cfg);
@@ -4595,7 +5157,7 @@
 
                 pxBox(ctx, 0, -24, 11, 8, '#39ff14', cu, '#090d16');
                 px(ctx, 4, -24, 2, 8, '#15803d', cu);
-                pxBox(ctx, 2, -22, 5, 4, '#090d16', cu, null);
+                px(ctx, 2, -22, 5, 4, '#090d16', cu, null);
                 px(ctx, 3, -21, 3, 2, '#facc15', cu);
 
                 // 籠頂尖堆滿溢的螢光綠 PDD 包裹
@@ -4606,7 +5168,7 @@
 
                 pxBox(ctx, 1, -29, 9, 6, '#39ff14', cu, '#090d16');
                 px(ctx, 4, -29, 2, 6, '#15803d', cu);
-                pxBox(ctx, 2, -28, 4, 3, '#090d16', cu, null);
+                px(ctx, 2, -28, 4, 3, '#090d16', cu, null);
                 px(ctx, 3, -27, 2, 1, '#facc15', cu);
 
                 // 底部黑色鋼架底盤
@@ -5299,42 +5861,21 @@
                         const p2 = game.fighters[1];
                         game.screen = 'END';
                         if (p1 && p2) {
-                            if (p1.hp > 0) {
-                                if (game.mode === 'arcade' && game.arcadeStage < 5) {
-                                    showModal(
-                                        `STAGE ${game.arcadeStage} CLEAR!`,
-                                        `擊敗 ${p2.cfg.name}！`,
-                                        `準備進入第 ${game.arcadeStage + 1} 關，下一位對手：${game.arcadeOpponents[game.arcadeStage].name}`,
-                                        `挑戰第 ${game.arcadeStage + 1} 關`,
-                                        () => {
-                                            game.arcadeStage += 1;
-                                            spawnStageCombatants();
-                                        }
-                                    );
-                                } else {
-                                    showModal(
-                                        'CHAMPION ・ K.O.!',
-                                        `${p1.cfg.name} 稱霸跑界擂台！`,
-                                        game.mode === 'arcade' ? '恭喜連破 5 關，成為 GPO 跑界格鬥總冠軍！' : `成功撃倒 ${p2.cfg.name}！`,
-                                        '再戰一場',
-                                        startMatch
-                                    );
-                                }
-                            } else {
-                                showModal(
-                                    'K.O. ・ 體力耗盡',
-                                    `${p2.cfg.name} 獲勝`,
-                                    '試吓善用雙推搖桿衝刺重擊同前＋A＋B氣功波反擊！',
-                                    '重新挑戰',
-                                    startMatch
-                                );
-                            }
+                            const isVictory = p1.hp > 0;
+                            const summary = game.lastRunSummary || (isVictory ? (settleStageVictory(p1), game.lastRunSummary) : buildDefeatRunSummary(p1));
+                            openEndSummaryModal(summary, isVictory, () => {
+                                game.arcadeStage += 1;
+                                spawnStageCombatants();
+                            });
                         }
                     }
                 } else if (game.hitStopTimer > 0) {
                     game.hitStopTimer -= rawDt;
                 } else {
                     const dt = rawDt;
+                    if (game.koTimer <= 0) {
+                        game.stageCombatTime += dt;
+                    }
                     if (inputState.dashGraceTimer > 0) {
                         inputState.dashGraceTimer = Math.max(0, inputState.dashGraceTimer - dt);
                     }
@@ -5953,6 +6494,11 @@
                         game.shakeTimer = 0.35;
                         game.flashTimer = 0.22;
                         resetJoystick();
+                        if (p1.hp > 0) {
+                            settleStageVictory(p1);
+                        } else {
+                            game.lastRunSummary = buildDefeatRunSummary(p1);
+                        }
                     }
                 }
                 updateHUD();
@@ -6361,14 +6907,104 @@
             document.getElementById('screen-modal').classList.remove('flex');
             document.getElementById('battle-hud').classList.add('hidden');
             document.getElementById('battle-hud').classList.remove('flex');
+            resetRunScoreState();
             document.getElementById('touch-controls').classList.add('hidden');
             document.getElementById('screen-select').classList.remove('hidden');
         }
 
         document.getElementById('btn-pause').addEventListener('click', openPauseMenu);
         document.getElementById('btn-modal-select').addEventListener('click', returnToMainMenu);
+        document.getElementById('btn-open-leaderboard').addEventListener('click', openLeaderboardModal);
+        document.getElementById('btn-lb-close').addEventListener('click', closeLeaderboardModal);
+        document.getElementById('btn-lb-refresh').addEventListener('click', () => fetchLeaderboardRows(true));
+        document.getElementById('btn-inline-nick-lock').addEventListener('click', () => {
+            sfx.init();
+            sfx.swing();
+            lockInlineNickname();
+        });
+        document.getElementById('inline-nick-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sfx.init();
+                sfx.swing();
+                lockInlineNickname();
+            }
+        });
+
+        function enterGameMenuFromEntry() {
+            const inputEl = document.getElementById('entry-nick-input');
+            const errEl = document.getElementById('entry-nick-error');
+            const entryEl = document.getElementById('screen-entry');
+            const selectEl = document.getElementById('screen-select');
+
+            let nick = getSavedNickname();
+            if (!nick) {
+                const raw = inputEl ? String(inputEl.value || '').trim() : '';
+                if (!raw) {
+                    if (errEl) errEl.textContent = '⚠️ 請先輸入暱稱（暱稱一經鎖定便不能更改）';
+                    if (inputEl) {
+                        try { inputEl.focus(); } catch (_) {}
+                    }
+                    return;
+                }
+                nick = saveLockedNickname(raw.slice(0, 16));
+            }
+
+            if (errEl) errEl.textContent = '';
+            refreshNicknameHeader();
+
+            if (entryEl) {
+                entryEl.classList.add('hidden');
+                entryEl.classList.remove('flex');
+                entryEl.style.display = 'none';
+            }
+            if (selectEl) {
+                selectEl.classList.remove('hidden');
+            }
+            game.screen = 'SELECT';
+            game.lastTime = performance.now();
+            tryLockLandscape(true);
+        }
+
+        function initEntryGate() {
+            const inputEl = document.getElementById('entry-nick-input');
+            const errEl = document.getElementById('entry-nick-error');
+            const confirmBtn = document.getElementById('btn-entry-nick-confirm');
+            const saved = getSavedNickname();
+
+            if (inputEl) {
+                if (saved) {
+                    inputEl.value = saved;
+                    inputEl.disabled = true;
+                    if (errEl) errEl.textContent = '🔒 暱稱已鎖定，按下方按鈕進入遊戲選單';
+                } else {
+                    inputEl.value = '';
+                    inputEl.disabled = false;
+                    if (errEl) errEl.textContent = '';
+                    setTimeout(() => { try { inputEl.focus(); } catch (_) {} }, 60);
+                }
+                inputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        sfx.init();
+                        sfx.swing();
+                        enterGameMenuFromEntry();
+                    }
+                });
+            }
+
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', () => {
+                    sfx.init();
+                    sfx.swing();
+                    enterGameMenuFromEntry();
+                });
+            }
+        }
 
         initSelectUI();
+        refreshNicknameHeader();
+        initEntryGate();
         game.lastTime = performance.now();
         requestAnimationFrame(gameLoop);
     </script>
