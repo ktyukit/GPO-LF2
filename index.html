@@ -3154,6 +3154,47 @@
             return clean;
         }
 
+        function normalizeNicknameKey(name) {
+            return String(name || '').trim().toLowerCase();
+        }
+
+        async function checkNicknameTakenOnLeaderboard(candidateName) {
+            const targetKey = normalizeNicknameKey(candidateName);
+            if (!targetKey) return { checked: true, taken: false };
+            const myId = getOrCreatePlayerId();
+
+            const matchTaken = (rows) => {
+                if (!Array.isArray(rows)) return false;
+                return rows.some(item => {
+                    if (!item || !item.nickname) return false;
+                    if (normalizeNicknameKey(item.nickname) !== targetKey) return false;
+                    // 若該筆龍虎榜紀錄本身屬於本機 playerId，則不算他人撞名
+                    if (item.playerId && String(item.playerId) === String(myId)) return false;
+                    return true;
+                });
+            };
+
+            try {
+                const url = `${LEADERBOARD_ENDPOINT}?t=${Date.now()}`;
+                const res = await fetch(url, { method: 'GET' });
+                const data = await res.json();
+                const rows = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+                try {
+                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now() }));
+                } catch (_) {}
+                return { checked: true, taken: matchTaken(rows) };
+            } catch (_) {
+                // 若網絡暫時未能連線，退回檢查本地快取
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem(LB_CACHE_KEY) || 'null');
+                    if (cached && Array.isArray(cached.rows)) {
+                        return { checked: false, taken: matchTaken(cached.rows) };
+                    }
+                } catch (_) {}
+                return { checked: false, taken: false };
+            }
+        }
+
         function computeRankGrade(score, stageClears, totalStages) {
             if (stageClears >= totalStages && score >= 12000) return 'S';
             if (stageClears >= totalStages && score >= 9000) return 'A';
@@ -3320,7 +3361,7 @@
 
             rows.forEach((item, idx) => {
                 const rank = idx + 1;
-                const isMe = (myId && item.playerId === myId) || (myNick && item.nickname === myNick);
+                const isMe = item.playerId ? (item.playerId === myId) : Boolean(myNick && item.nickname === myNick);
                 const fighterObj = FIGHTERS.find(f => f.id === item.charId) || FIGHTERS[0];
                 const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
                 const gradeBadgeColor = item.rankGrade === 'S'
@@ -3443,20 +3484,59 @@
             }
         }
 
-        function lockInlineNickname() {
+        let inlineNickChecking = false;
+
+        async function lockInlineNickname() {
             const input = document.getElementById('inline-nick-input');
-            if (!input) return;
+            const lockBtn = document.getElementById('btn-inline-nick-lock');
+            const badgeEl = document.getElementById('select-nickname-badge');
+            if (!input || inlineNickChecking) return false;
             const existing = getSavedNickname();
             if (existing) {
                 refreshNicknameHeader();
                 return true;
             }
-            const rawVal = String(input.value || '').trim();
-            if (!rawVal) {
+            const cleanNick = String(input.value || '').trim().slice(0, 16);
+            if (!cleanNick) {
                 promptUnsetNickname();
                 return false;
             }
-            saveLockedNickname(rawVal.slice(0, 16));
+
+            inlineNickChecking = true;
+            if (lockBtn) {
+                lockBtn.disabled = true;
+                lockBtn.textContent = '檢查中';
+            }
+            if (badgeEl) {
+                badgeEl.textContent = '⏳ 正在檢查暱稱是否重複...';
+            }
+
+            const checkRes = await checkNicknameTakenOnLeaderboard(cleanNick);
+
+            inlineNickChecking = false;
+            if (lockBtn) {
+                lockBtn.disabled = false;
+                lockBtn.textContent = '鎖定';
+            }
+
+            if (checkRes.taken) {
+                sfx.tone(180, 120, 0.14, 'square', 0.14);
+                if (badgeEl) {
+                    badgeEl.textContent = '🚫 暱稱已被使用，請改用其他暱稱';
+                    badgeEl.classList.remove('border-cyan-400/70', 'text-cyan-200');
+                    badgeEl.classList.add('border-rose-400', 'text-rose-300');
+                }
+                input.classList.remove('border-amber-400/70');
+                input.classList.add('border-rose-400');
+                try { input.focus(); input.select(); } catch (_) {}
+                if (nickPromptTimer) clearTimeout(nickPromptTimer);
+                nickPromptTimer = setTimeout(() => {
+                    refreshNicknameHeader();
+                }, 2800);
+                return false;
+            }
+
+            saveLockedNickname(cleanNick);
             if (nickPromptTimer) {
                 clearTimeout(nickPromptTimer);
                 nickPromptTimer = null;
@@ -6931,26 +7011,64 @@
             }
         });
 
-        function enterGameMenuFromEntry() {
+        let entryNickChecking = false;
+
+        async function enterGameMenuFromEntry() {
+            if (entryNickChecking) return;
             const inputEl = document.getElementById('entry-nick-input');
             const errEl = document.getElementById('entry-nick-error');
+            const confirmBtn = document.getElementById('btn-entry-nick-confirm');
             const entryEl = document.getElementById('screen-entry');
             const selectEl = document.getElementById('screen-select');
 
             let nick = getSavedNickname();
             if (!nick) {
-                const raw = inputEl ? String(inputEl.value || '').trim() : '';
-                if (!raw) {
+                const cleanNick = inputEl ? String(inputEl.value || '').trim().slice(0, 16) : '';
+                if (!cleanNick) {
                     if (errEl) errEl.textContent = '⚠️ 請先輸入暱稱（暱稱一經鎖定便不能更改）';
                     if (inputEl) {
                         try { inputEl.focus(); } catch (_) {}
                     }
                     return;
                 }
-                nick = saveLockedNickname(raw.slice(0, 16));
+
+                entryNickChecking = true;
+                if (confirmBtn) {
+                    confirmBtn.disabled = true;
+                    confirmBtn.textContent = '⏳ 正在檢查暱稱是否可用...';
+                }
+                if (errEl) {
+                    errEl.className = 'text-[11px] font-bold text-amber-200 min-h-[1rem]';
+                    errEl.textContent = '正在核對龍虎榜名單...';
+                }
+
+                const checkRes = await checkNicknameTakenOnLeaderboard(cleanNick);
+
+                entryNickChecking = false;
+                if (confirmBtn) {
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = '進入遊戲選單';
+                }
+
+                if (checkRes.taken) {
+                    sfx.tone(180, 120, 0.14, 'square', 0.14);
+                    if (errEl) {
+                        errEl.className = 'text-[11px] font-bold text-rose-300 min-h-[1rem]';
+                        errEl.textContent = '🚫 龍虎榜已有相同暱稱，禁止重複使用，請改用其他暱稱！';
+                    }
+                    if (inputEl) {
+                        try { inputEl.focus(); inputEl.select(); } catch (_) {}
+                    }
+                    return;
+                }
+
+                nick = saveLockedNickname(cleanNick);
             }
 
-            if (errEl) errEl.textContent = '';
+            if (errEl) {
+                errEl.className = 'text-[11px] font-bold text-rose-300 min-h-[1rem]';
+                errEl.textContent = '';
+            }
             refreshNicknameHeader();
 
             if (entryEl) {
