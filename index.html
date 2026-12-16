@@ -6972,17 +6972,27 @@
             const confirmBtn = document.getElementById('btn-entry-nick-confirm');
             const saved = getSavedNickname();
 
-            if (inputEl) {
-                if (saved) {
-                    inputEl.value = saved;
-                    inputEl.disabled = true;
-                    if (errEl) errEl.textContent = '🔒 暱稱已鎖定，按下方按鈕進入遊戲選單';
-                } else {
-                    inputEl.value = '';
-                    inputEl.disabled = false;
-                    if (errEl) errEl.textContent = '';
-                    setTimeout(() => { try { inputEl.focus(); } catch (_) {} }, 60);
+            if (saved) {
+                const entryEl = document.getElementById('screen-entry');
+                const selectEl = document.getElementById('screen-select');
+                if (entryEl) {
+                    entryEl.classList.add('hidden');
+                    entryEl.classList.remove('flex');
+                    entryEl.style.display = 'none';
                 }
+                if (selectEl) {
+                    selectEl.classList.remove('hidden');
+                }
+                game.screen = 'SELECT';
+                game.lastTime = performance.now();
+                return;
+            }
+
+            if (inputEl) {
+                inputEl.value = '';
+                inputEl.disabled = false;
+                if (errEl) errEl.textContent = '';
+                setTimeout(() => { try { inputEl.focus(); } catch (_) {} }, 60);
                 inputEl.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') {
                         e.preventDefault();
