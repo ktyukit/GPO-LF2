@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>GPO 齊打交</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -368,7 +369,7 @@
                 請輸入你的出戰暱稱進入遊戲選單<br>
                 ⚠️ <span class="text-amber-300 font-black">暱稱一經鎖定便不能更改</span>
             </p>
-            <input id="entry-nick-input" type="text" maxlength="16" placeholder="輸入你的暱稱（最多16字）" style="touch-action: auto; user-select: text; -webkit-user-select: text;" class="w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
+            <input id="entry-nick-input" type="text" maxlength="16" placeholder="輸入暱稱（最多8個中文字或同等長度英文字）" style="touch-action: auto; user-select: text; -webkit-user-select: text;" class="w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
             <div id="entry-nick-error" class="text-[11px] font-bold text-rose-300 min-h-[1rem]"></div>
             <button id="btn-entry-nick-confirm" type="button" style="touch-action: manipulation;" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg active:scale-95">
                 進入遊戲選單
@@ -462,14 +463,14 @@
         <div class="flex items-center justify-between gap-2 max-w-5xl mx-auto w-full shrink-0">
             <div class="flex items-center gap-2 flex-wrap min-w-0">
                 <div>
-                    <div class="text-[10px] font-tech font-black text-amber-300 tracking-widest">LITTLE FIGHTER 2 STYLE ・ 2.5D ACTION</div>
+                    <div class="text-[10px] font-tech font-black text-amber-300 tracking-wider whitespace-nowrap shrink-0">LITTLE FIGHTER 2 STYLE ・ 2.5D ACTION</div>
                     <h1 class="text-lg sm:text-2xl font-black text-white leading-tight">GPO 齊打交</h1>
                 </div>
-                <div id="select-nickname-badge" class="glass border-cyan-400/70 bg-slate-900/80 rounded-xl px-2.5 py-1 text-xs font-black text-cyan-200 truncate max-w-[160px] sm:max-w-[200px]">
+                <div id="select-nickname-badge" class="glass border-cyan-400/70 bg-slate-900/80 rounded-xl px-2.5 py-1 text-xs font-black text-cyan-200 whitespace-nowrap shrink-0">
                     👤 暱稱：未設定
                 </div>
                 <div id="inline-nickname-box" class="inline-flex items-center gap-1 shrink-0">
-                    <input id="inline-nick-input" type="text" maxlength="16" placeholder="輸入暱稱（鎖定後不可改）" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 154px;" class="rounded-lg px-2 py-1 text-[11px] font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
+                    <input id="inline-nick-input" type="text" maxlength="16" placeholder="輸入暱稱（最多8字・鎖定後不可改）" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 154px;" class="rounded-lg px-2 py-1 text-[11px] font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
                     <button id="btn-inline-nick-lock" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-1 text-[11px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 active:scale-95 transition">
                         鎖定
                     </button>
@@ -478,6 +479,9 @@
             <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
                 <button type="button" data-mode="arcade" class="mode-btn glass border-amber-400 bg-cyan-900/60 rounded-xl px-2.5 py-1.5 text-xs font-black text-amber-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                     1 vs 1 模式
+                </button>
+                <button type="button" data-mode="online" class="mode-btn glass border-slate-600 bg-slate-900/70 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                    🌐 雙人連線
                 </button>
                 <button id="btn-boss-mode" type="button" disabled aria-disabled="true" class="glass border-slate-700 bg-slate-900/70 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-500 grayscale opacity-55 cursor-not-allowed pointer-events-none select-none inline-flex items-center gap-1.5">
                     <canvas id="boss-icon-canvas" width="32" height="32" class="w-5 h-5 rounded-md bg-slate-950 border border-slate-600 shrink-0"></canvas>
@@ -494,8 +498,21 @@
 
         <!-- 13 位跑手橫向選角列 -->
         <div class="max-w-5xl mx-auto w-full shrink-0">
-            <div class="flex items-center justify-between px-1 mb-1">
+            <div class="flex items-center justify-between gap-2 px-1 mb-1 flex-wrap">
                 <span class="text-[11px] font-black text-cyan-300">選擇出戰角色（12 位可用・1 位 Coming soon）</span>
+                <div id="online-room-bar" class="hidden inline-flex items-center gap-1.5 bg-slate-900/90 border border-cyan-400/60 rounded-xl px-2 py-0.5 text-[11px]">
+                    <span id="online-room-status" class="font-bold text-cyan-200">連線大廳</span>
+                    <button id="btn-online-create" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-0.5 text-[10px] font-black bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 active:scale-95">
+                        開房
+                    </button>
+                    <input id="online-room-input" type="text" maxlength="4" inputmode="numeric" placeholder="4位房號" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 64px;" class="rounded-lg px-1.5 py-0.5 text-[10px] font-tech font-bold bg-slate-950 text-white border border-amber-400/70 outline-none text-center" />
+                    <button id="btn-online-join" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-0.5 text-[10px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 active:scale-95">
+                        加入
+                    </button>
+                    <button id="btn-online-leave" type="button" style="touch-action: manipulation;" class="rounded-lg px-1.5 py-0.5 text-[10px] font-black bg-slate-800 text-rose-300 border border-rose-400/50 active:scale-95">
+                        離房
+                    </button>
+                </div>
                 <span id="select-counter" class="font-tech text-[11px] font-bold text-amber-300">1 / 13</span>
             </div>
             <div id="char-roster-scroll" class="no-scrollbar flex items-center gap-2 overflow-x-auto py-1 px-1"></div>
@@ -3145,8 +3162,35 @@
             }
         }
 
+        function getNicknameUnits(name) {
+            const s = String(name || '').trim();
+            let units = 0;
+            for (const ch of s) {
+                // 中文字／全形字元算 1 單位，英數／半形字元算 0.5 單位（8個中文字 = 8.0 單位，同等長度英文字 = 16 半形字元 = 8.0 單位）
+                if (/[^\x00-\xff]/.test(ch)) {
+                    units += 1;
+                } else {
+                    units += 0.5;
+                }
+            }
+            return units;
+        }
+
+        function sanitizeNicknameInput(raw) {
+            const s = String(raw || '').replace(/\s+/g, ' ').trim();
+            let units = 0;
+            let out = '';
+            for (const ch of s) {
+                const add = /[^\x00-\xff]/.test(ch) ? 1 : 0.5;
+                if (units + add > 8.0) break;
+                units += add;
+                out += ch;
+            }
+            return out;
+        }
+
         function saveLockedNickname(name) {
-            const clean = String(name || '').trim().slice(0, 16);
+            const clean = sanitizeNicknameInput(name);
             if (!clean) return '';
             try {
                 localStorage.setItem(LB_NICKNAME_KEY, clean);
@@ -3442,7 +3486,7 @@
 
             if (inlineBox) inlineBox.classList.remove('hidden');
             if (badgeEl) {
-                badgeEl.textContent = '⚠️ 暱稱：未設定（請輸入暱稱）';
+                badgeEl.textContent = '暱稱：未設定（請輸入暱稱）';
                 badgeEl.classList.remove('border-cyan-400/70', 'text-cyan-200');
                 badgeEl.classList.add('border-rose-400', 'text-rose-300');
             }
@@ -3470,8 +3514,8 @@
             }
             if (badgeEl) {
                 badgeEl.textContent = nick
-                    ? `🔒 暱稱：${nick}`
-                    : '👤 暱稱：未設定';
+                    ? `暱稱：${nick}`
+                    : '暱稱：未設定';
                 badgeEl.classList.remove('border-rose-400', 'text-rose-300');
                 badgeEl.classList.add('border-cyan-400/70', 'text-cyan-200');
             }
@@ -3496,7 +3540,7 @@
                 refreshNicknameHeader();
                 return true;
             }
-            const cleanNick = String(input.value || '').trim().slice(0, 16);
+            const cleanNick = sanitizeNicknameInput(input.value);
             if (!cleanNick) {
                 promptUnsetNickname();
                 return false;
@@ -3755,14 +3799,17 @@
             if (e) e.preventDefault();
             sfx.init();
             btnA.classList.add('pressed');
-            const p1 = game.fighters[0];
+            const p1 = getLocalOnlineFighter();
             if (!p1 || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
             const now = performance.now();
             lastAPressTime = now;
             if (now - lastBPressTime < 140) {
                 p1.triggerSpecial();
+                if (game.mode === 'online') sendNetMessage({ type: 'action', act: 'special' });
             } else {
-                p1.triggerAttack(inputState.dash);
+                const useDashAtk = inputState.dash;
+                p1.triggerAttack(useDashAtk);
+                if (game.mode === 'online') sendNetMessage({ type: 'action', act: 'attack', dash: useDashAtk });
             }
         }
 
@@ -3770,14 +3817,16 @@
             if (e) e.preventDefault();
             sfx.init();
             btnB.classList.add('pressed');
-            const p1 = game.fighters[0];
+            const p1 = getLocalOnlineFighter();
             if (!p1 || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
             const now = performance.now();
             lastBPressTime = now;
             if (now - lastAPressTime < 140 || Math.abs(inputState.joyX) > 0.55) {
                 p1.triggerSpecial();
+                if (game.mode === 'online') sendNetMessage({ type: 'action', act: 'special' });
             } else {
                 p1.triggerJump();
+                if (game.mode === 'online') sendNetMessage({ type: 'action', act: 'jump' });
             }
         }
 
@@ -3806,11 +3855,21 @@
                 if (e.code === 'ArrowLeft' || e.code === 'KeyA') registerHorizontalPulse(-1);
                 if (e.code === 'ArrowRight' || e.code === 'KeyD') registerHorizontalPulse(1);
             }
-            const p1 = game.fighters[0];
+            const p1 = getLocalOnlineFighter();
             if (!p1 || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
-            if (e.code === 'KeyJ' || e.code === 'KeyZ') p1.triggerAttack(e.shiftKey || inputState.dash || inputState.dashGraceTimer > 0);
-            if (e.code === 'KeyK' || e.code === 'KeyX' || e.code === 'Space') p1.triggerJump();
-            if (e.code === 'KeyL' || e.code === 'KeyC') p1.triggerSpecial();
+            if (e.code === 'KeyJ' || e.code === 'KeyZ') {
+                const dAtk = e.shiftKey || inputState.dash || inputState.dashGraceTimer > 0;
+                p1.triggerAttack(dAtk);
+                if (game.mode === 'online') sendNetMessage({ type: 'action', act: 'attack', dash: dAtk });
+            }
+            if (e.code === 'KeyK' || e.code === 'KeyX' || e.code === 'Space') {
+                p1.triggerJump();
+                if (game.mode === 'online') sendNetMessage({ type: 'action', act: 'jump' });
+            }
+            if (e.code === 'KeyL' || e.code === 'KeyC') {
+                p1.triggerSpecial();
+                if (game.mode === 'online') sendNetMessage({ type: 'action', act: 'special' });
+            }
         });
         window.addEventListener('keyup', (e) => {
             inputState.keys[e.code] = false;
@@ -3919,6 +3978,16 @@
                 const fallback = FIGHTERS.find(f => !f.locked) || FIGHTERS[0];
                 p1Cfg = fallback;
                 game.selectedIdx = FIGHTERS.indexOf(fallback);
+            }
+
+            if (game.mode === 'online') {
+                if (netPlay.role !== 'host' || !netPlay.connected) {
+                    updateOnlineRoomUI('⚠️ 需由房主且已連線對手才可開戰');
+                    return;
+                }
+                netPlay.hostCharIdx = game.selectedIdx;
+                spawnOnlineCombatants(true);
+                return;
             }
 
             resetRunScoreState();
@@ -5811,8 +5880,8 @@
         }
 
         function updateHUD() {
-            const p1 = game.fighters[0];
-            const p2 = game.fighters[1];
+            const p1 = game.mode === 'online' ? getLocalOnlineFighter() : game.fighters[0];
+            const p2 = game.mode === 'online' ? getRemoteOnlineFighter() : game.fighters[1];
             if (!p1 || !p2) return;
             document.getElementById('hud-p1-hp').style.width = `${(p1.hp / p1.maxHp) * 100}%`;
             document.getElementById('hud-p1-mp').style.width = `${(p1.mp / p1.maxMp) * 100}%`;
@@ -5881,7 +5950,331 @@
             document.getElementById('hud-p2-hp-text').textContent = `${Math.ceil(p2.hp)}/${p2.maxHp}`;
         }
 
-        function gameLoop(now) {
+        /**
+         * ============================================================================
+         * 6B. 方案 2：PeerJS 4 位數房號 P2P 1 vs 1 雙人連線對戰模組
+         * ============================================================================
+         */
+        const ONLINE_ROOM_PREFIX = 'gpo_lf2_r_';
+        const netPlay = {
+            peer: null,
+            conn: null,
+            role: null,        // 'host' | 'guest' | null
+            roomCode: '',
+            connected: false,
+            hostCharIdx: 0,
+            guestCharIdx: 1,
+            guestCharReady: false,
+            remoteInput: { x: 0, z: 0, dash: false },
+            remoteNick: '對手',
+            lastSyncSent: 0,
+            lastStateSent: 0
+        };
+
+        function updateOnlineRoomUI(msgOverride = null) {
+            const bar = document.getElementById('online-room-bar');
+            const statusEl = document.getElementById('online-room-status');
+            const createBtn = document.getElementById('btn-online-create');
+            const joinBtn = document.getElementById('btn-online-join');
+            const roomInput = document.getElementById('online-room-input');
+            const fightBtn = document.getElementById('btn-fight-start');
+
+            if (bar) {
+                bar.classList.toggle('hidden', game.mode !== 'online');
+            }
+            if (game.mode !== 'online') {
+                if (fightBtn) {
+                    fightBtn.disabled = false;
+                    fightBtn.classList.remove('opacity-55', 'cursor-not-allowed');
+                    fightBtn.textContent = 'FIGHT';
+                }
+                return;
+            }
+
+            if (statusEl) {
+                if (msgOverride) {
+                    statusEl.textContent = msgOverride;
+                } else if (netPlay.connected) {
+                    const oppChar = FIGHTERS[netPlay.role === 'host' ? netPlay.guestCharIdx : netPlay.hostCharIdx] || FIGHTERS[1];
+                    statusEl.textContent = `✅ 房 ${netPlay.roomCode}・已連 ${netPlay.remoteNick}（${oppChar.name}）`;
+                } else if (netPlay.role === 'host' && netPlay.roomCode) {
+                    statusEl.textContent = `🔑 房號 ${netPlay.roomCode}・等待同事加入...`;
+                } else if (netPlay.roomCode) {
+                    statusEl.textContent = `⏳ 正在連線房號 ${netPlay.roomCode}...`;
+                } else {
+                    statusEl.textContent = '🌐 雙人連線：開房或輸入4位房號';
+                }
+            }
+
+            if (createBtn) createBtn.disabled = Boolean(netPlay.role);
+            if (joinBtn) joinBtn.disabled = netPlay.connected;
+            if (roomInput) roomInput.disabled = netPlay.connected;
+
+            if (fightBtn) {
+                if (netPlay.role === 'guest') {
+                    fightBtn.disabled = true;
+                    fightBtn.classList.add('opacity-55', 'cursor-not-allowed');
+                    fightBtn.textContent = netPlay.connected ? '等房主開戰' : '待連線';
+                } else if (netPlay.role === 'host') {
+                    fightBtn.disabled = !netPlay.connected;
+                    fightBtn.classList.toggle('opacity-55', !netPlay.connected);
+                    fightBtn.classList.toggle('cursor-not-allowed', !netPlay.connected);
+                    fightBtn.textContent = netPlay.connected ? 'FIGHT' : '等對手';
+                } else {
+                    fightBtn.disabled = true;
+                    fightBtn.classList.add('opacity-55', 'cursor-not-allowed');
+                    fightBtn.textContent = '先開房/加入';
+                }
+            }
+        }
+
+        function cleanupOnlineConnection(keepMode = true) {
+            try { if (netPlay.conn) netPlay.conn.close(); } catch (_) {}
+            try { if (netPlay.peer) netPlay.peer.destroy(); } catch (_) {}
+            netPlay.peer = null;
+            netPlay.conn = null;
+            netPlay.role = null;
+            netPlay.roomCode = '';
+            netPlay.connected = false;
+            netPlay.guestCharReady = false;
+            netPlay.remoteInput = { x: 0, z: 0, dash: false };
+            netPlay.remoteNick = '對手';
+            if (!keepMode) {
+                game.mode = 'arcade';
+            }
+            updateOnlineRoomUI();
+        }
+
+        function sendNetMessage(obj) {
+            if (!netPlay.conn || !netPlay.connected || !netPlay.conn.open) return;
+            try {
+                netPlay.conn.send(obj);
+            } catch (_) {}
+        }
+
+        function syncLocalCharSelection() {
+            if (game.mode !== 'online') return;
+            const myNick = getSavedNickname() || '玩家';
+            if (netPlay.role === 'host') {
+                netPlay.hostCharIdx = game.selectedIdx;
+                sendNetMessage({ type: 'select_char', charIdx: game.selectedIdx, nick: myNick });
+            } else if (netPlay.role === 'guest') {
+                netPlay.guestCharIdx = game.selectedIdx;
+                netPlay.guestCharReady = true;
+                sendNetMessage({ type: 'select_char', charIdx: game.selectedIdx, nick: myNick });
+            }
+            updateOnlineRoomUI();
+        }
+
+        function attachPeerDataListeners(conn) {
+            netPlay.conn = conn;
+            conn.on('open', () => {
+                netPlay.connected = true;
+                const myNick = getSavedNickname() || '玩家';
+                sendNetMessage({ type: 'hello', nick: myNick, charIdx: game.selectedIdx });
+                updateOnlineRoomUI();
+            });
+            conn.on('data', (raw) => {
+                if (!raw || typeof raw !== 'object') return;
+                if (raw.type === 'hello') {
+                    if (raw.nick) netPlay.remoteNick = String(raw.nick).slice(0, 16);
+                    if (typeof raw.charIdx === 'number' && FIGHTERS[raw.charIdx] && !FIGHTERS[raw.charIdx].locked) {
+                        if (netPlay.role === 'host') netPlay.guestCharIdx = raw.charIdx;
+                        if (netPlay.role === 'guest') netPlay.hostCharIdx = raw.charIdx;
+                    }
+                    updateOnlineRoomUI();
+                } else if (raw.type === 'select_char') {
+                    if (raw.nick) netPlay.remoteNick = String(raw.nick).slice(0, 16);
+                    if (typeof raw.charIdx === 'number' && FIGHTERS[raw.charIdx] && !FIGHTERS[raw.charIdx].locked) {
+                        if (netPlay.role === 'host') {
+                            netPlay.guestCharIdx = raw.charIdx;
+                            netPlay.guestCharReady = true;
+                        } else if (netPlay.role === 'guest') {
+                            netPlay.hostCharIdx = raw.charIdx;
+                        }
+                    }
+                    updateOnlineRoomUI();
+                } else if (raw.type === 'input') {
+                    netPlay.remoteInput = {
+                        x: Number(raw.x) || 0,
+                        z: Number(raw.z) || 0,
+                        dash: Boolean(raw.dash)
+                    };
+                } else if (raw.type === 'action') {
+                    const opp = netPlay.role === 'host' ? game.fighters[1] : game.fighters[0];
+                    if (!opp || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
+                    if (raw.act === 'attack') opp.triggerAttack(Boolean(raw.dash));
+                    if (raw.act === 'jump') opp.triggerJump();
+                    if (raw.act === 'special') opp.triggerSpecial();
+                } else if (raw.type === 'start_fight') {
+                    if (netPlay.role === 'guest') {
+                        if (typeof raw.hostCharIdx === 'number' && FIGHTERS[raw.hostCharIdx]) {
+                            netPlay.hostCharIdx = raw.hostCharIdx;
+                        }
+                        if (typeof raw.guestCharIdx === 'number' && FIGHTERS[raw.guestCharIdx]) {
+                            netPlay.guestCharIdx = raw.guestCharIdx;
+                        }
+                        spawnOnlineCombatants(false);
+                    }
+                } else if (raw.type === 'state_sync' && netPlay.role === 'guest') {
+                    const f0 = game.fighters[0];
+                    const f1 = game.fighters[1];
+                    if (f0 && raw.f0) {
+                        if (Math.hypot(f0.x - raw.f0.x, (f0.zNorm - raw.f0.zNorm) * 260) > 22) {
+                            f0.x = raw.f0.x;
+                            f0.zNorm = raw.f0.zNorm;
+                        }
+                        f0.y = raw.f0.y;
+                        f0.facing = raw.f0.facing;
+                        f0.hp = Math.min(f0.hp, raw.f0.hp);
+                        f0.mp = raw.f0.mp;
+                    }
+                    if (f1 && raw.f1) {
+                        if (Math.hypot(f1.x - raw.f1.x, (f1.zNorm - raw.f1.zNorm) * 260) > 22) {
+                            f1.x = raw.f1.x;
+                            f1.zNorm = raw.f1.zNorm;
+                        }
+                        f1.y = raw.f1.y;
+                        f1.facing = raw.f1.facing;
+                        f1.hp = Math.min(f1.hp, raw.f1.hp);
+                        f1.mp = raw.f1.mp;
+                    }
+                } else if (raw.type === 'return_menu') {
+                    returnToMainMenu(true);
+                }
+            });
+            conn.on('close', () => {
+                netPlay.connected = false;
+                updateOnlineRoomUI('⚠️ 對手已離線');
+            });
+            conn.on('error', () => {
+                netPlay.connected = false;
+                updateOnlineRoomUI('⚠️ 連線中斷');
+            });
+        }
+
+        function createOnlineRoom() {
+            if (typeof Peer === 'undefined') {
+                updateOnlineRoomUI('⚠️ 連線元件載入失敗');
+                return;
+            }
+            cleanupOnlineConnection(true);
+            const code = String(Math.floor(1000 + Math.random() * 9000));
+            netPlay.role = 'host';
+            netPlay.roomCode = code;
+            netPlay.hostCharIdx = game.selectedIdx;
+            updateOnlineRoomUI(`⏳ 建立房間 ${code} 中...`);
+
+            const peer = new Peer(`${ONLINE_ROOM_PREFIX}${code}`);
+            netPlay.peer = peer;
+            peer.on('open', () => {
+                updateOnlineRoomUI();
+            });
+            peer.on('connection', (conn) => {
+                attachPeerDataListeners(conn);
+            });
+            peer.on('error', () => {
+                updateOnlineRoomUI('⚠️ 開房失敗，請重試');
+            });
+        }
+
+        function joinOnlineRoom() {
+            if (typeof Peer === 'undefined') {
+                updateOnlineRoomUI('⚠️ 連線元件載入失敗');
+                return;
+            }
+            const inputEl = document.getElementById('online-room-input');
+            const code = String(inputEl ? inputEl.value : '').replace(/\D/g, '').slice(0, 4);
+            if (code.length !== 4) {
+                updateOnlineRoomUI('⚠️ 請輸入4位數字房號');
+                return;
+            }
+            cleanupOnlineConnection(true);
+            netPlay.role = 'guest';
+            netPlay.roomCode = code;
+            netPlay.guestCharIdx = game.selectedIdx;
+            netPlay.guestCharReady = true;
+            updateOnlineRoomUI(`⏳ 正在連接房間 ${code}...`);
+
+            const peer = new Peer();
+            netPlay.peer = peer;
+            peer.on('open', () => {
+                const conn = peer.connect(`${ONLINE_ROOM_PREFIX}${code}`, { reliable: true });
+                attachPeerDataListeners(conn);
+            });
+            peer.on('error', () => {
+                updateOnlineRoomUI(`⚠️ 找不到房號 ${code} 或網絡受阻`);
+            });
+        }
+
+        function spawnOnlineCombatants(broadcastStart = true) {
+            const p1Cfg = FIGHTERS[netPlay.hostCharIdx] || FIGHTERS[0];
+            const p2Cfg = FIGHTERS[netPlay.guestCharIdx] || FIGHTERS[1];
+
+            // 主機為左側 f0（isPlayer = true 供本機控制），賓客為右側 f1（isPlayer = true 供本機控制）
+            const localIsHost = netPlay.role === 'host';
+            const f0 = new FighterEntity(p1Cfg, localIsHost, 320, 0.55, { team: 0 });
+            const f1 = new FighterEntity(p2Cfg, !localIsHost, 860, 0.55, { team: 1 });
+            f0.facing = 1;
+            f1.facing = -1;
+
+            game.fighters = [f0, f1];
+            game.cheerleaders = [];
+            game.projectiles = [];
+            game.rings = [];
+            game.beams = [];
+            game.drones = [];
+            game.ambulances = [];
+            game.cardMachines = [];
+            game.combatRobots = [];
+            game.parrots = [];
+            game.particles = [];
+            game.popups = [];
+            game.cameraX = 120;
+            game.countdownTimer = 3.0;
+            game.countdownLastSec = 4;
+            game.fightBannerTimer = 0;
+            game.koTimer = 0;
+            game.stageCombatTime = 0;
+            game.stageScored = false;
+            game.screen = 'FIGHT';
+
+            const localCfg = localIsHost ? p1Cfg : p2Cfg;
+            const oppCfg = localIsHost ? p2Cfg : p1Cfg;
+            drawFighterPortrait(document.getElementById('hud-p1-face'), localCfg);
+            drawFighterPortrait(document.getElementById('hud-p2-face'), oppCfg);
+            document.getElementById('hud-p1-name').textContent = `${localCfg.name}（你）`;
+            document.getElementById('hud-p2-name').textContent = `${oppCfg.name}（${netPlay.remoteNick}）`;
+            document.getElementById('hud-stage-label').textContent = `房號 ${netPlay.roomCode}`;
+            document.getElementById('hud-combo-label').textContent = `1v1 連線對戰`;
+
+            document.getElementById('screen-select').classList.add('hidden');
+            document.getElementById('screen-modal').classList.add('hidden');
+            document.getElementById('screen-modal').classList.remove('flex');
+            document.getElementById('battle-hud').classList.remove('hidden');
+            document.getElementById('battle-hud').classList.add('flex');
+            document.getElementById('touch-controls').classList.remove('hidden');
+
+            if (broadcastStart && localIsHost) {
+                sendNetMessage({
+                    type: 'start_fight',
+                    hostCharIdx: netPlay.hostCharIdx,
+                    guestCharIdx: netPlay.guestCharIdx
+                });
+            }
+        }
+
+        function getLocalOnlineFighter() {
+            if (game.mode !== 'online') return game.fighters[0];
+            return netPlay.role === 'host' ? game.fighters[0] : game.fighters[1];
+        }
+
+        function getRemoteOnlineFighter() {
+            if (game.mode !== 'online') return game.fighters[1];
+            return netPlay.role === 'host' ? game.fighters[1] : game.fighters[0];
+        }
+
+                function gameLoop(now) {
             requestAnimationFrame(gameLoop);
             const rawDt = Math.min(0.05, (now - game.lastTime) / 1000 || 0.016);
             game.lastTime = now;
@@ -5941,6 +6334,18 @@
                         const p2 = game.fighters[1];
                         game.screen = 'END';
                         if (p1 && p2) {
+                            if (game.mode === 'online') {
+                                const lFighter = getLocalOnlineFighter();
+                                const isVictory = Boolean(lFighter && lFighter.hp > 0);
+                                showModal(
+                                    isVictory ? 'ONLINE WIN!' : 'ONLINE K.O.',
+                                    isVictory ? '連線對戰勝利！' : '連線對戰落敗',
+                                    (game.lastRunSummary && game.lastRunSummary.onlineResultText) || (isVictory ? '你贏出今場 1v1 連線對戰！' : '對手技高一籌，再接再厲！'),
+                                    netPlay.role === 'host' ? '再戰一局' : '返回選單',
+                                    netPlay.role === 'host' ? () => spawnOnlineCombatants(true) : () => returnToMainMenu(false)
+                                );
+                                return;
+                            }
                             const isVictory = p1.hp > 0;
                             const summary = game.lastRunSummary || (isVictory ? (settleStageVictory(p1), game.lastRunSummary) : buildDefeatRunSummary(p1));
                             openEndSummaryModal(summary, isVictory, () => {
@@ -5961,11 +6366,27 @@
                     }
                     const p1 = game.fighters[0];
                     const p2 = game.fighters[1];
+                    const localF = getLocalOnlineFighter();
+                    const remoteF = getRemoteOnlineFighter();
+
+                    if (game.mode === 'online' && netPlay.connected && localF && now - netPlay.lastSyncSent > 65) {
+                        netPlay.lastSyncSent = now;
+                        const vec = getPlayerInputVector();
+                        sendNetMessage({ type: 'input', x: vec.x, z: vec.z, dash: vec.dash });
+                    }
 
                     for (let i = 0; i < game.fighters.length; i++) {
                         const f = game.fighters[i];
                         if (!f) continue;
-                        if (f === p1) {
+                        if (game.mode === 'online') {
+                            if (f === localF) {
+                                f.update(dt, getPlayerInputVector());
+                            } else if (f === remoteF) {
+                                f.update(dt, netPlay.remoteInput);
+                            } else {
+                                f.update(dt, { x: 0, z: 0, dash: false });
+                            }
+                        } else if (f === p1) {
                             f.update(dt, getPlayerInputVector());
                         } else {
                             let target = null;
@@ -5982,6 +6403,15 @@
                             }
                             f.update(dt, updateEnemyAI(f, target, dt));
                         }
+                    }
+
+                    if (game.mode === 'online' && netPlay.role === 'host' && netPlay.connected && p1 && p2 && now - netPlay.lastStateSent > 120) {
+                        netPlay.lastStateSent = now;
+                        sendNetMessage({
+                            type: 'state_sync',
+                            f0: { x: p1.x, zNorm: p1.zNorm, y: p1.y, facing: p1.facing, hp: p1.hp, mp: p1.mp },
+                            f1: { x: p2.x, zNorm: p2.zNorm, y: p2.y, facing: p2.facing, hp: p2.hp, mp: p2.mp }
+                        });
                     }
 
                     game.fighters = game.fighters.filter(f => !f.isSummon || f.hp > 0);
@@ -6574,7 +7004,22 @@
                         game.shakeTimer = 0.35;
                         game.flashTimer = 0.22;
                         resetJoystick();
-                        if (p1.hp > 0) {
+                        if (game.mode === 'online') {
+                            const lFighter = getLocalOnlineFighter();
+                            const won = lFighter && lFighter.hp > 0;
+                            game.lastRunSummary = {
+                                charId: lFighter ? lFighter.cfg.id : 'bp',
+                                charName: lFighter ? lFighter.cfg.name : '血壓哥阿Sean',
+                                score: 0,
+                                lastStagePoints: 0,
+                                rankGrade: won ? 'A' : 'C',
+                                stageCleared: won ? '1/1' : '0/1',
+                                totalTime: Number(game.stageCombatTime.toFixed(1)),
+                                avgHpPct: lFighter ? `${Math.round((lFighter.hp / Math.max(1, lFighter.maxHp)) * 100)}%` : '0%',
+                                isRunFinished: false,
+                                onlineResultText: won ? `你擊敗了 ${netPlay.remoteNick}！` : `${netPlay.remoteNick} 獲勝！`
+                            };
+                        } else if (p1.hp > 0) {
                             settleStageVictory(p1);
                         } else {
                             game.lastRunSummary = buildDefeatRunSummary(p1);
@@ -6924,11 +7369,16 @@
                                             ? `💥 衝刺技（雙推方向＋A）：${f.dashName}（冷卻${dashCd}秒）・召喚滿載PDD紫籠車撞飛並穿過對手`
                                             : `💥 衝刺技（雙推方向＋A）：${f.dashName}（冷卻${dashCd}秒）・大擊飛`)))))));
             drawFighterPortrait(document.getElementById('preview-char-canvas'), f);
+            syncLocalCharSelection();
         }
 
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
+                const prevMode = game.mode;
                 game.mode = btn.dataset.mode;
+                if (prevMode === 'online' && game.mode !== 'online') {
+                    cleanupOnlineConnection(true);
+                }
                 document.querySelectorAll('.mode-btn').forEach(b => {
                     const active = b.dataset.mode === game.mode;
                     b.classList.toggle('border-amber-400', active);
@@ -6937,7 +7387,24 @@
                     b.classList.toggle('border-slate-600', !active);
                     b.classList.toggle('text-slate-300', !active);
                 });
+                updateOnlineRoomUI();
             });
+        });
+
+        document.getElementById('btn-online-create').addEventListener('click', () => {
+            sfx.init();
+            sfx.swing();
+            createOnlineRoom();
+        });
+        document.getElementById('btn-online-join').addEventListener('click', () => {
+            sfx.init();
+            sfx.swing();
+            joinOnlineRoom();
+        });
+        document.getElementById('btn-online-leave').addEventListener('click', () => {
+            sfx.init();
+            sfx.swing();
+            cleanupOnlineConnection(true);
         });
 
         document.getElementById('btn-fight-start').addEventListener('click', startMatch);
@@ -6962,7 +7429,10 @@
             document.getElementById('screen-modal').classList.remove('flex');
         }
 
-        function returnToMainMenu() {
+        function returnToMainMenu(fromRemote = false) {
+            if (game.mode === 'online' && !fromRemote) {
+                sendNetMessage({ type: 'return_menu' });
+            }
             sfx.init();
             sfx.swing();
             resetJoystick();
@@ -7023,7 +7493,7 @@
 
             let nick = getSavedNickname();
             if (!nick) {
-                const cleanNick = inputEl ? String(inputEl.value || '').trim().slice(0, 16) : '';
+                const cleanNick = inputEl ? sanitizeNicknameInput(inputEl.value) : '';
                 if (!cleanNick) {
                     if (errEl) errEl.textContent = '⚠️ 請先輸入暱稱（暱稱一經鎖定便不能更改）';
                     if (inputEl) {
@@ -7133,6 +7603,17 @@
         initSelectUI();
         refreshNicknameHeader();
         initEntryGate();
+        ['entry-nick-input', 'inline-nick-input'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', () => {
+                const raw = el.value;
+                const clamped = sanitizeNicknameInput(raw);
+                if (raw !== clamped) {
+                    el.value = clamped;
+                }
+            });
+        });
         game.lastTime = performance.now();
         requestAnimationFrame(gameLoop);
     </script>
