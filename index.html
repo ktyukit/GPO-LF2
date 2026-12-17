@@ -616,6 +616,71 @@
         #screen-select button { white-space: nowrap; }
         #screen-select button > span, #screen-select button > canvas { flex-shrink: 0; }
 
+
+        /* 版10：全畫面「顯示唔晒」系統修復（入場畫面／主選單／HUD／龍虎榜高度） */
+        #screen-entry, #screen-select, #screen-modal, #screen-leaderboard { height: 100dvh; }
+
+        /* 入場輸入暱稱畫面：矮畫面或鍵盤彈出時可捲動，確認掣唔會俾切走 */
+        #screen-entry {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+        #screen-entry > .glass {
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: auto;
+            margin-bottom: auto;
+            scrollbar-width: thin;
+        }
+        #screen-entry > .glass > * { flex-shrink: 0; }
+        @media (max-height: 620px) {
+            #screen-entry > .glass { padding: 14px; gap: 8px; }
+        }
+
+        /* 主選單：矮畫面可捲動（FIGHT 掣有空間時貼底，唔夠位就捲得到） */
+        #screen-select {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+        #screen-select > div:last-child { margin-top: auto; }
+
+        /* 主選單頂部：窄畫面自動換行，右邊模式掣唔會俾切走 */
+        #screen-select > div:first-child { flex-wrap: wrap; row-gap: 6px; }
+        #screen-select > div:first-child > div:last-child { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+        #inline-nick-input { width: min(154px, 44vw) !important; }
+
+        /* 線上房間列：狀態字長（例如「房號6626・等待同事加入」）自動換行，唔會爆出畫面 */
+        #online-room-bar { flex-wrap: wrap; max-width: 100%; }
+        #online-room-status { min-width: 0; overflow-wrap: anywhere; }
+
+        /* 龍虎榜高度改用 dvh，手機瀏覽器工具列伸縮都唔會切底 */
+        #screen-leaderboard > .glass { max-height: 95dvh !important; }
+
+        /* 結算彈窗動態上榜框：長暱稱／長訊息自動換行 */
+        #end-lb-box, #end-lb-box * { overflow-wrap: anywhere; }
+
+        /* 戰鬥 HUD：兩邊血條面板可收縮，血量數字唔會俾擠走 */
+        #battle-hud .glass { min-width: 0; }
+        #hud-p1-hp-text, #hud-p2-hp-text { white-space: nowrap; flex-shrink: 0; }
+
+        @media (max-width: 480px) {
+            #hud-combo-label { display: none; }
+            #hud-p1-face, #hud-p2-face { width: 32px !important; height: 32px !important; }
+            #btn-fight-start { font-size: 20px; letter-spacing: 0.12em; text-indent: 0.12em; padding: 10px 8px; }
+            #btn-fight-start.fight-long { font-size: 15px; }
+            #detail-move1, #detail-move2 { font-size: 10px; }
+            #screen-select h1 { font-size: 16px; }
+        }
+
+        @media (max-height: 500px) {
+            #screen-select { padding-top: 8px; padding-bottom: 8px; gap: 6px; }
+            #preview-char-canvas { width: 44px !important; height: 44px !important; }
+        }
     </style>
 </head>
 <body>
@@ -3497,7 +3562,7 @@
                         attacker.hp = Math.min(attacker.maxHp, attacker.hp + 15);
                         sfx.heal();
                         spawnHitSparks(attacker.x, attacker.y + 48, attacker.zNorm, '#f472b6', 10);
-                        spawnTextPopup(attacker.x, this.y + 84, this.zNorm, '💕 +15 HP', '#f9a8d4');
+                        spawnTextPopup(attacker.x, attacker.y + 84, attacker.zNorm, '💕 +15 HP', '#f9a8d4');
                     }
                 }
             });
@@ -4403,6 +4468,16 @@
             releaseArcadeBtn(btnA);
             releaseArcadeBtn(btnB);
             if (btnGuard && btnGuard.classList.contains('pressed')) setGuardPressed(false);
+            Object.keys(inputState.keys).forEach(k => { inputState.keys[k] = false; });
+            inputState.joyX = 0;
+            inputState.joyY = 0;
+            inputState.dash = false;
+            Object.keys(dpadBtns).forEach(k => { if (dpadBtns[k]) dpadBtns[k].classList.remove('pressed'); });
+            if (game.mode === 'online' && netPlay.connected) {
+                netPlay.lastSyncSent = 0;
+                netPlay.lastInputSig = '';
+                sendNetMessage({ type: 'input', x: 0, z: 0, dash: false, guard: false });
+            }
         }
         window.addEventListener('blur', clearAllPressedBtns);
         document.addEventListener('visibilitychange', () => { if (document.hidden) clearAllPressedBtns(); });
@@ -4440,6 +4515,10 @@
         });
         window.addEventListener('keyup', (e) => {
             inputState.keys[e.code] = false;
+            if ((e.code === 'KeyI' || e.code === 'KeyH' || e.code === 'KeyU' || e.code === 'KeyJ' || e.code === 'KeyK' || e.code === 'KeyL') && game.mode === 'online' && netPlay.connected) {
+                netPlay.lastSyncSent = 0;
+                netPlay.lastInputSig = '';
+            }
             if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ArrowRight' || e.code === 'KeyD') {
                 const stillHoriz = inputState.keys['ArrowLeft'] || inputState.keys['KeyA'] || inputState.keys['ArrowRight'] || inputState.keys['KeyD'];
                 if (!stillHoriz && inputState.dash) {
@@ -6638,6 +6717,8 @@
             remoteActionSeq: 0,
             lastInputPushAt: 0,
             lastStatePushAt: 0,
+            lastSyncSent: 0,
+            lastStateSent: 0,
             lastInputSig: '',
             pendingPushTimer: null
         };
@@ -6780,7 +6861,10 @@
                 mp: Math.round(f.mp),
                 guard: Boolean(f.isGuarding),
                 guardHp: Math.round(f.guardHp),
-                guardBreak: f.guardBreakTimer > 0 ? Number(f.guardBreakTimer.toFixed(2)) : 0
+                guardBreak: f.guardBreakTimer > 0 ? Number(f.guardBreakTimer.toFixed(2)) : 0,
+                guardJust: f.guardJustTimer > 0 ? 1 : 0,
+                stun: f.stunTimer > 0 ? Number(f.stunTimer.toFixed(2)) : 0,
+                stateT: Number((f.stateTimer || 0).toFixed(2))
             };
         }
 
@@ -6883,7 +6967,10 @@
                             state: obj.f0.state || 'IDLE',
                             guard: Boolean(obj.f0.guard),
                             guardHp: Math.round(obj.f0.guardHp !== undefined ? obj.f0.guardHp : 100),
-                            guardBreak: Number((obj.f0.guardBreak || 0).toFixed(2))
+                            guardBreak: Number((obj.f0.guardBreak || 0).toFixed(2)),
+                            guardJust: obj.f0.guardJust ? 1 : 0,
+                            stun: Number((obj.f0.stun || 0).toFixed(2)),
+                            stateT: Number((obj.f0.stateT || 0).toFixed(2))
                         },
                         hostState: {
                             f0: {
@@ -6896,7 +6983,10 @@
                                 mp: Math.round(obj.f0.mp),
                                 guard: Boolean(obj.f0.guard),
                                 guardHp: Math.round(obj.f0.guardHp !== undefined ? obj.f0.guardHp : 100),
-                                guardBreak: Number((obj.f0.guardBreak || 0).toFixed(2))
+                                guardBreak: Number((obj.f0.guardBreak || 0).toFixed(2)),
+                                guardJust: obj.f0.guardJust ? 1 : 0,
+                                stun: Number((obj.f0.stun || 0).toFixed(2)),
+                                stateT: Number((obj.f0.stateT || 0).toFixed(2))
                             },
                             f1: {
                                 x: Math.round(obj.f1.x),
@@ -6908,7 +6998,10 @@
                                 mp: Math.round(obj.f1.mp),
                                 guard: Boolean(obj.f1.guard),
                                 guardHp: Math.round(obj.f1.guardHp !== undefined ? obj.f1.guardHp : 100),
-                                guardBreak: Number((obj.f1.guardBreak || 0).toFixed(2))
+                                guardBreak: Number((obj.f1.guardBreak || 0).toFixed(2)),
+                                guardJust: obj.f1.guardJust ? 1 : 0,
+                                stun: Number((obj.f1.stun || 0).toFixed(2)),
+                                stateT: Number((obj.f1.stateT || 0).toFixed(2))
                             }
                         }
                     });
@@ -7013,7 +7106,10 @@
                             mp: typeof mp0 === 'number' ? mp0 : undefined,
                             guard: Boolean(src0.guard),
                             guardHp: typeof src0.guardHp === 'number' ? src0.guardHp : undefined,
-                            guardBreak: typeof src0.guardBreak === 'number' ? src0.guardBreak : undefined
+                            guardBreak: typeof src0.guardBreak === 'number' ? src0.guardBreak : undefined,
+                            guardJust: src0.guardJust ? 1 : 0,
+                            stun: typeof src0.stun === 'number' ? src0.stun : undefined,
+                            stateT: typeof src0.stateT === 'number' ? src0.stateT : undefined
                         };
                     }
                     const f1 = game.fighters[1];
@@ -7025,6 +7121,17 @@
                         }
                         if (typeof room.hostState.f1.guardBreak === 'number' && room.hostState.f1.guardBreak > f1.guardBreakTimer) {
                             f1.guardBreakTimer = room.hostState.f1.guardBreak;
+                        }
+                        if (room.hostState.f1.guardJust && f1.guardJustTimer <= 0) {
+                            f1.guardJustTimer = 0.18;
+                        }
+                        if (typeof room.hostState.f1.stun === 'number' && room.hostState.f1.stun > f1.stunTimer) {
+                            f1.stunTimer = room.hostState.f1.stun;
+                        }
+                        if ((room.hostState.f1.state === 'KNOCKDOWN' || room.hostState.f1.state === 'HURT') && f1.state !== room.hostState.f1.state && f1.hp > 0) {
+                            f1.state = room.hostState.f1.state;
+                            f1.stateTimer = Math.max(f1.stateTimer || 0, Number(room.hostState.f1.stateT) || 0.3);
+                            f1.isGuarding = false;
                         }
                         // 若差距超過 65px（例如被擊退／擊飛），適度校準自身位置保持兩機企位一致
                         const gapX = room.hostState.f1.x - f1.x;
@@ -7082,6 +7189,17 @@
             }
             if (typeof rt.guardBreak === 'number') {
                 opp.guardBreakTimer = rt.guardBreak;
+            }
+            if (rt.guardJust && opp.guardJustTimer <= 0) {
+                opp.guardJustTimer = 0.18;
+            }
+            if (typeof rt.stun === 'number' && rt.stun > opp.stunTimer) {
+                opp.stunTimer = rt.stun;
+            }
+            if ((rt.state === 'KNOCKDOWN' || rt.state === 'HURT' || rt.state === 'GUARD') && opp.state !== rt.state) {
+                opp.state = rt.state;
+                opp.stateTimer = Math.max(opp.stateTimer || 0, Number(rt.stateT) || 0.3);
+                if (rt.state !== 'GUARD') opp.isGuarding = false;
             }
         }
 
@@ -7418,8 +7536,8 @@
                         netPlay.lastStateSent = now;
                         sendNetMessage({
                             type: 'state_sync',
-                            f0: { x: p1.x, zNorm: p1.zNorm, y: p1.y, facing: p1.facing, state: p1.state, hp: p1.hp, mp: p1.mp, guard: p1.isGuarding, guardHp: p1.guardHp, guardBreak: p1.guardBreakTimer },
-                            f1: { x: p2.x, zNorm: p2.zNorm, y: p2.y, facing: p2.facing, state: p2.state, hp: p2.hp, mp: p2.mp, guard: p2.isGuarding, guardHp: p2.guardHp, guardBreak: p2.guardBreakTimer }
+                            f0: { x: p1.x, zNorm: p1.zNorm, y: p1.y, facing: p1.facing, state: p1.state, hp: p1.hp, mp: p1.mp, guard: p1.isGuarding, guardHp: p1.guardHp, guardBreak: p1.guardBreakTimer, guardJust: p1.guardJustTimer > 0 ? 1 : 0, stun: p1.stunTimer, stateT: p1.stateTimer },
+                            f1: { x: p2.x, zNorm: p2.zNorm, y: p2.y, facing: p2.facing, state: p2.state, hp: p2.hp, mp: p2.mp, guard: p2.isGuarding, guardHp: p2.guardHp, guardBreak: p2.guardBreakTimer, guardJust: p2.guardJustTimer > 0 ? 1 : 0, stun: p2.stunTimer, stateT: p2.stateTimer }
                         });
                     }
 
@@ -8006,6 +8124,11 @@
                     if (p1 && p2 && (p1.hp <= 0 || p2.hp <= 0) && game.koTimer <= 0) {
                         sfx.ko();
                         game.koTimer = game.koDuration;
+                        game.projectiles = [];
+                        game.drones = [];
+                        game.parrots = [];
+                        game.combatRobots = [];
+                        game.fighters = game.fighters.filter(f => !f.isSummon);
                         game.shakeTimer = 0.35;
                         game.flashTimer = 0.22;
                         resetJoystick();
@@ -8658,6 +8781,21 @@
         });
         game.lastTime = performance.now();
         requestAnimationFrame(gameLoop);
+    </script>
+
+    <script>
+    // 版10：輸入框聚焦（手機鍵盤彈出）時自動捲到畫面中央，唔會俾鍵盤遮住
+    (function () {
+        ['entry-nick-input', 'inline-nick-input', 'online-room-input'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('focus', function () {
+                setTimeout(function () {
+                    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
+                }, 320);
+            });
+        });
+    })();
     </script>
 </body>
 </html>
