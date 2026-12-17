@@ -263,78 +263,268 @@
             .sm\:text-\[11px\] { font-size: 11px; }
         }
 
-        /* 虛擬搖桿與 A/B 街機按鍵 */
+        /* 典型街機風格上下左右十字方向鍵（D-Pad）與 A/B 街機按鍵 */
         #joystick-zone {
             position: fixed;
             left: max(16px, env(safe-area-inset-left));
             bottom: max(18px, env(safe-area-inset-bottom));
-            width: 138px;
-            height: 138px;
+            width: 150px;
+            height: 150px;
             z-index: 25;
-            border-radius: 9999px;
-            background: radial-gradient(circle, rgba(15, 23, 42, 0.45) 0%, rgba(30, 41, 59, 0.72) 100%);
-            border: 2.5px solid rgba(56, 189, 248, 0.5);
-            box-shadow: 0 0 24px rgba(0, 242, 254, 0.25), inset 0 0 18px rgba(0, 0, 0, 0.65);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 4px;
+            padding: 4px;
+            border-radius: 22px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
         }
 
-        #joystick-knob {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            width: 56px;
-            height: 56px;
-            margin-left: -28px;
-            margin-top: -28px;
+        .dpad-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+            cursor: pointer;
+            border: 2.5px solid rgba(103, 232, 249, 0.72);
+            border-radius: 11px;
+            background: linear-gradient(180deg, rgba(51,65,85,0.82) 0%, rgba(30,41,59,0.82) 58%, rgba(15,23,42,0.85) 100%);
+            color: #e0f2fe;
+            font-size: 20px;
+            font-weight: 900;
+            line-height: 1;
+            box-shadow: 0 5px 0 rgba(2, 6, 23, 0.92), 0 7px 14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.05s ease, border-color 0.05s ease, color 0.05s ease;
+        }
+
+        .dpad-btn.dpad-up { grid-column: 2; grid-row: 1; border-radius: 12px 12px 6px 6px; }
+        .dpad-btn.dpad-left { grid-column: 1; grid-row: 2; border-radius: 12px 6px 6px 12px; }
+        .dpad-btn.dpad-right { grid-column: 3; grid-row: 2; border-radius: 6px 12px 12px 6px; }
+        .dpad-btn.dpad-down { grid-column: 2; grid-row: 3; border-radius: 6px 6px 12px 12px; }
+
+        .dpad-btn.pressed {
+            transform: translateY(3px) scale(0.95);
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 65%, #0369a1 100%);
+            border-color: #facc15;
+            color: #fef08a;
+            box-shadow: 0 2px 0 rgba(2, 6, 23, 0.92), 0 0 16px rgba(56, 189, 248, 0.75);
+        }
+
+        .dpad-center {
+            grid-column: 2;
+            grid-row: 2;
             border-radius: 9999px;
-            background: radial-gradient(circle at 35% 30%, #67e8f9, #0284c7 70%, #0f172a 100%);
-            border: 2.5px solid #e0f2fe;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), 0 0 14px rgba(56, 189, 248, 0.75);
+            margin: 5px;
+            background: radial-gradient(circle at 35% 30%, #475569, #0f172a 75%);
+            border: 2px solid rgba(56, 189, 248, 0.45);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
             pointer-events: none;
-            transition: transform 0.04s linear;
         }
 
         #action-buttons {
             position: fixed;
-            right: max(18px, env(safe-area-inset-right));
-            bottom: max(20px, env(safe-area-inset-bottom));
+            right: max(16px, env(safe-area-inset-right));
+            bottom: max(18px, env(safe-area-inset-bottom));
             z-index: 25;
             display: flex;
             align-items: flex-end;
-            gap: 14px;
+            gap: 12px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
         }
 
         .arcade-btn {
+            --c1: #e2e8f0;
+            --c2: #64748b;
+            --c3: #1e293b;
+            --ring: #0b1220;
+            position: relative;
             border-radius: 9999px;
+            border: none;
+            padding: 0;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-weight: 900;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 8px 0 rgba(15, 23, 42, 0.9), 0 12px 24px rgba(0, 0, 0, 0.65);
-            transition: transform 0.06s ease, box-shadow 0.06s ease;
+            background: radial-gradient(circle at 50% 42%, #334155 0 58%, var(--ring) 72%, #020617 100%);
+            box-shadow: 0 9px 0 rgba(2,6,23,0.95), 0 16px 26px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.22), inset 0 -4px 6px rgba(0,0,0,0.7);
+            transition: transform 0.05s ease, box-shadow 0.05s ease;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .arcade-btn::before {
+            content: "";
+            position: absolute;
+            inset: 8%;
+            border-radius: 9999px;
+            background:
+                radial-gradient(ellipse 62% 34% at 34% 20%, rgba(255,255,255,0.85), rgba(255,255,255,0.18) 46%, rgba(255,255,255,0) 68%),
+                radial-gradient(circle at 38% 30%, var(--c1) 0%, var(--c2) 52%, var(--c3) 100%);
+            box-shadow: inset 0 3px 5px rgba(255,255,255,0.4), inset 0 -8px 12px rgba(0,0,0,0.42), 0 3px 5px rgba(0,0,0,0.45);
+            transition: transform 0.05s ease, box-shadow 0.05s ease;
+        }
+
+        .arcade-btn::after {
+            content: "";
+            position: absolute;
+            inset: 4.5%;
+            border-radius: 9999px;
+            border: 1px solid rgba(255,255,255,0.16);
+            box-shadow: inset 0 0 0 2px rgba(0,0,0,0.35);
+            pointer-events: none;
+        }
+
+        .arcade-btn > span {
+            position: relative;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .arcade-btn .btn-letter {
+            font-size: 30px;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            text-shadow: 0 2px 0 rgba(0,0,0,0.38), 0 -1px 0 rgba(255,255,255,0.35), 0 0 10px rgba(0,0,0,0.18);
+        }
+
+        .arcade-btn .btn-sub {
+            margin-top: 2px;
+            font-size: 9px;
+            line-height: 1;
+            opacity: 0.92;
+            text-shadow: 0 1px 0 rgba(0,0,0,0.4);
         }
 
         .arcade-btn.pressed {
-            transform: translateY(5px) scale(0.95);
-            box-shadow: 0 3px 0 rgba(15, 23, 42, 0.9), 0 6px 12px rgba(0, 0, 0, 0.65);
+            transform: translateY(6px);
+            box-shadow: 0 3px 0 rgba(2,6,23,0.95), 0 7px 14px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.18), inset 0 -4px 6px rgba(0,0,0,0.7);
+        }
+
+        .arcade-btn.pressed::before {
+            transform: translateY(3px) scale(0.97);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -4px 8px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.4);
         }
 
         #btn-b {
-            width: 72px;
-            height: 72px;
-            margin-bottom: 18px;
-            background: radial-gradient(circle at 35% 30%, #fde047, #eab308 65%, #a16207 100%);
-            border: 3px solid #fef9c3;
-            color: #0f172a;
+            --c1: #fef9c3;
+            --c2: #facc15;
+            --c3: #a16207;
+            width: 78px;
+            height: 78px;
+            margin-bottom: 16px;
+            color: #422006;
         }
 
         #btn-a {
-            width: 82px;
-            height: 82px;
-            background: radial-gradient(circle at 35% 30%, #fb7185, #e11d48 65%, #881337 100%);
-            border: 3px solid #ffe4e6;
+            --c1: #fecdd3;
+            --c2: #f43f5e;
+            --c3: #881337;
+            width: 88px;
+            height: 88px;
             color: #ffffff;
+        }
+
+        #btn-guard {
+            --c1: #bae6fd;
+            --c2: #0ea5e9;
+            --c3: #0c2a4d;
+            width: 68px;
+            height: 68px;
+            margin-bottom: 40px;
+            color: #ffffff;
+        }
+
+        #btn-guard .btn-letter {
+            font-size: 26px;
+        }
+
+        #btn-guard.pressed {
+            box-shadow: 0 3px 0 rgba(2,6,23,0.95), 0 0 22px rgba(56,189,248,0.85), inset 0 2px 3px rgba(255,255,255,0.2);
+        }
+
+
+        /* 主選單 FIGHT 街機 START 掣 */
+        #btn-fight-start {
+            position: relative;
+            overflow: hidden;
+            border-radius: 9999px;
+            border: 3px solid #450a0a;
+            padding: 14px 18px;
+            background:
+                radial-gradient(ellipse 70% 90% at 50% 18%, rgba(255,255,255,0.55), rgba(255,255,255,0.08) 45%, rgba(255,255,255,0) 62%),
+                radial-gradient(ellipse 120% 160% at 50% 0%, #fde68a 0%, #f59e0b 38%, #ea580c 68%, #9a3412 100%);
+            color: #fff7ed;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 900;
+            font-size: clamp(26px, 5vw, 36px);
+            letter-spacing: 0.32em;
+            text-indent: 0.32em;
+            text-shadow: 0 2px 0 rgba(69,10,10,0.55), 0 -1px 0 rgba(255,255,255,0.35), 0 0 14px rgba(255,255,255,0.25);
+            box-shadow:
+                0 9px 0 #450a0a,
+                0 18px 30px rgba(0,0,0,0.55),
+                0 0 26px rgba(251,146,60,0.55),
+                inset 0 3px 5px rgba(255,255,255,0.5),
+                inset 0 -10px 16px rgba(124,45,18,0.55);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.05s ease, box-shadow 0.05s ease, filter 0.05s ease;
+            animation: fightArcadePulse 1.7s ease-in-out infinite;
+        }
+
+        #btn-fight-start::before {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border-radius: 9999px;
+            border: 2px solid rgba(255,255,255,0.35);
+            box-shadow: inset 0 0 0 2px rgba(69,10,10,0.28), inset 0 -6px 10px rgba(124,45,18,0.35);
+            pointer-events: none;
+        }
+
+        #btn-fight-start::after {
+            content: "";
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            top: 6%;
+            height: 38%;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0));
+            pointer-events: none;
+        }
+
+        #btn-fight-start.pressed:not(:disabled),
+        #btn-fight-start:active:not(:disabled) {
+            transform: translateY(6px);
+            box-shadow:
+                0 3px 0 #450a0a,
+                0 8px 16px rgba(0,0,0,0.5),
+                0 0 18px rgba(251,146,60,0.5),
+                inset 0 2px 4px rgba(255,255,255,0.4),
+                inset 0 -6px 10px rgba(124,45,18,0.5);
+            animation: none;
+            filter: brightness(1.12);
+        }
+
+        #btn-fight-start:disabled {
+            filter: grayscale(0.65) brightness(0.75);
+            animation: none;
+            cursor: not-allowed;
+        }
+
+        @keyframes fightArcadePulse {
+            0%, 100% { box-shadow: 0 9px 0 #450a0a, 0 18px 30px rgba(0,0,0,0.55), 0 0 18px rgba(251,146,60,0.4), inset 0 3px 5px rgba(255,255,255,0.5), inset 0 -10px 16px rgba(124,45,18,0.55); }
+            50% { box-shadow: 0 9px 0 #450a0a, 0 18px 30px rgba(0,0,0,0.55), 0 0 36px rgba(251,146,60,0.8), inset 0 3px 5px rgba(255,255,255,0.5), inset 0 -10px 16px rgba(124,45,18,0.55); }
         }
 
         .char-chip {
@@ -443,17 +633,25 @@
 
     <!-- 虛擬搖桿 & AB 按鍵 -->
     <div id="touch-controls" class="hidden">
-        <div id="joystick-zone">
-            <div id="joystick-knob"></div>
+        <div id="joystick-zone" aria-label="街機方向鍵">
+            <button id="dpad-up" type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="上">▲</button>
+            <button id="dpad-left" type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="左">◀</button>
+            <div class="dpad-center" aria-hidden="true"></div>
+            <button id="dpad-right" type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="右">▶</button>
+            <button id="dpad-down" type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="下">▼</button>
         </div>
         <div id="action-buttons">
+            <button id="btn-guard" type="button" class="arcade-btn" aria-label="G鍵 防禦格擋">
+                <span class="btn-letter">G</span>
+                <span class="btn-sub font-sans font-black">格擋</span>
+            </button>
             <button id="btn-b" type="button" class="arcade-btn" aria-label="B鍵 跳躍與必殺">
-                <span class="text-2xl leading-none">B</span>
-                <span id="btn-b-label" class="text-[9px] font-sans font-black">跳 / 氣功</span>
+                <span class="btn-letter">B</span>
+                <span id="btn-b-label" class="btn-sub font-sans font-black">跳 / 氣功</span>
             </button>
             <button id="btn-a" type="button" class="arcade-btn" aria-label="A鍵 攻擊">
-                <span class="text-2xl leading-none">A</span>
-                <span class="text-[9px] font-sans font-black">攻擊</span>
+                <span class="btn-letter">A</span>
+                <span class="btn-sub font-sans font-black">攻擊</span>
             </button>
         </div>
     </div>
@@ -537,7 +735,7 @@
                 </div>
             </div>
 
-            <button id="btn-fight-start" type="button" class="col-span-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-tech font-black text-2xl sm:text-3xl tracking-wider py-2.5 px-3 shadow-[0_0_25px_rgba(251,146,60,0.65)] border-2 border-yellow-200 active:scale-95 transition flex items-center justify-center text-center">
+            <button id="btn-fight-start" type="button" class="col-span-4 flex items-center justify-center text-center" aria-label="FIGHT 開戰">
                 FIGHT
             </button>
         </div>
@@ -604,6 +802,7 @@
         class ArcadeSound {
             constructor() {
                 this.ctx = null;
+                this._lastClickAt = 0;
             }
             init() {
                 try {
@@ -616,6 +815,15 @@
             }
             tone(freqStart, freqEnd, dur, type = 'square', vol = 0.14) {
                 this.init();
+                if (!this.ctx) return;
+                if (this.ctx.state === 'suspended') {
+                    // First tap: wait for resume before scheduling, otherwise the click is silent on mobile browsers
+                    this.ctx.resume().then(() => this._toneNow(freqStart, freqEnd, dur, type, vol)).catch(() => {});
+                    return;
+                }
+                this._toneNow(freqStart, freqEnd, dur, type, vol);
+            }
+            _toneNow(freqStart, freqEnd, dur, type = 'square', vol = 0.14) {
                 if (!this.ctx) return;
                 try {
                     const now = this.ctx.currentTime;
@@ -678,6 +886,31 @@
                 this.tone(360, 760, 0.14, 'sine', 0.16);
                 setTimeout(() => this.tone(540, 1120, 0.16, 'triangle', 0.16), 75);
                 setTimeout(() => this.tone(760, 1480, 0.2, 'square', 0.13), 150);
+            }
+            buttonClick() {
+                const nowMs = performance.now();
+                if (nowMs - this._lastClickAt < 45) return; // avoid stacked clicks during rapid combo taps
+                this._lastClickAt = nowMs;
+                this.tone(1900, 700, 0.03, 'square', 0.1);
+                setTimeout(() => this.tone(320, 140, 0.05, 'triangle', 0.12), 12);
+            }
+            buttonRelease() {
+                this.tone(900, 500, 0.025, 'square', 0.05);
+            }
+            guardUp() {
+                this.tone(420, 560, 0.06, 'sine', 0.08);
+            }
+            block() {
+                this.tone(290, 180, 0.08, 'square', 0.14);
+                this.tone(580, 380, 0.06, 'triangle', 0.10);
+            }
+            parry() {
+                this.tone(980, 1480, 0.11, 'sine', 0.18);
+                setTimeout(() => this.tone(1320, 1960, 0.14, 'triangle', 0.16), 40);
+            }
+            guardBreak() {
+                this.tone(320, 82, 0.22, 'sawtooth', 0.22);
+                setTimeout(() => this.tone(190, 55, 0.24, 'square', 0.18), 65);
             }
         }
         const sfx = new ArcadeSound();
@@ -1500,6 +1733,16 @@
                 this.activeSummon = null;
                 this.shieldTimer = 0;
                 this.maxShieldTimer = 3.0;
+                this.guardHp = 140;
+                this.maxGuardHp = 140;
+                this.isGuarding = false;
+                this.guardJustTimer = 0;
+                this.guardJustCooldownTimer = 0;
+                this.guardBufferTimer = 0;
+                this.hurtComboCount = 0;
+                this.guardBreakTimer = 0;
+                this.guardRecoveryDelay = 0;
+                this.guardPulseTimer = 0;
                 this.stunTimer = 0;
                 this.maxStunTimer = 1.0;
                 this.pendingStunAfterKnockdown = 0;
@@ -1563,7 +1806,8 @@
             }
 
             triggerAttack(isDashInput = false) {
-                if (this.stunTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0 || this.state === 'HURT' || this.state === 'KNOCKDOWN' || this.state === 'SPECIAL') return;
+                if (this.stunTimer > 0 || this.guardBreakTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0 || this.state === 'HURT' || this.state === 'KNOCKDOWN' || this.state === 'SPECIAL') return;
+                this.isGuarding = false;
                 if (this.state === 'ATTACK' && this.stateTimer > (this.caffeineTimer > 0 ? 0.07 : 0.11)) return;
 
                 if (!this.isGrounded) {
@@ -2217,7 +2461,8 @@
             }
 
             triggerJump() {
-                if (this.stunTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0 || this.state === 'HURT' || this.state === 'KNOCKDOWN' || this.state === 'SPECIAL') return;
+                if (this.stunTimer > 0 || this.guardBreakTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0 || this.state === 'HURT' || this.state === 'KNOCKDOWN' || this.state === 'SPECIAL') return;
+                this.isGuarding = false;
                 if (!this.isGrounded) return;
                 this.y = 1;
                 this.vy = 540;
@@ -2226,7 +2471,8 @@
             }
 
             triggerSpecial() {
-                if (this.stunTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0 || this.state === 'HURT' || this.state === 'KNOCKDOWN' || this.state === 'SPECIAL') return;
+                if (this.stunTimer > 0 || this.guardBreakTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0 || this.state === 'HURT' || this.state === 'KNOCKDOWN' || this.state === 'SPECIAL') return;
+                this.isGuarding = false;
 
                 if (this.specialCooldown > 0) {
                     if (this.isPlayer) {
@@ -2422,7 +2668,7 @@
                         const dy = Math.abs(target.y - this.y);
                         if (dx >= -10 && dx <= 720 && dz <= 0.14 && dy <= 64) {
                             hitAny = true;
-                            target.applyStun(1.0, Math.round(this.cfg.atk * 1.45), '✨ 女神閃光定身 1.0s！');
+                            target.applyStun(1.0, Math.round(this.cfg.atk * 1.45), '✨ 女神閃光定身 1.0s！', this.x);
                         }
                     });
                     if (!hitAny) {
@@ -2558,6 +2804,53 @@
                 }
             }
 
+            handleGuardBlock(damage, knockVx, isHeavy = false) {
+                if (this.guardJustTimer > 0) {
+                    this.guardJustTimer = 0;
+                    this.guardJustCooldownTimer = 0.65;
+                    this.guardPulseTimer = 0.25;
+                    this.guardHp = Math.min(this.maxGuardHp, this.guardHp + 8);
+                    this.mp = Math.min(this.maxMp, this.mp + 14);
+                    this.vx = knockVx * 0.12;
+                    game.hitStopTimer = 0.065;
+                    sfx.parry();
+                    spawnShockwaveRing(this.x + this.facing * 20, this.y + 44, this.zNorm, '#facc15', 74, 0.26);
+                    spawnHitSparks(this.x + this.facing * 22, this.y + 44, this.zNorm, '#fde047', 16);
+                    spawnTextPopup(this.x, this.y + 88, this.zNorm, '⚡ 精準格擋！+14MP', '#fde047');
+                    return true;
+                }
+
+                const guardCost = isHeavy ? 32 : Math.max(12, Math.round(damage * 0.55));
+                const chipDmg = isHeavy ? Math.max(1, Math.round(damage * 0.25)) : Math.max(0, Math.round(damage * 0.12));
+                this.guardHp = Math.max(0, this.guardHp - guardCost);
+                this.guardRecoveryDelay = 0.85;
+                this.guardPulseTimer = 0.18;
+                if (chipDmg > 0 && this.hp > 1) {
+                    this.hp = Math.max(1, this.hp - chipDmg);
+                }
+
+                if (this.guardHp <= 0) {
+                    this.isGuarding = false;
+                    this.guardBreakTimer = 1.4;
+                    this.state = 'HURT';
+                    this.stateTimer = 0.65;
+                    this.vx = knockVx * 0.55;
+                    game.hitStopTimer = 0.075;
+                    game.shakeTimer = Math.max(game.shakeTimer, 0.26);
+                    sfx.guardBreak();
+                    spawnShockwaveRing(this.x + this.facing * 12, this.y + 44, this.zNorm, '#fb7185', 86, 0.34);
+                    spawnHitSparks(this.x + this.facing * 16, this.y + 44, this.zNorm, '#f97316', 20);
+                    spawnTextPopup(this.x, this.y + 92, this.zNorm, '💥 破防！', '#fb7185');
+                } else {
+                    this.vx = knockVx * 0.22;
+                    game.hitStopTimer = 0.025;
+                    sfx.block();
+                    spawnHitSparks(this.x + this.facing * 20, this.y + 44, this.zNorm, '#38bdf8', 10);
+                    spawnTextPopup(this.x, this.y + 82, this.zNorm, chipDmg > 0 ? `🛡️ 格擋 -${chipDmg}` : '🛡️ 格擋！', '#7dd3fc');
+                }
+                return true;
+            }
+
             takeHit(damage, knockVx, knockVy, isHeavy = false) {
                 if (this.stealthTimer > 0) {
                     if (this.stealthConfuseTipTimer <= 0) {
@@ -2576,6 +2869,18 @@
                 }
                 if (this.invulnTimer > 0 || this.state === 'KNOCKDOWN') return;
 
+                let backstabBroken = false;
+                if (this.isGuarding && this.guardBreakTimer <= 0) {
+                    const isFromFront = knockVx === 0 ? true : (Math.sign(knockVx) === -this.facing);
+                    if (isFromFront) {
+                        this.handleGuardBlock(damage, knockVx, isHeavy);
+                        return;
+                    } else {
+                        this.isGuarding = false;
+                        backstabBroken = true;
+                    }
+                }
+
                 const isHulk = this.hulkTimer > 0;
                 const isLoveBuff = this.loveBuffTimer > 0;
                 const hasArmor = isHulk || this.superArmor;
@@ -2587,9 +2892,11 @@
                 game.hitStopTimer = isHeavy ? 0.055 : 0.025;
                 if (isHeavy) game.shakeTimer = 0.22;
 
-                const dmgLabel = isHulk
-                    ? `-${finalDamage} (防禦2倍)`
-                    : (isLoveBuff ? `-${finalDamage} (💖防禦×1.5)` : `-${finalDamage}`);
+                const dmgLabel = backstabBroken
+                    ? `-${finalDamage} (背擊破防!)`
+                    : (isHulk
+                        ? `-${finalDamage} (防禦2倍)`
+                        : (isLoveBuff ? `-${finalDamage} (💖防禦×1.5)` : `-${finalDamage}`));
                 const dmgColor = isHulk ? '#4ade80' : (isLoveBuff ? '#f9a8d4' : (isHeavy ? '#fb7185' : '#fde047'));
 
                 spawnHitSparks(this.x, this.y + 42, this.zNorm, isHulk ? '#4ade80' : (isLoveBuff ? '#f472b6' : (isHeavy ? '#facc15' : '#38bdf8')), isHeavy ? 14 : 8);
@@ -2611,15 +2918,16 @@
                     this.vy = knockVy;
                     this.invulnTimer = Math.max(0.9, airTime + 0.38);
                 } else if (!hasArmor) {
+                    this.hurtComboCount = (this.state === 'HURT') ? this.hurtComboCount + 1 : 1;
                     this.state = 'HURT';
-                    this.stateTimer = 0.24;
+                    this.stateTimer = Math.max(0.09, 0.24 - 0.05 * (this.hurtComboCount - 1));
                     this.vx = knockVx * 0.45;
                 } else {
                     this.vx = knockVx * 0.18;
                 }
             }
 
-            applyStun(duration, damage = 0, stunLabel = null) {
+            applyStun(duration, damage = 0, stunLabel = null, attackerX = null) {
                 if (this.stealthTimer > 0) {
                     if (this.stealthConfuseTipTimer <= 0) {
                         this.stealthConfuseTipTimer = 0.65;
@@ -2636,6 +2944,17 @@
                     return;
                 }
                 if (this.hp <= 0) return;
+                if (this.isGuarding && this.guardBreakTimer <= 0) {
+                    const isFromFront = attackerX === null ? true : (attackerX === this.x || Math.sign(attackerX - this.x) === this.facing);
+                    if (isFromFront) {
+                        const knockDir = attackerX === null ? -this.facing : Math.sign(this.x - attackerX) || -this.facing;
+                        this.handleGuardBlock(Math.max(20, damage), knockDir * 160, true);
+                        return;
+                    } else {
+                        this.isGuarding = false;
+                        spawnTextPopup(this.x, this.y + 114, this.zNorm, '⚠️ 背擊破防！', '#fb923c');
+                    }
+                }
 
                 if (damage > 0) {
                     const isHulk = this.hulkTimer > 0;
@@ -2680,6 +2999,25 @@
                 if (this.dashBufferTimer > 0) this.dashBufferTimer = Math.max(0, this.dashBufferTimer - dt);
                 if (this.dashCdTipTimer > 0) this.dashCdTipTimer = Math.max(0, this.dashCdTipTimer - dt);
                 if (this.shieldTimer > 0) this.shieldTimer = Math.max(0, this.shieldTimer - dt);
+                if (this.guardJustTimer > 0) {
+                    this.guardJustTimer = Math.max(0, this.guardJustTimer - dt);
+                    if (this.guardJustTimer <= 0 && this.guardJustCooldownTimer <= 0) this.guardJustCooldownTimer = 0.65;
+                }
+                if (this.guardJustCooldownTimer > 0) this.guardJustCooldownTimer = Math.max(0, this.guardJustCooldownTimer - dt);
+                if (this.guardBufferTimer > 0) this.guardBufferTimer = Math.max(0, this.guardBufferTimer - dt);
+                if (inputDir && inputDir.guard && (this.state === 'HURT' || this.state === 'KNOCKDOWN')) {
+                    this.guardBufferTimer = 0.14;
+                }
+                if (this.guardRecoveryDelay > 0) this.guardRecoveryDelay = Math.max(0, this.guardRecoveryDelay - dt);
+                if (this.guardPulseTimer > 0) this.guardPulseTimer = Math.max(0, this.guardPulseTimer - dt);
+                if (this.guardBreakTimer > 0) {
+                    this.guardBreakTimer = Math.max(0, this.guardBreakTimer - dt);
+                    if (this.guardBreakTimer <= 0 && this.hp > 0) {
+                        this.guardHp = 40;
+                    }
+                } else if (!this.isGuarding && this.guardRecoveryDelay <= 0 && this.guardHp < this.maxGuardHp) {
+                    this.guardHp = Math.min(this.maxGuardHp, this.guardHp + dt * 22);
+                }
                 if (this.stunTimer > 0) this.stunTimer = Math.max(0, this.stunTimer - dt);
                 if (this.ambulanceLockTimer > 0) this.ambulanceLockTimer = Math.max(0, this.ambulanceLockTimer - dt);
                 if (this.cardLockTimer > 0) this.cardLockTimer = Math.max(0, this.cardLockTimer - dt);
@@ -2783,7 +3121,7 @@
                 }
 
                 if (this.gunBurstLeft > 0) {
-                    if (this.state === 'HURT' || this.state === 'KNOCKDOWN' || this.stunTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0 || this.hp <= 0) {
+                    if (this.state === 'HURT' || this.state === 'KNOCKDOWN' || this.stunTimer > 0 || this.guardBreakTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0 || this.hp <= 0) {
                         this.gunBurstLeft = 0;
                     } else {
                         this.gunBurstTimer -= dt;
@@ -2817,7 +3155,8 @@
                     }
                 }
 
-                if (this.stunTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0) {
+                if (this.stunTimer > 0 || this.guardBreakTimer > 0 || this.ambulanceLockTimer > 0 || this.cardLockTimer > 0) {
+                    this.isGuarding = false;
                     this.vx = 0;
                     this.vz = 0;
                     if (this.stateTimer > 0) {
@@ -2826,6 +3165,7 @@
                         this.state = 'IDLE';
                     }
                 } else if (this.state === 'HURT' || this.state === 'ATTACK' || this.state === 'SPECIAL' || this.state === 'KNOCKDOWN') {
+                    this.isGuarding = false;
                     this.stateTimer -= dt;
                     this.x += this.vx * dt;
                     const isMikeFlyingKick = this.state === 'ATTACK' && this.cfg.id === 'mike' && this.comboStep === 4;
@@ -2922,7 +3262,15 @@
 
                     if (this.stateTimer <= 0 && this.isGrounded && this.hp > 0) {
                         const wasKnockedDown = this.state === 'KNOCKDOWN';
+                        this.hurtComboCount = 0;
                         this.state = 'IDLE';
+                        if (this.guardBufferTimer > 0) {
+                            this.guardBufferTimer = 0;
+                            this.isGuarding = true;
+                            this.guardJustTimer = this.guardJustCooldownTimer <= 0 ? 0.18 : 0;
+                            this.state = 'GUARD';
+                            sfx.guardUp();
+                        }
                         this.superArmor = false;
                         this.diveStarted = false;
                         this.vx = 0;
@@ -2934,7 +3282,21 @@
                             this.applyStun(postStun, 0, `💫 PDD重擊・起身暈眩 ${postStun.toFixed(1)}s！`);
                         }
                     }
+                } else if (inputDir && inputDir.guard && this.isGrounded && this.hp > 0) {
+                    if (!this.isGuarding) {
+                        this.isGuarding = true;
+                        this.guardJustTimer = this.guardJustCooldownTimer <= 0 ? 0.18 : 0;
+                        sfx.guardUp();
+                    }
+                    if (Math.abs(inputDir.x) > 0.25) {
+                        this.facing = inputDir.x > 0 ? 1 : -1;
+                    }
+                    this.vx = 0;
+                    this.vz = 0;
+                    this.runTime = 0;
+                    this.state = 'GUARD';
                 } else {
+                    this.isGuarding = false;
                     let moveX = inputDir.x;
                     const moveZ = inputDir.z;
                     if (this.postBlinkTimer > 0 && this.postBlinkFacing !== 0) {
@@ -3023,7 +3385,7 @@
                         spawnShockwaveRing(target.x, target.y + 44, target.zNorm, '#facc15', 58, 0.24);
                         spawnHitSparks(target.x, target.y + 46, target.zNorm, '#fb923c', 22);
                         game.shakeTimer = Math.max(game.shakeTimer, 0.24);
-                        target.applyStun(1.5, dmg, '💫 Dumbbell 打爆你・即時暈眩 1.5s！');
+                        target.applyStun(1.5, dmg, '💫 Dumbbell 打爆你・即時暈眩 1.5s！', attacker.x);
                         attacker.mp = Math.min(attacker.maxMp, attacker.mp + 12);
                         return;
                     }
@@ -3054,13 +3416,14 @@
                         : (isMikeFlyingKick
                             ? 790
                             : (attacker.comboStep === 99 ? 580 : (isHeavy ? 540 : 0)));
+                    const wasGuarding = target.isGuarding && target.guardBreakTimer <= 0;
                     target.takeHit(
                         dmg,
                         attacker.facing * launchVx,
                         launchVy,
                         isHeavy
                     );
-                    attacker.mp = Math.min(attacker.maxMp, attacker.mp + 12);
+                    attacker.mp = Math.min(attacker.maxMp, attacker.mp + (wasGuarding ? 6 : 12));
                     if (attacker.comboStep === 4 && attacker.cfg.id === 'yan' && attacker.hp > 0) {
                         attacker.hp = Math.min(attacker.maxHp, attacker.hp + 15);
                         sfx.heal();
@@ -3714,6 +4077,7 @@
             joyX: 0,
             joyY: 0,
             dash: false,
+            guardBtn: false,
             dashGraceTimer: 0,
             joyEngagedDir: 0,
             lastTapDir: 0,
@@ -3722,8 +4086,14 @@
         };
 
         const joyZone = document.getElementById('joystick-zone');
-        const joyKnob = document.getElementById('joystick-knob');
-        let joyTouchId = null;
+        const dpadBtns = {
+            up: document.getElementById('dpad-up'),
+            down: document.getElementById('dpad-down'),
+            left: document.getElementById('dpad-left'),
+            right: document.getElementById('dpad-right')
+        };
+        const activeDpadMouse = new Set();
+        const activeDpadTouches = new Map(); // touchId -> Set(['up'|'down'|'left'|'right'])
 
         function registerHorizontalPulse(dir) {
             if (dir === 0) return;
@@ -3736,50 +4106,112 @@
             inputState.lastTapTime = now;
         }
 
-        function updateJoystickFromClient(clientX, clientY) {
+        function getDirsAtClientPoint(clientX, clientY) {
             const rect = joyZone.getBoundingClientRect();
             const cx = rect.left + rect.width / 2;
             const cy = rect.top + rect.height / 2;
-            const maxR = Math.min(rect.width, rect.height) * 0.38;
             const physDx = clientX - cx;
             const physDy = clientY - cy;
-            let dx = isVirtualLandscape ? physDy : physDx;
-            let dy = isVirtualLandscape ? -physDx : physDy;
-            const dist = Math.hypot(dx, dy);
-            if (dist > maxR) {
-                dx = (dx / dist) * maxR;
-                dy = (dy / dist) * maxR;
-            }
-            joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-            inputState.joyX = dx / maxR;
-            inputState.joyY = dy / maxR;
+            const dx = isVirtualLandscape ? physDy : physDx;
+            const dy = isVirtualLandscape ? -physDx : physDy;
+            const dirs = new Set();
+            const deadZone = 14;
+            if (dx <= -deadZone) dirs.add('left');
+            if (dx >= deadZone) dirs.add('right');
+            if (dy <= -deadZone) dirs.add('up');
+            if (dy >= deadZone) dirs.add('down');
+            return dirs;
+        }
 
-            const dir = Math.abs(inputState.joyX) > 0.38 ? Math.sign(inputState.joyX) : 0;
-            if (dir !== 0 && inputState.joyEngagedDir !== dir) {
-                registerHorizontalPulse(dir);
+        function syncDpadState() {
+            const combined = new Set(activeDpadMouse);
+            activeDpadTouches.forEach(dirSet => {
+                dirSet.forEach(d => combined.add(d));
+            });
+
+            Object.keys(dpadBtns).forEach(k => {
+                if (dpadBtns[k]) dpadBtns[k].classList.toggle('pressed', combined.has(k));
+            });
+
+            let x = 0;
+            let y = 0;
+            if (combined.has('left')) x -= 1;
+            if (combined.has('right')) x += 1;
+            if (combined.has('up')) y -= 1;
+            if (combined.has('down')) y += 1;
+
+            const prevDir = inputState.joyEngagedDir;
+            inputState.joyX = x;
+            inputState.joyY = y;
+
+            if (x !== 0 && prevDir !== x) {
+                registerHorizontalPulse(x);
+            } else if (x === 0 && prevDir !== 0 && inputState.dash) {
+                inputState.dashGraceTimer = 0.28;
+                inputState.dash = false;
             }
-            inputState.joyEngagedDir = dir;
+            inputState.joyEngagedDir = x;
         }
 
         joyZone.addEventListener('touchstart', (e) => {
             e.preventDefault();
             sfx.init();
-            const t = e.changedTouches[0];
-            joyTouchId = t.identifier;
-            updateJoystickFromClient(t.clientX, t.clientY);
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const t = e.changedTouches[i];
+                activeDpadTouches.set(t.identifier, getDirsAtClientPoint(t.clientX, t.clientY));
+            }
+            syncDpadState();
         }, { passive: false });
 
         joyZone.addEventListener('touchmove', (e) => {
             e.preventDefault();
             for (let i = 0; i < e.changedTouches.length; i++) {
-                if (e.changedTouches[i].identifier === joyTouchId) {
-                    updateJoystickFromClient(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+                const t = e.changedTouches[i];
+                if (activeDpadTouches.has(t.identifier)) {
+                    activeDpadTouches.set(t.identifier, getDirsAtClientPoint(t.clientX, t.clientY));
                 }
             }
+            syncDpadState();
         }, { passive: false });
 
+        function endDpadTouches(e) {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                activeDpadTouches.delete(e.changedTouches[i].identifier);
+            }
+            syncDpadState();
+        }
+        joyZone.addEventListener('touchend', endDpadTouches);
+        joyZone.addEventListener('touchcancel', endDpadTouches);
+
+        Object.keys(dpadBtns).forEach(dir => {
+            const btn = dpadBtns[dir];
+            if (!btn) return;
+            btn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                sfx.init();
+                activeDpadMouse.add(dir);
+                syncDpadState();
+            });
+            btn.addEventListener('mouseup', () => {
+                activeDpadMouse.delete(dir);
+                syncDpadState();
+            });
+            btn.addEventListener('mouseleave', () => {
+                activeDpadMouse.delete(dir);
+                syncDpadState();
+            });
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (activeDpadMouse.size > 0) {
+                activeDpadMouse.clear();
+                syncDpadState();
+            }
+        });
+
         function resetJoystick() {
-            joyTouchId = null;
+            activeDpadMouse.clear();
+            activeDpadTouches.clear();
             inputState.joyX = 0;
             inputState.joyY = 0;
             inputState.joyEngagedDir = 0;
@@ -3787,10 +4219,10 @@
                 inputState.dashGraceTimer = 0.28;
             }
             inputState.dash = false;
-            joyKnob.style.transform = 'translate(0px, 0px)';
+            Object.keys(dpadBtns).forEach(k => {
+                if (dpadBtns[k]) dpadBtns[k].classList.remove('pressed');
+            });
         }
-        joyZone.addEventListener('touchend', resetJoystick);
-        joyZone.addEventListener('touchcancel', resetJoystick);
 
         const btnA = document.getElementById('btn-a');
         const btnB = document.getElementById('btn-b');
@@ -3800,6 +4232,8 @@
         function handlePressA(e) {
             if (e) e.preventDefault();
             sfx.init();
+            sfx.buttonClick();
+            if (navigator.vibrate) navigator.vibrate(8);
             btnA.classList.add('pressed');
             const p1 = getLocalOnlineFighter();
             if (!p1 || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
@@ -3818,6 +4252,8 @@
         function handlePressB(e) {
             if (e) e.preventDefault();
             sfx.init();
+            sfx.buttonClick();
+            if (navigator.vibrate) navigator.vibrate(8);
             btnB.classList.add('pressed');
             const p1 = getLocalOnlineFighter();
             if (!p1 || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
@@ -3832,15 +4268,51 @@
             }
         }
 
+        function releaseArcadeBtn(btn) {
+            if (!btn || !btn.classList.contains('pressed')) return;
+            btn.classList.remove('pressed');
+            sfx.buttonRelease();
+        }
+
         btnA.addEventListener('touchstart', handlePressA, { passive: false });
         btnA.addEventListener('mousedown', handlePressA);
-        btnA.addEventListener('touchend', () => btnA.classList.remove('pressed'));
-        btnA.addEventListener('mouseup', () => btnA.classList.remove('pressed'));
+        btnA.addEventListener('touchend', () => releaseArcadeBtn(btnA));
+        btnA.addEventListener('touchcancel', () => releaseArcadeBtn(btnA));
+        btnA.addEventListener('mouseup', () => releaseArcadeBtn(btnA));
+        btnA.addEventListener('mouseleave', () => releaseArcadeBtn(btnA));
 
         btnB.addEventListener('touchstart', handlePressB, { passive: false });
         btnB.addEventListener('mousedown', handlePressB);
-        btnB.addEventListener('touchend', () => btnB.classList.remove('pressed'));
-        btnB.addEventListener('mouseup', () => btnB.classList.remove('pressed'));
+        btnB.addEventListener('touchend', () => releaseArcadeBtn(btnB));
+        btnB.addEventListener('touchcancel', () => releaseArcadeBtn(btnB));
+        btnB.addEventListener('mouseup', () => releaseArcadeBtn(btnB));
+        btnB.addEventListener('mouseleave', () => releaseArcadeBtn(btnB));
+
+        const btnGuard = document.getElementById('btn-guard');
+        function setGuardPressed(active, e) {
+            if (e) e.preventDefault();
+            const wasPressed = Boolean(btnGuard && btnGuard.classList.contains('pressed'));
+            if (active && !wasPressed) { sfx.init(); sfx.buttonClick(); if (navigator.vibrate) navigator.vibrate(8); }
+            if (!active && wasPressed) sfx.buttonRelease();
+            inputState.guardBtn = Boolean(active);
+            if (btnGuard) btnGuard.classList.toggle('pressed', Boolean(active));
+        }
+        if (btnGuard) {
+            btnGuard.addEventListener('touchstart', (e) => setGuardPressed(true, e), { passive: false });
+            btnGuard.addEventListener('touchend', (e) => setGuardPressed(false, e), { passive: false });
+            btnGuard.addEventListener('touchcancel', (e) => setGuardPressed(false, e), { passive: false });
+            btnGuard.addEventListener('mousedown', (e) => setGuardPressed(true, e));
+            btnGuard.addEventListener('mouseup', (e) => setGuardPressed(false, e));
+            btnGuard.addEventListener('mouseleave', () => setGuardPressed(false));
+        }
+
+        function clearAllPressedBtns() {
+            releaseArcadeBtn(btnA);
+            releaseArcadeBtn(btnB);
+            if (btnGuard && btnGuard.classList.contains('pressed')) setGuardPressed(false);
+        }
+        window.addEventListener('blur', clearAllPressedBtns);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) clearAllPressedBtns(); });
 
         window.addEventListener('keydown', (e) => {
             if (e.code === 'Escape' || e.code === 'KeyP') {
@@ -3897,7 +4369,8 @@
                 z /= mag;
             }
             const dash = inputState.dash || Boolean(inputState.keys['ShiftLeft'] || inputState.keys['ShiftRight']);
-            return { x, z, dash };
+            const guard = Boolean(inputState.guardBtn || inputState.keys['KeyI'] || inputState.keys['KeyH'] || inputState.keys['KeyU']);
+            return { x, z, dash, guard };
         }
 
         /**
@@ -3926,11 +4399,37 @@
                 return { x: moveX, z: moveZ, dash: false };
             }
 
-            if (!player || player.hp <= 0) return { x: 0, z: 0, dash: false };
+            if (!player || player.hp <= 0) return { x: 0, z: 0, dash: false, guard: false };
             ai.aiThinkTimer -= dt;
             const dx = player.x - ai.x;
             const dz = player.zNorm - ai.zNorm;
             const distX = Math.abs(dx);
+
+            if (ai.aiGuardHoldTimer === undefined) {
+                ai.aiGuardHoldTimer = 0;
+                ai.aiGuardDelayTimer = 0;
+                ai.aiPrevPlayerState = '';
+            }
+            const playerAttacking = player.state === 'ATTACK' || player.state === 'SPECIAL';
+            const playerWasAttacking = ai.aiPrevPlayerState === 'ATTACK' || ai.aiPrevPlayerState === 'SPECIAL';
+            ai.aiPrevPlayerState = player.state;
+            if (playerAttacking && !playerWasAttacking && distX < 170 && Math.abs(dz) < 0.20 && ai.isGrounded) {
+                const stage = (game.mode === 'arcade') ? (game.arcadeStage || 1) : 2;
+                let guardChance = Math.min(0.65, 0.32 + stage * 0.06);
+                if (ai.guardHp < 30) guardChance *= 0.4;
+                if (Math.random() < guardChance) {
+                    ai.aiGuardDelayTimer = 0.16 + Math.random() * 0.14;
+                    ai.aiGuardHoldTimer = 0.55 + Math.random() * 0.45;
+                }
+            }
+            if (ai.aiGuardDelayTimer > 0) ai.aiGuardDelayTimer -= dt;
+            if (ai.aiGuardHoldTimer > 0 && ai.aiGuardDelayTimer <= 0) {
+                ai.aiGuardHoldTimer -= dt;
+                if (ai.hp > 0 && ai.guardBreakTimer <= 0) {
+                    return { x: Math.sign(dx) * 0.3, z: 0, dash: false, guard: true };
+                }
+                ai.aiGuardHoldTimer = 0;
+            }
 
             if (ai.aiThinkTimer <= 0) {
                 ai.aiThinkTimer = 0.22 + Math.random() * 0.22;
@@ -3963,7 +4462,7 @@
             let moveZ = 0;
             if (distX > 62) moveX = Math.sign(dx) * 0.85;
             if (Math.abs(dz) > 0.06) moveZ = Math.sign(dz) * 0.85;
-            return { x: moveX, z: moveZ, dash: distX > 320 };
+            return { x: moveX, z: moveZ, dash: distX > 320, guard: false };
         }
 
         function startMatch() {
@@ -5088,9 +5587,77 @@
                 ctx.restore();
             }
 
+            if (f.isGuarding && f.hp > 0) {
+                ctx.save();
+                const isJust = f.guardJustTimer > 0;
+                const isPulse = f.guardPulseTimer > 0;
+                const lowGuard = f.guardHp < 35;
+                const gx = sx + f.facing * 24 * scale;
+                const gy = drawY - 46 * scale;
+                const arcR = (isPulse ? 36 : 32) * scale;
+                ctx.beginPath();
+                if (f.facing > 0) {
+                    ctx.arc(gx - 10 * scale, gy, arcR, -Math.PI * 0.42, Math.PI * 0.42);
+                } else {
+                    ctx.arc(gx + 10 * scale, gy, arcR, Math.PI * 0.58, Math.PI * 1.42);
+                }
+                ctx.lineCap = 'round';
+                ctx.lineWidth = (isJust ? 8 : (isPulse ? 7 : 5)) * scale;
+                ctx.strokeStyle = isJust
+                    ? 'rgba(250, 204, 21, 0.96)'
+                    : (lowGuard ? 'rgba(251, 113, 133, 0.9)' : 'rgba(56, 189, 248, 0.92)');
+                ctx.stroke();
+
+                ctx.lineWidth = 2.5 * scale;
+                ctx.strokeStyle = isJust ? 'rgba(255, 255, 255, 0.95)' : 'rgba(224, 242, 254, 0.9)';
+                ctx.stroke();
+
+                ctx.fillStyle = isJust
+                    ? 'rgba(250, 204, 21, 0.18)'
+                    : (lowGuard ? 'rgba(244, 63, 94, 0.16)' : 'rgba(56, 189, 248, 0.16)');
+                ctx.beginPath();
+                ctx.ellipse(gx, gy, 11 * scale, 30 * scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            if ((f.isGuarding || f.guardHp < f.maxGuardHp || f.guardBreakTimer > 0) && f.hp > 0) {
+                ctx.save();
+                const gBarW = 54;
+                const gBarY = Math.round(drawY - (f.shieldTimer > 0 ? 96 : 108) * scale);
+                ctx.fillStyle = 'rgba(9, 13, 22, 0.85)';
+                ctx.fillRect(sx - gBarW / 2 - 1, gBarY - 1, gBarW + 2, 6);
+                if (f.guardBreakTimer > 0) {
+                    ctx.fillStyle = '#fb7185';
+                    ctx.fillRect(sx - gBarW / 2, gBarY, Math.max(0, gBarW * (f.guardBreakTimer / 1.4)), 4);
+                    ctx.font = '900 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#090d16';
+                    ctx.strokeText(`💥 破防 ${f.guardBreakTimer.toFixed(1)}s`, sx, gBarY - 4);
+                    ctx.fillStyle = '#fda4af';
+                    ctx.fillText(`💥 破防 ${f.guardBreakTimer.toFixed(1)}s`, sx, gBarY - 4);
+                } else {
+                    const ratio = Math.max(0, Math.min(1, f.guardHp / f.maxGuardHp));
+                    ctx.fillStyle = f.guardJustTimer > 0 ? '#fde047' : (ratio < 0.35 ? '#fb7185' : (ratio < 0.65 ? '#f59e0b' : '#38bdf8'));
+                    ctx.fillRect(sx - gBarW / 2, gBarY, gBarW * ratio, 4);
+                    if (f.isGuarding) {
+                        ctx.font = '900 10px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.lineWidth = 3;
+                        ctx.strokeStyle = '#090d16';
+                        const gLabel = f.guardJustTimer > 0 ? '⚡ 精準窗' : '🛡️ 防禦中';
+                        ctx.strokeText(gLabel, sx, gBarY - 4);
+                        ctx.fillStyle = f.guardJustTimer > 0 ? '#fde047' : '#bae6fd';
+                        ctx.fillText(gLabel, sx, gBarY - 4);
+                    }
+                }
+                ctx.restore();
+            }
+
             if (f.isPlayer && f.hp > 0) {
                 ctx.save();
-                const hasOverheadBar = isHulk || isLoveBuff || isCaffeine || isStealth || f.stunTimer > 0 || f.ambulanceLockTimer > 0 || f.cardLockTimer > 0 || f.shieldTimer > 0;
+                const hasOverheadBar = isHulk || isLoveBuff || isCaffeine || isStealth || f.stunTimer > 0 || f.ambulanceLockTimer > 0 || f.cardLockTimer > 0 || f.shieldTimer > 0 || f.isGuarding || f.guardHp < f.maxGuardHp || f.guardBreakTimer > 0;
                 const bobY = Math.sin(performance.now() * 0.008) * 2.5;
                 const tipY = Math.round(drawY - (hasOverheadBar ? 128 : 108) * scale + bobY);
                 const halfW = 7;
@@ -5970,7 +6537,7 @@
             hostCharIdx: 0,
             guestCharIdx: 1,
             guestCharReady: false,
-            remoteInput: { x: 0, z: 0, dash: false },
+            remoteInput: { x: 0, z: 0, dash: false, guard: false },
             remoteTarget: null,  // { x, zNorm, y, facing, state, hp, mp }
             remoteNick: '對手',
             localActionSeq: 0,
@@ -6084,7 +6651,7 @@
             netPlay.roomCode = '';
             netPlay.connected = false;
             netPlay.guestCharReady = false;
-            netPlay.remoteInput = { x: 0, z: 0, dash: false };
+            netPlay.remoteInput = { x: 0, z: 0, dash: false, guard: false };
             netPlay.remoteTarget = null;
             netPlay.remoteNick = '對手';
             netPlay.localActionSeq = 0;
@@ -6111,7 +6678,10 @@
                 facing: f.facing,
                 state: f.state,
                 hp: Math.ceil(f.hp),
-                mp: Math.round(f.mp)
+                mp: Math.round(f.mp),
+                guard: Boolean(f.isGuarding),
+                guardHp: Math.round(f.guardHp),
+                guardBreak: f.guardBreakTimer > 0 ? Number(f.guardBreakTimer.toFixed(2)) : 0
             };
         }
 
@@ -6136,13 +6706,14 @@
                         updatedAt: Date.now()
                     });
                 } else if (netPlay.role === 'guest') {
-                    const vec = game.screen === 'FIGHT' ? getPlayerInputVector() : { x: 0, z: 0, dash: false };
+                    const vec = game.screen === 'FIGHT' ? getPlayerInputVector() : { x: 0, z: 0, dash: false, guard: false };
                     const gf = game.fighters[1];
                     pushRoomPatch({
                         guestInput: {
                             x: Number(vec.x.toFixed(2)),
                             z: Number(vec.z.toFixed(2)),
                             dash: Boolean(vec.dash),
+                            guard: Boolean(vec.guard),
                             seq: payload.seq,
                             act: payload.act,
                             actDash: payload.dash
@@ -6167,7 +6738,7 @@
                     hostAction: resetAction,
                     hostPos: null,
                     guestState: null,
-                    guestInput: { x: 0, z: 0, dash: false, seq: 0, act: '', actDash: false },
+                    guestInput: { x: 0, z: 0, dash: false, guard: false, seq: 0, act: '', actDash: false },
                     updatedAt: Date.now()
                 });
             } else if (obj.type === 'return_menu') {
@@ -6181,7 +6752,8 @@
                 const rx = Number((obj.x || 0).toFixed(2));
                 const rz = Number((obj.z || 0).toFixed(2));
                 const rd = Boolean(obj.dash);
-                const sig = `${rx}|${rz}|${rd ? 1 : 0}|${netPlay.lastActionPayload.seq}`;
+                const rg = Boolean(obj.guard);
+                const sig = `${rx}|${rz}|${rd ? 1 : 0}|${rg ? 1 : 0}|${netPlay.lastActionPayload.seq}`;
                 if (sig !== netPlay.lastInputSig || now - netPlay.lastInputPushAt >= 45) {
                     netPlay.lastInputSig = sig;
                     netPlay.lastInputPushAt = now;
@@ -6191,6 +6763,7 @@
                             x: rx,
                             z: rz,
                             dash: rd,
+                            guard: rg,
                             seq: netPlay.lastActionPayload.seq,
                             act: netPlay.lastActionPayload.act,
                             actDash: netPlay.lastActionPayload.dash
@@ -6208,7 +6781,10 @@
                             zNorm: Number(obj.f0.zNorm.toFixed(3)),
                             y: Math.round(obj.f0.y),
                             facing: obj.f0.facing,
-                            state: obj.f0.state || 'IDLE'
+                            state: obj.f0.state || 'IDLE',
+                            guard: Boolean(obj.f0.guard),
+                            guardHp: Math.round(obj.f0.guardHp !== undefined ? obj.f0.guardHp : 100),
+                            guardBreak: Number((obj.f0.guardBreak || 0).toFixed(2))
                         },
                         hostState: {
                             f0: {
@@ -6216,16 +6792,24 @@
                                 zNorm: Number(obj.f0.zNorm.toFixed(3)),
                                 y: Math.round(obj.f0.y),
                                 facing: obj.f0.facing,
+                                state: obj.f0.state || 'IDLE',
                                 hp: Math.ceil(obj.f0.hp),
-                                mp: Math.round(obj.f0.mp)
+                                mp: Math.round(obj.f0.mp),
+                                guard: Boolean(obj.f0.guard),
+                                guardHp: Math.round(obj.f0.guardHp !== undefined ? obj.f0.guardHp : 100),
+                                guardBreak: Number((obj.f0.guardBreak || 0).toFixed(2))
                             },
                             f1: {
                                 x: Math.round(obj.f1.x),
                                 zNorm: Number(obj.f1.zNorm.toFixed(3)),
                                 y: Math.round(obj.f1.y),
                                 facing: obj.f1.facing,
+                                state: obj.f1.state || 'IDLE',
                                 hp: Math.ceil(obj.f1.hp),
-                                mp: Math.round(obj.f1.mp)
+                                mp: Math.round(obj.f1.mp),
+                                guard: Boolean(obj.f1.guard),
+                                guardHp: Math.round(obj.f1.guardHp !== undefined ? obj.f1.guardHp : 100),
+                                guardBreak: Number((obj.f1.guardBreak || 0).toFixed(2))
                             }
                         }
                     });
@@ -6272,7 +6856,8 @@
                     netPlay.remoteInput = {
                         x: Number(room.guestInput.x) || 0,
                         z: Number(room.guestInput.z) || 0,
-                        dash: Boolean(room.guestInput.dash)
+                        dash: Boolean(room.guestInput.dash),
+                        guard: Boolean(room.guestInput.guard)
                     };
                     const gSeq = Number(room.guestInput.seq) || 0;
                     if (gSeq > netPlay.remoteActionSeq && room.guestInput.act) {
@@ -6326,13 +6911,22 @@
                             facing: src0.facing,
                             state: src0.state,
                             hp: typeof hp0 === 'number' ? hp0 : undefined,
-                            mp: typeof mp0 === 'number' ? mp0 : undefined
+                            mp: typeof mp0 === 'number' ? mp0 : undefined,
+                            guard: Boolean(src0.guard),
+                            guardHp: typeof src0.guardHp === 'number' ? src0.guardHp : undefined,
+                            guardBreak: typeof src0.guardBreak === 'number' ? src0.guardBreak : undefined
                         };
                     }
                     const f1 = game.fighters[1];
                     if (f1 && room.hostState && room.hostState.f1) {
                         f1.hp = Math.min(f1.hp, room.hostState.f1.hp);
                         f1.mp = Math.max(f1.mp, room.hostState.f1.mp);
+                        if (typeof room.hostState.f1.guardHp === 'number') {
+                            f1.guardHp = Math.min(f1.guardHp, room.hostState.f1.guardHp);
+                        }
+                        if (typeof room.hostState.f1.guardBreak === 'number' && room.hostState.f1.guardBreak > f1.guardBreakTimer) {
+                            f1.guardBreakTimer = room.hostState.f1.guardBreak;
+                        }
                         // 若差距超過 65px（例如被擊退／擊飛），適度校準自身位置保持兩機企位一致
                         const gapX = room.hostState.f1.x - f1.x;
                         const gapZ = room.hostState.f1.zNorm - f1.zNorm;
@@ -6380,6 +6974,15 @@
             }
             if (typeof rt.hp === 'number') {
                 opp.hp = Math.min(opp.hp, rt.hp);
+            }
+            if (typeof rt.guard === 'boolean') {
+                opp.isGuarding = rt.guard && opp.guardBreakTimer <= 0;
+            }
+            if (typeof rt.guardHp === 'number') {
+                opp.guardHp = rt.guardHp;
+            }
+            if (typeof rt.guardBreak === 'number') {
+                opp.guardBreakTimer = rt.guardBreak;
             }
         }
 
@@ -6445,7 +7048,7 @@
                             hostState: null,
                             guestState: null,
                             hostAction: { seq: 0, act: '', dash: false },
-                            guestInput: { x: 0, z: 0, dash: false, seq: 0, act: '', actDash: false },
+                            guestInput: { x: 0, z: 0, dash: false, guard: false, seq: 0, act: '', actDash: false },
                             updatedAt: Date.now()
                         };
                         await ref.set(roomData);
@@ -6523,7 +7126,7 @@
             netPlay.localActionSeq = 0;
             netPlay.lastActionPayload = { seq: 0, act: '', dash: false };
             netPlay.remoteActionSeq = 0;
-            netPlay.remoteInput = { x: 0, z: 0, dash: false };
+            netPlay.remoteInput = { x: 0, z: 0, dash: false, guard: false };
             netPlay.remoteTarget = null;
             netPlay.lastInputSig = '';
 
@@ -6675,7 +7278,7 @@
                     if (game.mode === 'online' && netPlay.connected && localF && now - netPlay.lastSyncSent > 40) {
                         netPlay.lastSyncSent = now;
                         const vec = getPlayerInputVector();
-                        sendNetMessage({ type: 'input', x: vec.x, z: vec.z, dash: vec.dash });
+                        sendNetMessage({ type: 'input', x: vec.x, z: vec.z, dash: vec.dash, guard: vec.guard });
                     }
 
                     for (let i = 0; i < game.fighters.length; i++) {
@@ -6716,8 +7319,8 @@
                         netPlay.lastStateSent = now;
                         sendNetMessage({
                             type: 'state_sync',
-                            f0: { x: p1.x, zNorm: p1.zNorm, y: p1.y, facing: p1.facing, hp: p1.hp, mp: p1.mp },
-                            f1: { x: p2.x, zNorm: p2.zNorm, y: p2.y, facing: p2.facing, hp: p2.hp, mp: p2.mp }
+                            f0: { x: p1.x, zNorm: p1.zNorm, y: p1.y, facing: p1.facing, state: p1.state, hp: p1.hp, mp: p1.mp, guard: p1.isGuarding, guardHp: p1.guardHp, guardBreak: p1.guardBreakTimer },
+                            f1: { x: p2.x, zNorm: p2.zNorm, y: p2.y, facing: p2.facing, state: p2.state, hp: p2.hp, mp: p2.mp, guard: p2.isGuarding, guardHp: p2.guardHp, guardBreak: p2.guardBreakTimer }
                         });
                     }
 
@@ -7196,7 +7799,7 @@
                                     }
                                     if (pr.type === 'drone_shot') {
                                         if (Math.random() < 0.35) {
-                                            target.applyStun(0.85, pr.damage, '💫 無人機暈眩！');
+                                            target.applyStun(0.85, pr.damage, '💫 無人機暈眩！', pr.x);
                                         } else {
                                             target.takeHit(pr.damage, Math.sign(pr.vx) * 140, 0, false);
                                         }
@@ -7252,7 +7855,7 @@
                                         spawnShockwaveRing(target.x, target.y + 46, target.zNorm, '#f472b6', 68, 0.26);
                                         spawnHitSparks(target.x, target.y + 46, target.zNorm, '#fef08a', 22);
                                         spawnHitSparks(target.x, target.y + 46, target.zNorm, '#f472b6', 16);
-                                        target.applyStun(1.2, pr.damage, '😎 昕❤️輝閃光彈定身 1.2s！');
+                                        target.applyStun(1.2, pr.damage, '😎 昕❤️輝閃光彈定身 1.2s！', pr.x);
                                     } else if (pr.type === 'a4_paper') {
                                         spawnHitSparks(target.x, target.y + 44, target.zNorm, '#ffffff', 14);
                                         spawnTextPopup(target.x, target.y + 94, target.zNorm, '📄 A4 Memo 擊倒！', '#f8fafc');
@@ -7711,6 +8314,40 @@
         });
 
         document.getElementById('btn-fight-start').addEventListener('click', startMatch);
+        (function setupFightPressEffect() {
+            const fightBtn = document.getElementById('btn-fight-start');
+            if (!fightBtn) return;
+            let lastTouchEndAt = 0;
+            let lastPressOnAt = 0;
+            function pressOn(e) {
+                if (fightBtn.disabled) return;
+                if (e && e.repeat) return; // holding Enter/Space must not machine-gun the click sound
+                const nowMs = performance.now();
+                // A phone tap fires touchstart, then a synthetic mousedown after touchend.
+                // Ignore that synthetic mousedown so one tap = one click sound + one buzz.
+                if (e && e.type === 'mousedown' && nowMs - lastTouchEndAt < 600) return;
+                if (fightBtn.classList.contains('pressed') && nowMs - lastPressOnAt < 150) return;
+                lastPressOnAt = nowMs;
+                fightBtn.classList.add('pressed');
+                sfx.init();
+                sfx.buttonClick();
+                if (navigator.vibrate) navigator.vibrate(14);
+            }
+            function pressOff(e) {
+                if (e && (e.type === 'touchend' || e.type === 'touchcancel')) lastTouchEndAt = performance.now();
+                if (!fightBtn.classList.contains('pressed')) return;
+                fightBtn.classList.remove('pressed');
+                sfx.buttonRelease();
+            }
+            fightBtn.addEventListener('touchstart', pressOn, { passive: true });
+            fightBtn.addEventListener('touchend', pressOff, { passive: true });
+            fightBtn.addEventListener('touchcancel', pressOff, { passive: true });
+            fightBtn.addEventListener('mousedown', pressOn);
+            fightBtn.addEventListener('mouseup', pressOff);
+            fightBtn.addEventListener('mouseleave', pressOff);
+            fightBtn.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') pressOn(e); });
+            fightBtn.addEventListener('keyup', (e) => { if (e.code === 'Enter' || e.code === 'Space') pressOff(e); });
+        })();
 
         function openPauseMenu() {
             if (game.screen !== 'FIGHT') return;
