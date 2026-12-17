@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="color-scheme" content="light only">
     <title>GPO 齊打交</title>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -452,6 +453,67 @@
         }
 
 
+
+        /* 防止 Samsung Browser / Android 強制深色模式壓暗遊戲顏色 */
+        :root { color-scheme: light only; }
+        html, body, canvas, button, #battle-hud, #touch-controls, #screen-select {
+            forced-color-adjust: none;
+        }
+
+        /* HP / MP 條加強鮮色同發光，喺任何瀏覽器都夠搶眼 */
+        #hud-p1-hp, #hud-p2-hp {
+            background-image: linear-gradient(90deg, #ff1744 0%, #ff5722 55%, #ffd600 100%) !important;
+            box-shadow: 0 0 8px rgba(255, 87, 34, 0.85), inset 0 1px 0 rgba(255,255,255,0.55);
+            filter: saturate(1.25) brightness(1.12);
+        }
+        #hud-p2-hp { background-image: linear-gradient(270deg, #ff1744 0%, #ff5722 55%, #ffd600 100%) !important; }
+        #hud-p1-mp, #hud-p2-mp {
+            background-image: linear-gradient(90deg, #2962ff 0%, #00e5ff 60%, #b9f6ff 100%) !important;
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.8), inset 0 1px 0 rgba(255,255,255,0.55);
+            filter: saturate(1.25) brightness(1.12);
+        }
+        #hud-p2-mp { background-image: linear-gradient(270deg, #2962ff 0%, #00e5ff 60%, #b9f6ff 100%) !important; }
+
+        /* 街機掣同方向掣顏色加強，抵消瀏覽器壓暗 */
+        .arcade-btn, .dpad-btn {
+            filter: saturate(1.18) brightness(1.07);
+        }
+        #btn-fight-start {
+            filter: saturate(1.15) brightness(1.05);
+        }
+        #btn-fight-start.pressed:not(:disabled) {
+            filter: saturate(1.2) brightness(1.18);
+        }
+
+
+
+        /* 龍虎榜彈窗：名單可捲動、文字唔會俾切走 */
+        #screen-leaderboard > .glass { min-height: 0; }
+        #lb-list-container { min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        #screen-leaderboard h2 { white-space: normal; overflow-wrap: anywhere; }
+        #lb-player-info { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+
+        /* 結算/暫停彈窗：內容高過畫面時可以捲動，唔會切走底部掣 */
+        #screen-modal {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+        #screen-modal > .glass {
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: auto;
+            margin-bottom: auto;
+            scrollbar-width: thin;
+        }
+        #screen-modal > .glass > * { flex-shrink: 0; }
+        @media (max-height: 620px) {
+            #screen-modal > .glass { padding: 14px; gap: 8px; }
+            #modal-title { font-size: 20px; }
+            #modal-desc { font-size: 11px; }
+        }
+
         /* 主選單 FIGHT 街機 START 掣 */
         #btn-fight-start {
             position: relative;
@@ -465,9 +527,10 @@
             color: #fff7ed;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-weight: 900;
-            font-size: clamp(26px, 5vw, 36px);
-            letter-spacing: 0.32em;
-            text-indent: 0.32em;
+            font-size: clamp(24px, 4.6vw, 34px);
+            letter-spacing: 0.22em;
+            text-indent: 0.22em;
+            white-space: nowrap;
             text-shadow: 0 2px 0 rgba(69,10,10,0.55), 0 -1px 0 rgba(255,255,255,0.35), 0 0 14px rgba(255,255,255,0.25);
             box-shadow:
                 0 9px 0 #450a0a,
@@ -514,6 +577,12 @@
                 inset 0 -6px 10px rgba(124,45,18,0.5);
             animation: none;
             filter: brightness(1.12);
+        }
+
+        #btn-fight-start.fight-long {
+            font-size: clamp(17px, 3.6vw, 23px);
+            letter-spacing: 0.06em;
+            text-indent: 0.06em;
         }
 
         #btn-fight-start:disabled {
@@ -3756,6 +3825,28 @@
             }
         }
 
+        function normalizeStageCleared(v) {
+            if (v === null || v === undefined || v === '') return '-';
+            const str = String(v).trim();
+            if (/^\d+\s*\/\s*\d+$/.test(str)) return str;
+            if (/^\d+$/.test(str)) return str + '/5';
+            const d = new Date(str);
+            if (!isNaN(d.getTime()) && /(GMT|\d{4})/.test(str)) {
+                const day = d.getDate();
+                if (day >= 1 && day <= 5) return day + '/5';
+            }
+            return str;
+        }
+
+        function normalizeAvgHp(v) {
+            if (v === null || v === undefined || v === '') return '-';
+            const str = String(v).trim();
+            if (str.endsWith('%')) return str;
+            const n = Number(str);
+            if (!isNaN(n)) return (n <= 1 ? Math.round(n * 100) : Math.round(n)) + '%';
+            return str;
+        }
+
         function renderLeaderboardRows(rows) {
             const container = document.getElementById('lb-list-container');
             if (!container) return;
@@ -3801,6 +3892,7 @@
                 topLine.className = 'flex items-center gap-1.5 min-w-0';
                 const nickSpan = document.createElement('span');
                 nickSpan.className = 'text-xs sm:text-sm font-black text-white min-w-0';
+                nickSpan.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
                 nickSpan.textContent = item.nickname;
                 topLine.appendChild(nickSpan);
 
@@ -3813,7 +3905,8 @@
 
                 const subLine = document.createElement('div');
                 subLine.className = 'text-[10px] font-bold text-slate-300 mt-0.5';
-                subLine.textContent = `${item.charName || fighterObj.name} ・ 進度 ${item.stageCleared} ・ ${item.totalTime}s ・ 平均血量 ${item.avgHpPct}`;
+                subLine.style.cssText = 'white-space:normal;overflow-wrap:anywhere;line-height:1.35;';
+                subLine.textContent = `${item.charName || fighterObj.name} ・ 進度 ${normalizeStageCleared(item.stageCleared)} ・ ${item.totalTime}s ・ 平均血量 ${normalizeAvgHp(item.avgHpPct)}`;
 
                 nameCol.appendChild(topLine);
                 nameCol.appendChild(subLine);
@@ -6569,6 +6662,12 @@
             }
         }
 
+        function setFightBtnText(fightBtn, text) {
+            if (!fightBtn) return;
+            fightBtn.textContent = text;
+            fightBtn.classList.toggle('fight-long', text.length > 5);
+        }
+
         function updateOnlineRoomUI(msgOverride = null) {
             const bar = document.getElementById('online-room-bar');
             const statusEl = document.getElementById('online-room-status');
@@ -6584,7 +6683,7 @@
                 if (fightBtn) {
                     fightBtn.disabled = false;
                     fightBtn.classList.remove('opacity-55', 'cursor-not-allowed');
-                    fightBtn.textContent = 'FIGHT';
+                    setFightBtnText(fightBtn, 'FIGHT');
                 }
                 return;
             }
@@ -6612,16 +6711,16 @@
                 if (netPlay.role === 'guest') {
                     fightBtn.disabled = true;
                     fightBtn.classList.add('opacity-55', 'cursor-not-allowed');
-                    fightBtn.textContent = netPlay.connected ? '等房主開戰' : '待連線';
+                    setFightBtnText(fightBtn, netPlay.connected ? '等房主開戰' : '待連線');
                 } else if (netPlay.role === 'host') {
                     fightBtn.disabled = !netPlay.connected;
                     fightBtn.classList.toggle('opacity-55', !netPlay.connected);
                     fightBtn.classList.toggle('cursor-not-allowed', !netPlay.connected);
-                    fightBtn.textContent = netPlay.connected ? 'FIGHT' : '等對手';
+                    setFightBtnText(fightBtn, netPlay.connected ? 'FIGHT' : '等對手');
                 } else {
                     fightBtn.disabled = true;
                     fightBtn.classList.add('opacity-55', 'cursor-not-allowed');
-                    fightBtn.textContent = '先開房/加入';
+                    setFightBtnText(fightBtn, '先開房/加入');
                 }
             }
         }
