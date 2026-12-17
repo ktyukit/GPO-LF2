@@ -500,7 +500,7 @@
             overscroll-behavior: contain;
         }
         #screen-modal > .glass {
-            max-height: calc(100dvh - 32px);
+            max-height: calc(100% - 32px);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             margin-top: auto;
@@ -618,7 +618,8 @@
 
 
         /* 版10：全畫面「顯示唔晒」系統修復（入場畫面／主選單／HUD／龍虎榜高度） */
-        #screen-entry, #screen-select, #screen-modal, #screen-leaderboard { height: 100dvh; }
+        /* 注意：畫面喺旋轉咗嘅 #game-viewport 入面，高度要用 100%（跟旋轉容器），唔可以用 100dvh（跟直屏視窗，會爆出畫面） */
+        #screen-entry, #screen-select, #screen-modal, #screen-leaderboard { height: 100%; }
 
         /* 入場輸入暱稱畫面：矮畫面或鍵盤彈出時可捲動，確認掣唔會俾切走 */
         #screen-entry {
@@ -627,7 +628,7 @@
             overscroll-behavior: contain;
         }
         #screen-entry > .glass {
-            max-height: calc(100dvh - 32px);
+            max-height: calc(100% - 32px);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             margin-top: auto;
@@ -639,19 +640,40 @@
             #screen-entry > .glass { padding: 14px; gap: 8px; }
         }
 
-        /* 主選單：矮畫面可捲動（FIGHT 掣有空間時貼底，唔夠位就捲得到） */
+        /* 主選單：固定三段式佈局（頂欄／選角列／底部資料+FIGHT），底部永遠可見，唔靠捲動 */
         #screen-select {
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior: contain;
+            overflow: hidden;
             justify-content: flex-start;
-            gap: 10px;
+            gap: 8px;
+            touch-action: pan-y;
         }
-        #screen-select > div:last-child { margin-top: auto; }
+        #screen-select > div:first-child { flex: 0 0 auto; }
+        #screen-select > div:nth-child(2) {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        #char-roster-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            align-items: center;
+        }
+        #screen-select > div:last-child {
+            flex: 0 0 auto;
+            margin-top: 0;
+        }
 
-        /* 主選單頂部：窄畫面自動換行，右邊模式掣唔會俾切走 */
-        #screen-select > div:first-child { flex-wrap: wrap; row-gap: 6px; }
-        #screen-select > div:first-child > div:last-child { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+        /* 主選單頂部：右邊模式掣改橫向捲動，唔換行撐高頂欄 */
+        #screen-select > div:first-child { flex-wrap: nowrap; }
+        #screen-select > div:first-child > div:last-child {
+            flex-wrap: nowrap;
+            justify-content: flex-end;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        #screen-select > div:first-child > div:last-child::-webkit-scrollbar { display: none; }
         #inline-nick-input { width: min(154px, 44vw) !important; }
 
         /* 線上房間列：狀態字長（例如「房號6626・等待同事加入」）自動換行，唔會爆出畫面 */
@@ -659,7 +681,7 @@
         #online-room-status { min-width: 0; overflow-wrap: anywhere; }
 
         /* 龍虎榜高度改用 dvh，手機瀏覽器工具列伸縮都唔會切底 */
-        #screen-leaderboard > .glass { max-height: 95dvh !important; }
+        #screen-leaderboard > .glass { max-height: 95% !important; }
 
         /* 結算彈窗動態上榜框：長暱稱／長訊息自動換行 */
         #end-lb-box, #end-lb-box * { overflow-wrap: anywhere; }
@@ -679,6 +701,14 @@
 
         @media (max-height: 500px) {
             #screen-select { padding-top: 8px; padding-bottom: 8px; gap: 6px; }
+            #preview-char-canvas { width: 44px !important; height: 44px !important; }
+            #detail-move1, #detail-move2 { font-size: 10px; line-height: 1.25; }
+            #screen-select > div:last-child > div:first-child { padding: 8px; }
+        }
+        @media (max-width: 560px) {
+            #screen-select > div:last-child { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+            #screen-select > div:last-child > div:first-child { grid-column: span 7 / span 7; }
+            #btn-fight-start { grid-column: span 5 / span 5; }
             #preview-char-canvas { width: 44px !important; height: 44px !important; }
         }
     </style>
@@ -892,7 +922,7 @@
 
     <!-- 方案B 龍虎榜彈窗 -->
     <div id="screen-leaderboard" class="hidden fixed inset-0 z-40 items-center justify-center bg-slate-950/88 backdrop-blur-md p-1.5 sm:p-2.5">
-        <div class="glass rounded-2xl p-4 sm:p-5 w-full h-full flex flex-col gap-2.5 shadow-2xl" style="border-radius: 16px; max-width: 96vw; max-height: 95vh; border-width: 2px; border-color: #fb923c; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35), 0 25px 50px -12px rgba(0, 0, 0, 0.45);">
+        <div class="glass rounded-2xl p-4 sm:p-5 w-full h-full flex flex-col gap-2.5 shadow-2xl" style="border-radius: 16px; max-width: 96%; max-height: 95%; border-width: 2px; border-color: #fb923c; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35), 0 25px 50px -12px rgba(0, 0, 0, 0.45);">
             <div class="flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0 flex-1">
                     <div class="font-tech text-[10px] font-black text-amber-300 tracking-widest">ARCADE SCORE RANKING ・ TOP 20</div>
