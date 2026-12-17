@@ -6156,7 +6156,7 @@
                 const rz = Number((obj.z || 0).toFixed(2));
                 const rd = Boolean(obj.dash);
                 const sig = `${rx}|${rz}|${rd ? 1 : 0}|${netPlay.lastActionPayload.seq}`;
-                if (sig !== netPlay.lastInputSig || now - netPlay.lastInputPushAt >= 90) {
+                if (sig !== netPlay.lastInputSig || now - netPlay.lastInputPushAt >= 45) {
                     netPlay.lastInputSig = sig;
                     netPlay.lastInputPushAt = now;
                     pushRoomPatch({
@@ -6172,7 +6172,7 @@
                 }
             } else if (obj.type === 'state_sync' && netPlay.role === 'host') {
                 const now = performance.now();
-                if (now - netPlay.lastStatePushAt >= 110 && obj.f0 && obj.f1) {
+                if (now - netPlay.lastStatePushAt >= 80 && obj.f0 && obj.f1) {
                     netPlay.lastStatePushAt = now;
                     pushRoomPatch({
                         hostState: {
@@ -6280,7 +6280,7 @@
                     const f0 = game.fighters[0];
                     const f1 = game.fighters[1];
                     if (f0 && room.hostState.f0) {
-                        if (Math.hypot(f0.x - room.hostState.f0.x, (f0.zNorm - room.hostState.f0.zNorm) * 260) > 24) {
+                        if (Math.hypot(f0.x - room.hostState.f0.x, (f0.zNorm - room.hostState.f0.zNorm) * 260) > 42) {
                             f0.x = room.hostState.f0.x;
                             f0.zNorm = room.hostState.f0.zNorm;
                         }
@@ -6290,7 +6290,7 @@
                         f0.mp = room.hostState.f0.mp;
                     }
                     if (f1 && room.hostState.f1) {
-                        if (Math.hypot(f1.x - room.hostState.f1.x, (f1.zNorm - room.hostState.f1.zNorm) * 260) > 24) {
+                        if (Math.hypot(f1.x - room.hostState.f1.x, (f1.zNorm - room.hostState.f1.zNorm) * 260) > 42) {
                             f1.x = room.hostState.f1.x;
                             f1.zNorm = room.hostState.f1.zNorm;
                         }
@@ -6587,7 +6587,7 @@
                     const localF = getLocalOnlineFighter();
                     const remoteF = getRemoteOnlineFighter();
 
-                    if (game.mode === 'online' && netPlay.connected && localF && now - netPlay.lastSyncSent > 65) {
+                    if (game.mode === 'online' && netPlay.connected && localF && now - netPlay.lastSyncSent > 40) {
                         netPlay.lastSyncSent = now;
                         const vec = getPlayerInputVector();
                         sendNetMessage({ type: 'input', x: vec.x, z: vec.z, dash: vec.dash });
@@ -6623,7 +6623,7 @@
                         }
                     }
 
-                    if (game.mode === 'online' && netPlay.role === 'host' && netPlay.connected && p1 && p2 && now - netPlay.lastStateSent > 120) {
+                    if (game.mode === 'online' && netPlay.role === 'host' && netPlay.connected && p1 && p2 && now - netPlay.lastStateSent > 80) {
                         netPlay.lastStateSent = now;
                         sendNetMessage({
                             type: 'state_sync',
