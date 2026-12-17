@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>GPO 齊打交</title>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -3137,6 +3136,7 @@
          * ============================================================================
          */
         const LEADERBOARD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzM1QHkh6qtCgq4Hq3em69aRhSRlO0Hx6RHwnHPE6dmdlawAB7tNPmJ_mqrFzKYGq0YHA/exec';
+        const ROOM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbySzAnJGpEsFAVooY7oEHTF7Lk2Cg6PONi2vY8Bn2m-9q-FHM7lX2fZyjHsm8k82PcVfQ/exec';
         const LB_PLAYER_ID_KEY = 'gpo_fight_player_id_v1';
         const LB_NICKNAME_KEY = 'gpo_fight_nickname_v1';
         const LB_CACHE_KEY = 'gpo_fight_lb_cache_v1';
@@ -5952,14 +5952,11 @@
 
         /**
          * ============================================================================
-         * 6B. 方案 2：PeerJS 4 位數房號 P2P 1 vs 1 雙人連線對戰模組
+         * 6B. Google Apps Script 雙人連線對戰模組（支援手機 4G/5G 流動網絡・免 PeerJS）
          * ============================================================================
          */
-        const ONLINE_ROOM_PREFIX = 'gpo_lf2_r_';
         const netPlay = {
-            peer: null,
-            conn: null,
-            role: null,        // 'host' | 'guest' | null
+            role: null,          // 'host' | 'guest' | null
             roomCode: '',
             connected: false,
             hostCharIdx: 0,
@@ -5967,6 +5964,11 @@
             guestCharReady: false,
             remoteInput: { x: 0, z: 0, dash: false },
             remoteNick: '對手',
+            pollTimer: null,
+            pollInFlight: false,
+            localActionSeq: 0,
+            lastActionPayload: { seq: 0, act: '', dash: false },
+            remoteActionSeq: 0,
             lastSyncSent: 0,
             lastStateSent: 0
         };
@@ -6028,161 +6030,277 @@
             }
         }
 
+        function stopOnlinePolling() {
+            if (netPlay.pollTimer) {
+                clearInterval(netPlay.pollTimer);
+                netPlay.pollTimer = null;
+            }
+            netPlay.pollInFlight = false;
+        }
+
         function cleanupOnlineConnection(keepMode = true) {
-            try { if (netPlay.conn) netPlay.conn.close(); } catch (_) {}
-            try { if (netPlay.peer) netPlay.peer.destroy(); } catch (_) {}
-            netPlay.peer = null;
-            netPlay.conn = null;
+            stopOnlinePolling();
             netPlay.role = null;
             netPlay.roomCode = '';
             netPlay.connected = false;
             netPlay.guestCharReady = false;
             netPlay.remoteInput = { x: 0, z: 0, dash: false };
             netPlay.remoteNick = '對手';
+            netPlay.localActionSeq = 0;
+            netPlay.lastActionPayload = { seq: 0, act: '', dash: false };
+            netPlay.remoteActionSeq = 0;
             if (!keepMode) {
                 game.mode = 'arcade';
             }
             updateOnlineRoomUI();
         }
 
+        async function postRoomApi(payload) {
+            const res = await fetch(ROOM_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'room', ...payload })
+            });
+            return await res.json();
+        }
+
         function sendNetMessage(obj) {
-            if (!netPlay.conn || !netPlay.connected || !netPlay.conn.open) return;
-            try {
-                netPlay.conn.send(obj);
-            } catch (_) {}
+            if (game.mode !== 'online' || !netPlay.role || !netPlay.roomCode) return;
+            if (!obj || typeof obj !== 'object') return;
+
+            if (obj.type === 'action') {
+                netPlay.localActionSeq += 1;
+                netPlay.lastActionPayload = {
+                    seq: netPlay.localActionSeq,
+                    act: String(obj.act || ''),
+                    dash: Boolean(obj.dash)
+                };
+                // 立即觸發一次高優先同步，減少出招延遲
+                runOnlineSyncTick(true);
+            } else if (obj.type === 'select_char') {
+                runOnlineSyncTick(true);
+            } else if (obj.type === 'start_fight' && netPlay.role === 'host') {
+                postRoomApi({
+                    cmd: 'sync',
+                    room: netPlay.roomCode,
+                    role: 'host',
+                    charIdx: netPlay.hostCharIdx,
+                    started: true,
+                    resetAction: true
+                }).catch(() => {});
+            } else if (obj.type === 'return_menu') {
+                postRoomApi({
+                    cmd: 'sync',
+                    room: netPlay.roomCode,
+                    role: netPlay.role,
+                    returnMenu: true
+                }).catch(() => {});
+            }
         }
 
         function syncLocalCharSelection() {
             if (game.mode !== 'online') return;
-            const myNick = getSavedNickname() || '玩家';
             if (netPlay.role === 'host') {
                 netPlay.hostCharIdx = game.selectedIdx;
-                sendNetMessage({ type: 'select_char', charIdx: game.selectedIdx, nick: myNick });
             } else if (netPlay.role === 'guest') {
                 netPlay.guestCharIdx = game.selectedIdx;
                 netPlay.guestCharReady = true;
-                sendNetMessage({ type: 'select_char', charIdx: game.selectedIdx, nick: myNick });
             }
             updateOnlineRoomUI();
+            if (netPlay.role && netPlay.roomCode) {
+                runOnlineSyncTick(true);
+            }
         }
 
-        function attachPeerDataListeners(conn) {
-            netPlay.conn = conn;
-            conn.on('open', () => {
-                netPlay.connected = true;
-                const myNick = getSavedNickname() || '玩家';
-                sendNetMessage({ type: 'hello', nick: myNick, charIdx: game.selectedIdx });
-                updateOnlineRoomUI();
-            });
-            conn.on('data', (raw) => {
-                if (!raw || typeof raw !== 'object') return;
-                if (raw.type === 'hello') {
-                    if (raw.nick) netPlay.remoteNick = String(raw.nick).slice(0, 16);
-                    if (typeof raw.charIdx === 'number' && FIGHTERS[raw.charIdx] && !FIGHTERS[raw.charIdx].locked) {
-                        if (netPlay.role === 'host') netPlay.guestCharIdx = raw.charIdx;
-                        if (netPlay.role === 'guest') netPlay.hostCharIdx = raw.charIdx;
+        function applyRoomSnapshotFromServer(room) {
+            if (!room || !netPlay.role) return;
+
+            if (room.returnMenu && game.screen === 'FIGHT') {
+                returnToMainMenu(true);
+                return;
+            }
+
+            if (netPlay.role === 'host') {
+                if (room.joined) {
+                    const firstJoin = !netPlay.connected;
+                    netPlay.connected = true;
+                    if (room.guestNick) netPlay.remoteNick = String(room.guestNick).slice(0, 16);
+                    if (typeof room.guestChar === 'number' && FIGHTERS[room.guestChar] && !FIGHTERS[room.guestChar].locked) {
+                        netPlay.guestCharIdx = room.guestChar;
+                        netPlay.guestCharReady = true;
                     }
-                    updateOnlineRoomUI();
-                } else if (raw.type === 'select_char') {
-                    if (raw.nick) netPlay.remoteNick = String(raw.nick).slice(0, 16);
-                    if (typeof raw.charIdx === 'number' && FIGHTERS[raw.charIdx] && !FIGHTERS[raw.charIdx].locked) {
-                        if (netPlay.role === 'host') {
-                            netPlay.guestCharIdx = raw.charIdx;
-                            netPlay.guestCharReady = true;
-                        } else if (netPlay.role === 'guest') {
-                            netPlay.hostCharIdx = raw.charIdx;
-                        }
+                    if (firstJoin) {
+                        sfx.heal();
                     }
-                    updateOnlineRoomUI();
-                } else if (raw.type === 'input') {
+                }
+                if (room.guestInput && typeof room.guestInput === 'object') {
                     netPlay.remoteInput = {
-                        x: Number(raw.x) || 0,
-                        z: Number(raw.z) || 0,
-                        dash: Boolean(raw.dash)
+                        x: Number(room.guestInput.x) || 0,
+                        z: Number(room.guestInput.z) || 0,
+                        dash: Boolean(room.guestInput.dash)
                     };
-                } else if (raw.type === 'action') {
-                    const opp = netPlay.role === 'host' ? game.fighters[1] : game.fighters[0];
-                    if (!opp || game.screen !== 'FIGHT' || game.countdownTimer > 0 || game.koTimer > 0) return;
-                    if (raw.act === 'attack') opp.triggerAttack(Boolean(raw.dash));
-                    if (raw.act === 'jump') opp.triggerJump();
-                    if (raw.act === 'special') opp.triggerSpecial();
-                } else if (raw.type === 'start_fight') {
-                    if (netPlay.role === 'guest') {
-                        if (typeof raw.hostCharIdx === 'number' && FIGHTERS[raw.hostCharIdx]) {
-                            netPlay.hostCharIdx = raw.hostCharIdx;
+                    const gSeq = Number(room.guestInput.seq) || 0;
+                    if (gSeq > netPlay.remoteActionSeq && room.guestInput.act) {
+                        netPlay.remoteActionSeq = gSeq;
+                        const opp = game.fighters[1];
+                        if (opp && game.screen === 'FIGHT' && game.countdownTimer <= 0 && game.koTimer <= 0) {
+                            if (room.guestInput.act === 'attack') opp.triggerAttack(Boolean(room.guestInput.actDash));
+                            if (room.guestInput.act === 'jump') opp.triggerJump();
+                            if (room.guestInput.act === 'special') opp.triggerSpecial();
                         }
-                        if (typeof raw.guestCharIdx === 'number' && FIGHTERS[raw.guestCharIdx]) {
-                            netPlay.guestCharIdx = raw.guestCharIdx;
-                        }
-                        spawnOnlineCombatants(false);
                     }
-                } else if (raw.type === 'state_sync' && netPlay.role === 'guest') {
+                }
+                if (game.screen === 'SELECT') {
+                    updateOnlineRoomUI();
+                }
+            } else if (netPlay.role === 'guest') {
+                netPlay.connected = true;
+                if (room.hostNick) netPlay.remoteNick = String(room.hostNick).slice(0, 16);
+                if (typeof room.hostChar === 'number' && FIGHTERS[room.hostChar] && !FIGHTERS[room.hostChar].locked) {
+                    netPlay.hostCharIdx = room.hostChar;
+                }
+                if (room.started && game.screen === 'SELECT') {
+                    netPlay.remoteActionSeq = (room.hostAction && Number(room.hostAction.seq)) || 0;
+                    spawnOnlineCombatants(false);
+                    return;
+                }
+                if (room.hostAction && typeof room.hostAction === 'object') {
+                    const hSeq = Number(room.hostAction.seq) || 0;
+                    if (hSeq > netPlay.remoteActionSeq && room.hostAction.act) {
+                        netPlay.remoteActionSeq = hSeq;
+                        const opp = game.fighters[0];
+                        if (opp && game.screen === 'FIGHT' && game.countdownTimer <= 0 && game.koTimer <= 0) {
+                            if (room.hostAction.act === 'attack') opp.triggerAttack(Boolean(room.hostAction.dash));
+                            if (room.hostAction.act === 'jump') opp.triggerJump();
+                            if (room.hostAction.act === 'special') opp.triggerSpecial();
+                        }
+                    }
+                }
+                if (room.hostState && game.screen === 'FIGHT') {
                     const f0 = game.fighters[0];
                     const f1 = game.fighters[1];
-                    if (f0 && raw.f0) {
-                        if (Math.hypot(f0.x - raw.f0.x, (f0.zNorm - raw.f0.zNorm) * 260) > 22) {
-                            f0.x = raw.f0.x;
-                            f0.zNorm = raw.f0.zNorm;
+                    if (f0 && room.hostState.f0) {
+                        if (Math.hypot(f0.x - room.hostState.f0.x, (f0.zNorm - room.hostState.f0.zNorm) * 260) > 26) {
+                            f0.x = room.hostState.f0.x;
+                            f0.zNorm = room.hostState.f0.zNorm;
                         }
-                        f0.y = raw.f0.y;
-                        f0.facing = raw.f0.facing;
-                        f0.hp = Math.min(f0.hp, raw.f0.hp);
-                        f0.mp = raw.f0.mp;
+                        f0.y = room.hostState.f0.y;
+                        f0.facing = room.hostState.f0.facing;
+                        f0.hp = Math.min(f0.hp, room.hostState.f0.hp);
+                        f0.mp = room.hostState.f0.mp;
                     }
-                    if (f1 && raw.f1) {
-                        if (Math.hypot(f1.x - raw.f1.x, (f1.zNorm - raw.f1.zNorm) * 260) > 22) {
-                            f1.x = raw.f1.x;
-                            f1.zNorm = raw.f1.zNorm;
+                    if (f1 && room.hostState.f1) {
+                        if (Math.hypot(f1.x - room.hostState.f1.x, (f1.zNorm - room.hostState.f1.zNorm) * 260) > 26) {
+                            f1.x = room.hostState.f1.x;
+                            f1.zNorm = room.hostState.f1.zNorm;
                         }
-                        f1.y = raw.f1.y;
-                        f1.facing = raw.f1.facing;
-                        f1.hp = Math.min(f1.hp, raw.f1.hp);
-                        f1.mp = raw.f1.mp;
+                        f1.y = room.hostState.f1.y;
+                        f1.facing = room.hostState.f1.facing;
+                        f1.hp = Math.min(f1.hp, room.hostState.f1.hp);
+                        f1.mp = room.hostState.f1.mp;
                     }
-                } else if (raw.type === 'return_menu') {
-                    returnToMainMenu(true);
                 }
-            });
-            conn.on('close', () => {
-                netPlay.connected = false;
-                updateOnlineRoomUI('⚠️ 對手已離線');
-            });
-            conn.on('error', () => {
-                netPlay.connected = false;
-                updateOnlineRoomUI('⚠️ 連線中斷');
-            });
+                if (game.screen === 'SELECT') {
+                    updateOnlineRoomUI();
+                }
+            }
         }
 
-        function createOnlineRoom() {
-            if (typeof Peer === 'undefined') {
-                updateOnlineRoomUI('⚠️ 連線元件載入失敗');
-                return;
+        async function runOnlineSyncTick(urgent = false) {
+            if (game.mode !== 'online' || !netPlay.role || !netPlay.roomCode) return;
+            if (netPlay.pollInFlight && !urgent) return;
+            netPlay.pollInFlight = true;
+            try {
+                const payload = {
+                    cmd: 'sync',
+                    room: netPlay.roomCode,
+                    role: netPlay.role,
+                    charIdx: game.selectedIdx
+                };
+
+                if (netPlay.role === 'host') {
+                    payload.started = game.screen === 'FIGHT';
+                    if (netPlay.lastActionPayload.seq > 0) {
+                        payload.action = netPlay.lastActionPayload;
+                    }
+                    const p1 = game.fighters[0];
+                    const p2 = game.fighters[1];
+                    if (game.screen === 'FIGHT' && p1 && p2) {
+                        payload.hostState = {
+                            f0: { x: Math.round(p1.x), zNorm: Number(p1.zNorm.toFixed(3)), y: Math.round(p1.y), facing: p1.facing, hp: Math.ceil(p1.hp), mp: Math.round(p1.mp) },
+                            f1: { x: Math.round(p2.x), zNorm: Number(p2.zNorm.toFixed(3)), y: Math.round(p2.y), facing: p2.facing, hp: Math.ceil(p2.hp), mp: Math.round(p2.mp) }
+                        };
+                    }
+                } else if (netPlay.role === 'guest') {
+                    const vec = game.screen === 'FIGHT' ? getPlayerInputVector() : { x: 0, z: 0, dash: false };
+                    payload.guestInput = {
+                        x: Number(vec.x.toFixed(2)),
+                        z: Number(vec.z.toFixed(2)),
+                        dash: Boolean(vec.dash),
+                        seq: netPlay.lastActionPayload.seq,
+                        act: netPlay.lastActionPayload.act,
+                        actDash: Boolean(netPlay.lastActionPayload.dash)
+                    };
+                }
+
+                const data = await postRoomApi(payload);
+                if (data && data.ok && data.room) {
+                    applyRoomSnapshotFromServer(data.room);
+                } else if (data && !data.ok && data.message) {
+                    updateOnlineRoomUI(`⚠️ ${data.message}`);
+                }
+            } catch (_) {
+                // 單次網絡抖動忽略，待下一輪自動重試
+            } finally {
+                netPlay.pollInFlight = false;
             }
+        }
+
+        function startOnlinePollingLoop() {
+            stopOnlinePolling();
+            netPlay.pollTimer = setInterval(() => {
+                if (game.mode !== 'online' || !netPlay.role || !netPlay.roomCode) {
+                    stopOnlinePolling();
+                    return;
+                }
+                // 選角大廳每 900ms 檢查一次；對戰進行中每 220ms 同步一次
+                const now = performance.now();
+                const minGap = game.screen === 'FIGHT' ? 210 : 850;
+                if (now - netPlay.lastSyncSent >= minGap) {
+                    netPlay.lastSyncSent = now;
+                    runOnlineSyncTick(false);
+                }
+            }, 110);
+        }
+
+        async function createOnlineRoom() {
             cleanupOnlineConnection(true);
-            const code = String(Math.floor(1000 + Math.random() * 9000));
+            const myNick = getSavedNickname() || '房主';
             netPlay.role = 'host';
-            netPlay.roomCode = code;
             netPlay.hostCharIdx = game.selectedIdx;
-            updateOnlineRoomUI(`⏳ 建立房間 ${code} 中...`);
+            updateOnlineRoomUI('⏳ 正在向 Google 伺服器建立房間...');
 
-            const peer = new Peer(`${ONLINE_ROOM_PREFIX}${code}`);
-            netPlay.peer = peer;
-            peer.on('open', () => {
-                updateOnlineRoomUI();
-            });
-            peer.on('connection', (conn) => {
-                attachPeerDataListeners(conn);
-            });
-            peer.on('error', () => {
-                updateOnlineRoomUI('⚠️ 開房失敗，請重試');
-            });
+            try {
+                const data = await postRoomApi({
+                    cmd: 'create',
+                    nick: myNick,
+                    charIdx: game.selectedIdx
+                });
+                if (data && data.ok && data.room && data.room.code) {
+                    netPlay.roomCode = String(data.room.code);
+                    updateOnlineRoomUI();
+                    startOnlinePollingLoop();
+                } else {
+                    cleanupOnlineConnection(true);
+                    updateOnlineRoomUI(`⚠️ ${(data && data.message) || '開房失敗，請確認 Apps Script 已更新部署'}`);
+                }
+            } catch (_) {
+                cleanupOnlineConnection(true);
+                updateOnlineRoomUI('⚠️ 無法連線至 Google 伺服器，請檢查網絡');
+            }
         }
 
-        function joinOnlineRoom() {
-            if (typeof Peer === 'undefined') {
-                updateOnlineRoomUI('⚠️ 連線元件載入失敗');
-                return;
-            }
+        async function joinOnlineRoom() {
             const inputEl = document.getElementById('online-room-input');
             const code = String(inputEl ? inputEl.value : '').replace(/\D/g, '').slice(0, 4);
             if (code.length !== 4) {
@@ -6190,21 +6308,34 @@
                 return;
             }
             cleanupOnlineConnection(true);
+            const myNick = getSavedNickname() || '挑戰者';
             netPlay.role = 'guest';
             netPlay.roomCode = code;
             netPlay.guestCharIdx = game.selectedIdx;
             netPlay.guestCharReady = true;
-            updateOnlineRoomUI(`⏳ 正在連接房間 ${code}...`);
+            updateOnlineRoomUI(`⏳ 正在加入房間 ${code}...`);
 
-            const peer = new Peer();
-            netPlay.peer = peer;
-            peer.on('open', () => {
-                const conn = peer.connect(`${ONLINE_ROOM_PREFIX}${code}`, { reliable: true });
-                attachPeerDataListeners(conn);
-            });
-            peer.on('error', () => {
-                updateOnlineRoomUI(`⚠️ 找不到房號 ${code} 或網絡受阻`);
-            });
+            try {
+                const data = await postRoomApi({
+                    cmd: 'join',
+                    room: code,
+                    nick: myNick,
+                    charIdx: game.selectedIdx
+                });
+                if (data && data.ok && data.room) {
+                    netPlay.connected = true;
+                    sfx.heal();
+                    applyRoomSnapshotFromServer(data.room);
+                    updateOnlineRoomUI();
+                    startOnlinePollingLoop();
+                } else {
+                    cleanupOnlineConnection(true);
+                    updateOnlineRoomUI(`⚠️ ${(data && data.message) || `找不到房號 ${code} 或房間已過期`}`);
+                }
+            } catch (_) {
+                cleanupOnlineConnection(true);
+                updateOnlineRoomUI(`⚠️ 連接房號 ${code} 失敗，請檢查網絡`);
+            }
         }
 
         function spawnOnlineCombatants(broadcastStart = true) {
@@ -6217,6 +6348,11 @@
             const f1 = new FighterEntity(p2Cfg, !localIsHost, 860, 0.55, { team: 1 });
             f0.facing = 1;
             f1.facing = -1;
+
+            netPlay.localActionSeq = 0;
+            netPlay.lastActionPayload = { seq: 0, act: '', dash: false };
+            netPlay.remoteActionSeq = 0;
+            netPlay.remoteInput = { x: 0, z: 0, dash: false };
 
             game.fighters = [f0, f1];
             game.cheerleaders = [];
@@ -7430,8 +7566,11 @@
         }
 
         function returnToMainMenu(fromRemote = false) {
-            if (game.mode === 'online' && !fromRemote) {
-                sendNetMessage({ type: 'return_menu' });
+            if (game.mode === 'online') {
+                if (!fromRemote) {
+                    sendNetMessage({ type: 'return_menu' });
+                }
+                cleanupOnlineConnection(true);
             }
             sfx.init();
             sfx.swing();
