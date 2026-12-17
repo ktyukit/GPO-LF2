@@ -500,7 +500,7 @@
             overscroll-behavior: contain;
         }
         #screen-modal > .glass {
-            max-height: calc(100% - 32px);
+            max-height: calc(100% - 16px);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             margin-top: auto;
@@ -508,10 +508,13 @@
             scrollbar-width: thin;
         }
         #screen-modal > .glass > * { flex-shrink: 0; }
-        @media (max-height: 620px) {
-            #screen-modal > .glass { padding: 14px; gap: 8px; }
-            #modal-title { font-size: 20px; }
+        @media (max-height: 620px), (max-width: 620px) {
+            #screen-modal > .glass { padding: 12px; gap: 6px; }
+            #modal-title { font-size: 18px; }
             #modal-desc { font-size: 11px; }
+            #btn-modal-primary { padding-top: 8px; padding-bottom: 8px; }
+            #btn-modal-select { padding-top: 7px; padding-bottom: 7px; }
+            #end-lb-box { padding: 8px; }
         }
 
         /* 主選單 FIGHT 街機 START 掣 */
@@ -636,7 +639,7 @@
             scrollbar-width: thin;
         }
         #screen-entry > .glass > * { flex-shrink: 0; }
-        @media (max-height: 620px) {
+        @media (max-height: 620px), (max-width: 620px) {
             #screen-entry > .glass { padding: 14px; gap: 8px; }
         }
 
@@ -4756,6 +4759,8 @@
         }
 
         function showModal(badge, title, desc, primaryLabel, onPrimary) {
+            const staleLbBox = document.getElementById('end-lb-box');
+            if (staleLbBox) staleLbBox.remove();
             document.getElementById('modal-badge').textContent = badge;
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-desc').textContent = desc;
