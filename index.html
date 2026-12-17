@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>GPO 齊打交</title>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -5952,9 +5954,15 @@
 
         /**
          * ============================================================================
-         * 6B. Google Apps Script 雙人連線對戰模組（支援手機 4G/5G 流動網絡・免 PeerJS）
+         * 6B. Firebase Realtime Database 即時雙人連線對戰模組（WebSocket 推送・低延遲）
          * ============================================================================
          */
+        const FIREBASE_RTDB_URL = 'https://gpo-fight-default-rtdb.asia-southeast1.firebasedatabase.app';
+        let fbApp = null;
+        let fbDb = null;
+        let fbRoomRef = null;
+        let fbRoomListener = null;
+
         const netPlay = {
             role: null,          // 'host' | 'guest' | null
             roomCode: '',
@@ -5964,14 +5972,34 @@
             guestCharReady: false,
             remoteInput: { x: 0, z: 0, dash: false },
             remoteNick: '對手',
-            pollTimer: null,
-            pollInFlight: false,
             localActionSeq: 0,
             lastActionPayload: { seq: 0, act: '', dash: false },
             remoteActionSeq: 0,
-            lastSyncSent: 0,
-            lastStateSent: 0
+            lastInputPushAt: 0,
+            lastStatePushAt: 0,
+            lastInputSig: '',
+            pendingPushTimer: null
         };
+
+        function ensureFirebaseDb() {
+            try {
+                if (!window.firebase || !window.firebase.initializeApp || !window.firebase.database) {
+                    return null;
+                }
+                if (!fbApp) {
+                    const apps = window.firebase.apps || [];
+                    fbApp = apps.length > 0
+                        ? apps[0]
+                        : window.firebase.initializeApp({ databaseURL: FIREBASE_RTDB_URL });
+                }
+                if (!fbDb) {
+                    fbDb = window.firebase.database(fbApp);
+                }
+                return fbDb;
+            } catch (_) {
+                return null;
+            }
+        }
 
         function updateOnlineRoomUI(msgOverride = null) {
             const bar = document.getElementById('online-room-bar');
@@ -5998,13 +6026,13 @@
                     statusEl.textContent = msgOverride;
                 } else if (netPlay.connected) {
                     const oppChar = FIGHTERS[netPlay.role === 'host' ? netPlay.guestCharIdx : netPlay.hostCharIdx] || FIGHTERS[1];
-                    statusEl.textContent = `✅ 房 ${netPlay.roomCode}・已連 ${netPlay.remoteNick}（${oppChar.name}）`;
+                    statusEl.textContent = `⚡ 房 ${netPlay.roomCode}・已連 ${netPlay.remoteNick}（${oppChar.name}）`;
                 } else if (netPlay.role === 'host' && netPlay.roomCode) {
                     statusEl.textContent = `🔑 房號 ${netPlay.roomCode}・等待同事加入...`;
                 } else if (netPlay.roomCode) {
                     statusEl.textContent = `⏳ 正在連線房號 ${netPlay.roomCode}...`;
                 } else {
-                    statusEl.textContent = '🌐 雙人連線：開房或輸入4位房號';
+                    statusEl.textContent = '⚡ Firebase 雙人連線：開房或輸入4位房號';
                 }
             }
 
@@ -6030,16 +6058,27 @@
             }
         }
 
-        function stopOnlinePolling() {
-            if (netPlay.pollTimer) {
-                clearInterval(netPlay.pollTimer);
-                netPlay.pollTimer = null;
+        function detachFirebaseRoomListener() {
+            if (netPlay.pendingPushTimer) {
+                clearTimeout(netPlay.pendingPushTimer);
+                netPlay.pendingPushTimer = null;
             }
-            netPlay.pollInFlight = false;
+            if (fbRoomRef && fbRoomListener) {
+                try {
+                    fbRoomRef.off('value', fbRoomListener);
+                } catch (_) {}
+            }
+            fbRoomRef = null;
+            fbRoomListener = null;
         }
 
         function cleanupOnlineConnection(keepMode = true) {
-            stopOnlinePolling();
+            if (fbRoomRef && netPlay.role === 'host') {
+                try {
+                    fbRoomRef.remove().catch(() => {});
+                } catch (_) {}
+            }
+            detachFirebaseRoomListener();
             netPlay.role = null;
             netPlay.roomCode = '';
             netPlay.connected = false;
@@ -6049,52 +6088,113 @@
             netPlay.localActionSeq = 0;
             netPlay.lastActionPayload = { seq: 0, act: '', dash: false };
             netPlay.remoteActionSeq = 0;
+            netPlay.lastInputSig = '';
             if (!keepMode) {
                 game.mode = 'arcade';
             }
             updateOnlineRoomUI();
         }
 
-        async function postRoomApi(payload) {
-            const res = await fetch(ROOM_ENDPOINT, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'room', ...payload })
-            });
-            return await res.json();
+        function pushRoomPatch(patchObj) {
+            if (!fbRoomRef || !patchObj || typeof patchObj !== 'object') return;
+            return fbRoomRef.update({ ...patchObj, updatedAt: Date.now() }).catch(() => {});
         }
 
         function sendNetMessage(obj) {
-            if (game.mode !== 'online' || !netPlay.role || !netPlay.roomCode) return;
+            if (game.mode !== 'online' || !netPlay.role || !netPlay.roomCode || !fbRoomRef) return;
             if (!obj || typeof obj !== 'object') return;
 
             if (obj.type === 'action') {
                 netPlay.localActionSeq += 1;
-                netPlay.lastActionPayload = {
+                const payload = {
                     seq: netPlay.localActionSeq,
                     act: String(obj.act || ''),
-                    dash: Boolean(obj.dash)
+                    dash: Boolean(obj.dash),
+                    ts: Date.now()
                 };
-                // 立即觸發一次高優先同步，減少出招延遲
-                runOnlineSyncTick(true);
+                netPlay.lastActionPayload = payload;
+                if (netPlay.role === 'host') {
+                    pushRoomPatch({ hostAction: payload });
+                } else if (netPlay.role === 'guest') {
+                    const vec = game.screen === 'FIGHT' ? getPlayerInputVector() : { x: 0, z: 0, dash: false };
+                    pushRoomPatch({
+                        guestInput: {
+                            x: Number(vec.x.toFixed(2)),
+                            z: Number(vec.z.toFixed(2)),
+                            dash: Boolean(vec.dash),
+                            seq: payload.seq,
+                            act: payload.act,
+                            actDash: payload.dash
+                        }
+                    });
+                }
             } else if (obj.type === 'select_char') {
-                runOnlineSyncTick(true);
+                if (netPlay.role === 'host') {
+                    pushRoomPatch({ hostChar: game.selectedIdx });
+                } else if (netPlay.role === 'guest') {
+                    pushRoomPatch({ guestChar: game.selectedIdx });
+                }
             } else if (obj.type === 'start_fight' && netPlay.role === 'host') {
-                postRoomApi({
-                    cmd: 'sync',
-                    room: netPlay.roomCode,
-                    role: 'host',
-                    charIdx: netPlay.hostCharIdx,
+                const resetAction = { seq: 0, act: '', dash: false, ts: Date.now() };
+                netPlay.localActionSeq = 0;
+                netPlay.lastActionPayload = resetAction;
+                pushRoomPatch({
+                    hostChar: netPlay.hostCharIdx,
                     started: true,
-                    resetAction: true
-                }).catch(() => {});
+                    returnMenu: false,
+                    hostAction: resetAction,
+                    guestInput: { x: 0, z: 0, dash: false, seq: 0, act: '', actDash: false }
+                });
             } else if (obj.type === 'return_menu') {
-                postRoomApi({
-                    cmd: 'sync',
-                    room: netPlay.roomCode,
-                    role: netPlay.role,
-                    returnMenu: true
-                }).catch(() => {});
+                pushRoomPatch({
+                    returnMenu: true,
+                    started: false
+                });
+            } else if (obj.type === 'input' && netPlay.role === 'guest') {
+                const now = performance.now();
+                const rx = Number((obj.x || 0).toFixed(2));
+                const rz = Number((obj.z || 0).toFixed(2));
+                const rd = Boolean(obj.dash);
+                const sig = `${rx}|${rz}|${rd ? 1 : 0}|${netPlay.lastActionPayload.seq}`;
+                if (sig !== netPlay.lastInputSig || now - netPlay.lastInputPushAt >= 90) {
+                    netPlay.lastInputSig = sig;
+                    netPlay.lastInputPushAt = now;
+                    pushRoomPatch({
+                        guestInput: {
+                            x: rx,
+                            z: rz,
+                            dash: rd,
+                            seq: netPlay.lastActionPayload.seq,
+                            act: netPlay.lastActionPayload.act,
+                            actDash: netPlay.lastActionPayload.dash
+                        }
+                    });
+                }
+            } else if (obj.type === 'state_sync' && netPlay.role === 'host') {
+                const now = performance.now();
+                if (now - netPlay.lastStatePushAt >= 110 && obj.f0 && obj.f1) {
+                    netPlay.lastStatePushAt = now;
+                    pushRoomPatch({
+                        hostState: {
+                            f0: {
+                                x: Math.round(obj.f0.x),
+                                zNorm: Number(obj.f0.zNorm.toFixed(3)),
+                                y: Math.round(obj.f0.y),
+                                facing: obj.f0.facing,
+                                hp: Math.ceil(obj.f0.hp),
+                                mp: Math.round(obj.f0.mp)
+                            },
+                            f1: {
+                                x: Math.round(obj.f1.x),
+                                zNorm: Number(obj.f1.zNorm.toFixed(3)),
+                                y: Math.round(obj.f1.y),
+                                facing: obj.f1.facing,
+                                hp: Math.ceil(obj.f1.hp),
+                                mp: Math.round(obj.f1.mp)
+                            }
+                        }
+                    });
+                }
             }
         }
 
@@ -6107,12 +6207,12 @@
                 netPlay.guestCharReady = true;
             }
             updateOnlineRoomUI();
-            if (netPlay.role && netPlay.roomCode) {
-                runOnlineSyncTick(true);
+            if (netPlay.role && netPlay.roomCode && fbRoomRef) {
+                sendNetMessage({ type: 'select_char' });
             }
         }
 
-        function applyRoomSnapshotFromServer(room) {
+        function applyRoomSnapshotFromFirebase(room) {
             if (!room || !netPlay.role) return;
 
             if (room.returnMenu && game.screen === 'FIGHT') {
@@ -6180,7 +6280,7 @@
                     const f0 = game.fighters[0];
                     const f1 = game.fighters[1];
                     if (f0 && room.hostState.f0) {
-                        if (Math.hypot(f0.x - room.hostState.f0.x, (f0.zNorm - room.hostState.f0.zNorm) * 260) > 26) {
+                        if (Math.hypot(f0.x - room.hostState.f0.x, (f0.zNorm - room.hostState.f0.zNorm) * 260) > 24) {
                             f0.x = room.hostState.f0.x;
                             f0.zNorm = room.hostState.f0.zNorm;
                         }
@@ -6190,7 +6290,7 @@
                         f0.mp = room.hostState.f0.mp;
                     }
                     if (f1 && room.hostState.f1) {
-                        if (Math.hypot(f1.x - room.hostState.f1.x, (f1.zNorm - room.hostState.f1.zNorm) * 260) > 26) {
+                        if (Math.hypot(f1.x - room.hostState.f1.x, (f1.zNorm - room.hostState.f1.zNorm) * 260) > 24) {
                             f1.x = room.hostState.f1.x;
                             f1.zNorm = room.hostState.f1.zNorm;
                         }
@@ -6206,98 +6306,69 @@
             }
         }
 
-        async function runOnlineSyncTick(urgent = false) {
-            if (game.mode !== 'online' || !netPlay.role || !netPlay.roomCode) return;
-            if (netPlay.pollInFlight && !urgent) return;
-            netPlay.pollInFlight = true;
-            try {
-                const payload = {
-                    cmd: 'sync',
-                    room: netPlay.roomCode,
-                    role: netPlay.role,
-                    charIdx: game.selectedIdx
-                };
-
-                if (netPlay.role === 'host') {
-                    payload.started = game.screen === 'FIGHT';
-                    if (netPlay.lastActionPayload.seq > 0) {
-                        payload.action = netPlay.lastActionPayload;
+        function attachFirebaseRoomListener(code) {
+            detachFirebaseRoomListener();
+            const db = ensureFirebaseDb();
+            if (!db) return false;
+            fbRoomRef = db.ref(`rooms/${code}`);
+            fbRoomListener = (snap) => {
+                const val = snap && snap.val();
+                if (!val) {
+                    if (netPlay.role === 'guest' && game.screen === 'FIGHT') {
+                        returnToMainMenu(true);
                     }
-                    const p1 = game.fighters[0];
-                    const p2 = game.fighters[1];
-                    if (game.screen === 'FIGHT' && p1 && p2) {
-                        payload.hostState = {
-                            f0: { x: Math.round(p1.x), zNorm: Number(p1.zNorm.toFixed(3)), y: Math.round(p1.y), facing: p1.facing, hp: Math.ceil(p1.hp), mp: Math.round(p1.mp) },
-                            f1: { x: Math.round(p2.x), zNorm: Number(p2.zNorm.toFixed(3)), y: Math.round(p2.y), facing: p2.facing, hp: Math.ceil(p2.hp), mp: Math.round(p2.mp) }
-                        };
-                    }
-                } else if (netPlay.role === 'guest') {
-                    const vec = game.screen === 'FIGHT' ? getPlayerInputVector() : { x: 0, z: 0, dash: false };
-                    payload.guestInput = {
-                        x: Number(vec.x.toFixed(2)),
-                        z: Number(vec.z.toFixed(2)),
-                        dash: Boolean(vec.dash),
-                        seq: netPlay.lastActionPayload.seq,
-                        act: netPlay.lastActionPayload.act,
-                        actDash: Boolean(netPlay.lastActionPayload.dash)
-                    };
-                }
-
-                const data = await postRoomApi(payload);
-                if (data && data.ok && data.room) {
-                    applyRoomSnapshotFromServer(data.room);
-                } else if (data && !data.ok && data.message) {
-                    updateOnlineRoomUI(`⚠️ ${data.message}`);
-                }
-            } catch (_) {
-                // 單次網絡抖動忽略，待下一輪自動重試
-            } finally {
-                netPlay.pollInFlight = false;
-            }
-        }
-
-        function startOnlinePollingLoop() {
-            stopOnlinePolling();
-            netPlay.pollTimer = setInterval(() => {
-                if (game.mode !== 'online' || !netPlay.role || !netPlay.roomCode) {
-                    stopOnlinePolling();
                     return;
                 }
-                // 選角大廳每 900ms 檢查一次；對戰進行中每 220ms 同步一次
-                const now = performance.now();
-                const minGap = game.screen === 'FIGHT' ? 210 : 850;
-                if (now - netPlay.lastSyncSent >= minGap) {
-                    netPlay.lastSyncSent = now;
-                    runOnlineSyncTick(false);
-                }
-            }, 110);
+                applyRoomSnapshotFromFirebase(val);
+            };
+            fbRoomRef.on('value', fbRoomListener);
+            return true;
         }
 
         async function createOnlineRoom() {
             cleanupOnlineConnection(true);
+            const db = ensureFirebaseDb();
+            if (!db) {
+                updateOnlineRoomUI('⚠️ Firebase SDK 未載入，請檢查網絡');
+                return;
+            }
             const myNick = getSavedNickname() || '房主';
             netPlay.role = 'host';
             netPlay.hostCharIdx = game.selectedIdx;
-            updateOnlineRoomUI('⏳ 正在向 Google 伺服器建立房間...');
+            updateOnlineRoomUI('⏳ 正在建立 Firebase 房間...');
 
-            try {
-                const data = await postRoomApi({
-                    cmd: 'create',
-                    nick: myNick,
-                    charIdx: game.selectedIdx
-                });
-                if (data && data.ok && data.room && data.room.code) {
-                    netPlay.roomCode = String(data.room.code);
-                    updateOnlineRoomUI();
-                    startOnlinePollingLoop();
-                } else {
-                    cleanupOnlineConnection(true);
-                    updateOnlineRoomUI(`⚠️ ${(data && data.message) || '開房失敗，請確認 Apps Script 已更新部署'}`);
-                }
-            } catch (_) {
-                cleanupOnlineConnection(true);
-                updateOnlineRoomUI('⚠️ 無法連線至 Google 伺服器，請檢查網絡');
+            for (let attempt = 0; attempt < 8; attempt++) {
+                const candidate = String(Math.floor(1000 + Math.random() * 9000));
+                const ref = db.ref(`rooms/${candidate}`);
+                try {
+                    const snap = await ref.once('value');
+                    const existing = snap.val();
+                    if (!existing || (Date.now() - Number(existing.updatedAt || 0) > 600000)) {
+                        const roomData = {
+                            code: candidate,
+                            hostNick: myNick,
+                            hostChar: game.selectedIdx,
+                            guestNick: '',
+                            guestChar: 1,
+                            joined: false,
+                            started: false,
+                            returnMenu: false,
+                            hostState: null,
+                            hostAction: { seq: 0, act: '', dash: false },
+                            guestInput: { x: 0, z: 0, dash: false, seq: 0, act: '', actDash: false },
+                            updatedAt: Date.now()
+                        };
+                        await ref.set(roomData);
+                        netPlay.roomCode = candidate;
+                        attachFirebaseRoomListener(candidate);
+                        updateOnlineRoomUI();
+                        return;
+                    }
+                } catch (_) {}
             }
+
+            cleanupOnlineConnection(true);
+            updateOnlineRoomUI('⚠️ 開房失敗，請確認 Firebase Rules 已允許 rooms 讀寫');
         }
 
         async function joinOnlineRoom() {
@@ -6308,33 +6379,43 @@
                 return;
             }
             cleanupOnlineConnection(true);
+            const db = ensureFirebaseDb();
+            if (!db) {
+                updateOnlineRoomUI('⚠️ Firebase SDK 未載入，請檢查網絡');
+                return;
+            }
             const myNick = getSavedNickname() || '挑戰者';
-            netPlay.role = 'guest';
-            netPlay.roomCode = code;
-            netPlay.guestCharIdx = game.selectedIdx;
-            netPlay.guestCharReady = true;
             updateOnlineRoomUI(`⏳ 正在加入房間 ${code}...`);
 
             try {
-                const data = await postRoomApi({
-                    cmd: 'join',
-                    room: code,
-                    nick: myNick,
-                    charIdx: game.selectedIdx
-                });
-                if (data && data.ok && data.room) {
-                    netPlay.connected = true;
-                    sfx.heal();
-                    applyRoomSnapshotFromServer(data.room);
-                    updateOnlineRoomUI();
-                    startOnlinePollingLoop();
-                } else {
-                    cleanupOnlineConnection(true);
-                    updateOnlineRoomUI(`⚠️ ${(data && data.message) || `找不到房號 ${code} 或房間已過期`}`);
+                const ref = db.ref(`rooms/${code}`);
+                const snap = await ref.once('value');
+                const room = snap.val();
+                if (!room) {
+                    updateOnlineRoomUI(`⚠️ 找不到房號 ${code} 或房間已關閉`);
+                    return;
                 }
+                netPlay.role = 'guest';
+                netPlay.roomCode = code;
+                netPlay.guestCharIdx = game.selectedIdx;
+                netPlay.guestCharReady = true;
+                netPlay.connected = true;
+
+                await ref.update({
+                    guestNick: myNick,
+                    guestChar: game.selectedIdx,
+                    joined: true,
+                    returnMenu: false,
+                    updatedAt: Date.now()
+                });
+
+                attachFirebaseRoomListener(code);
+                sfx.heal();
+                applyRoomSnapshotFromFirebase({ ...room, guestNick: myNick, guestChar: game.selectedIdx, joined: true });
+                updateOnlineRoomUI();
             } catch (_) {
                 cleanupOnlineConnection(true);
-                updateOnlineRoomUI(`⚠️ 連接房號 ${code} 失敗，請檢查網絡`);
+                updateOnlineRoomUI(`⚠️ 加入房號 ${code} 失敗，請檢查 Firebase Rules`);
             }
         }
 
@@ -6353,6 +6434,7 @@
             netPlay.lastActionPayload = { seq: 0, act: '', dash: false };
             netPlay.remoteActionSeq = 0;
             netPlay.remoteInput = { x: 0, z: 0, dash: false };
+            netPlay.lastInputSig = '';
 
             game.fighters = [f0, f1];
             game.cheerleaders = [];
