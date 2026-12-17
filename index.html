@@ -5954,7 +5954,7 @@
 
         /**
          * ============================================================================
-         * 6B. Firebase Realtime Database 即時雙人連線對戰模組（WebSocket 推送・低延遲）
+         * 6B. Firebase Realtime Database 即時雙人連線對戰模組（同步站位 + 統一鏡頭）
          * ============================================================================
          */
         const FIREBASE_RTDB_URL = 'https://gpo-fight-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -5971,6 +5971,7 @@
             guestCharIdx: 1,
             guestCharReady: false,
             remoteInput: { x: 0, z: 0, dash: false },
+            remoteTarget: null,  // { x, zNorm, y, facing, state, hp, mp }
             remoteNick: '對手',
             localActionSeq: 0,
             lastActionPayload: { seq: 0, act: '', dash: false },
@@ -6084,6 +6085,7 @@
             netPlay.connected = false;
             netPlay.guestCharReady = false;
             netPlay.remoteInput = { x: 0, z: 0, dash: false };
+            netPlay.remoteTarget = null;
             netPlay.remoteNick = '對手';
             netPlay.localActionSeq = 0;
             netPlay.lastActionPayload = { seq: 0, act: '', dash: false };
@@ -6097,7 +6099,20 @@
 
         function pushRoomPatch(patchObj) {
             if (!fbRoomRef || !patchObj || typeof patchObj !== 'object') return;
-            return fbRoomRef.update({ ...patchObj, updatedAt: Date.now() }).catch(() => {});
+            return fbRoomRef.update(patchObj).catch(() => {});
+        }
+
+        function buildFighterSnapshot(f) {
+            if (!f) return null;
+            return {
+                x: Math.round(f.x),
+                zNorm: Number(f.zNorm.toFixed(3)),
+                y: Math.round(f.y),
+                facing: f.facing,
+                state: f.state,
+                hp: Math.ceil(f.hp),
+                mp: Math.round(f.mp)
+            };
         }
 
         function sendNetMessage(obj) {
@@ -6114,9 +6129,15 @@
                 };
                 netPlay.lastActionPayload = payload;
                 if (netPlay.role === 'host') {
-                    pushRoomPatch({ hostAction: payload });
+                    const p1 = game.fighters[0];
+                    pushRoomPatch({
+                        hostAction: payload,
+                        hostPos: buildFighterSnapshot(p1),
+                        updatedAt: Date.now()
+                    });
                 } else if (netPlay.role === 'guest') {
                     const vec = game.screen === 'FIGHT' ? getPlayerInputVector() : { x: 0, z: 0, dash: false };
+                    const gf = game.fighters[1];
                     pushRoomPatch({
                         guestInput: {
                             x: Number(vec.x.toFixed(2)),
@@ -6125,14 +6146,15 @@
                             seq: payload.seq,
                             act: payload.act,
                             actDash: payload.dash
-                        }
+                        },
+                        guestState: buildFighterSnapshot(gf)
                     });
                 }
             } else if (obj.type === 'select_char') {
                 if (netPlay.role === 'host') {
-                    pushRoomPatch({ hostChar: game.selectedIdx });
+                    pushRoomPatch({ hostChar: game.selectedIdx, updatedAt: Date.now() });
                 } else if (netPlay.role === 'guest') {
-                    pushRoomPatch({ guestChar: game.selectedIdx });
+                    pushRoomPatch({ guestChar: game.selectedIdx, updatedAt: Date.now() });
                 }
             } else if (obj.type === 'start_fight' && netPlay.role === 'host') {
                 const resetAction = { seq: 0, act: '', dash: false, ts: Date.now() };
@@ -6143,12 +6165,16 @@
                     started: true,
                     returnMenu: false,
                     hostAction: resetAction,
-                    guestInput: { x: 0, z: 0, dash: false, seq: 0, act: '', actDash: false }
+                    hostPos: null,
+                    guestState: null,
+                    guestInput: { x: 0, z: 0, dash: false, seq: 0, act: '', actDash: false },
+                    updatedAt: Date.now()
                 });
             } else if (obj.type === 'return_menu') {
                 pushRoomPatch({
                     returnMenu: true,
-                    started: false
+                    started: false,
+                    updatedAt: Date.now()
                 });
             } else if (obj.type === 'input' && netPlay.role === 'guest') {
                 const now = performance.now();
@@ -6159,6 +6185,7 @@
                 if (sig !== netPlay.lastInputSig || now - netPlay.lastInputPushAt >= 45) {
                     netPlay.lastInputSig = sig;
                     netPlay.lastInputPushAt = now;
+                    const gf = game.fighters[1];
                     pushRoomPatch({
                         guestInput: {
                             x: rx,
@@ -6167,14 +6194,22 @@
                             seq: netPlay.lastActionPayload.seq,
                             act: netPlay.lastActionPayload.act,
                             actDash: netPlay.lastActionPayload.dash
-                        }
+                        },
+                        guestState: buildFighterSnapshot(gf)
                     });
                 }
             } else if (obj.type === 'state_sync' && netPlay.role === 'host') {
                 const now = performance.now();
-                if (now - netPlay.lastStatePushAt >= 80 && obj.f0 && obj.f1) {
+                if (now - netPlay.lastStatePushAt >= 65 && obj.f0 && obj.f1) {
                     netPlay.lastStatePushAt = now;
                     pushRoomPatch({
+                        hostPos: {
+                            x: Math.round(obj.f0.x),
+                            zNorm: Number(obj.f0.zNorm.toFixed(3)),
+                            y: Math.round(obj.f0.y),
+                            facing: obj.f0.facing,
+                            state: obj.f0.state || 'IDLE'
+                        },
                         hostState: {
                             f0: {
                                 x: Math.round(obj.f0.x),
@@ -6250,6 +6285,9 @@
                         }
                     }
                 }
+                if (room.guestState && game.screen === 'FIGHT') {
+                    netPlay.remoteTarget = room.guestState;
+                }
                 if (game.screen === 'SELECT') {
                     updateOnlineRoomUI();
                 }
@@ -6276,34 +6314,84 @@
                         }
                     }
                 }
-                if (room.hostState && game.screen === 'FIGHT') {
-                    const f0 = game.fighters[0];
-                    const f1 = game.fighters[1];
-                    if (f0 && room.hostState.f0) {
-                        if (Math.hypot(f0.x - room.hostState.f0.x, (f0.zNorm - room.hostState.f0.zNorm) * 260) > 42) {
-                            f0.x = room.hostState.f0.x;
-                            f0.zNorm = room.hostState.f0.zNorm;
-                        }
-                        f0.y = room.hostState.f0.y;
-                        f0.facing = room.hostState.f0.facing;
-                        f0.hp = Math.min(f0.hp, room.hostState.f0.hp);
-                        f0.mp = room.hostState.f0.mp;
+                if (game.screen === 'FIGHT') {
+                    const hp0 = room.hostState && room.hostState.f0 ? room.hostState.f0.hp : null;
+                    const mp0 = room.hostState && room.hostState.f0 ? room.hostState.f0.mp : null;
+                    const src0 = room.hostPos || (room.hostState && room.hostState.f0) || null;
+                    if (src0) {
+                        netPlay.remoteTarget = {
+                            x: src0.x,
+                            zNorm: src0.zNorm,
+                            y: src0.y,
+                            facing: src0.facing,
+                            state: src0.state,
+                            hp: typeof hp0 === 'number' ? hp0 : undefined,
+                            mp: typeof mp0 === 'number' ? mp0 : undefined
+                        };
                     }
-                    if (f1 && room.hostState.f1) {
-                        if (Math.hypot(f1.x - room.hostState.f1.x, (f1.zNorm - room.hostState.f1.zNorm) * 260) > 42) {
-                            f1.x = room.hostState.f1.x;
-                            f1.zNorm = room.hostState.f1.zNorm;
-                        }
-                        f1.y = room.hostState.f1.y;
-                        f1.facing = room.hostState.f1.facing;
+                    const f1 = game.fighters[1];
+                    if (f1 && room.hostState && room.hostState.f1) {
                         f1.hp = Math.min(f1.hp, room.hostState.f1.hp);
-                        f1.mp = room.hostState.f1.mp;
+                        f1.mp = Math.max(f1.mp, room.hostState.f1.mp);
+                        // 若差距超過 65px（例如被擊退／擊飛），適度校準自身位置保持兩機企位一致
+                        const gapX = room.hostState.f1.x - f1.x;
+                        const gapZ = room.hostState.f1.zNorm - f1.zNorm;
+                        if (Math.hypot(gapX, gapZ * 260) > 65) {
+                            f1.x += gapX * 0.45;
+                            f1.zNorm += gapZ * 0.45;
+                        }
                     }
                 }
                 if (game.screen === 'SELECT') {
                     updateOnlineRoomUI();
                 }
             }
+        }
+
+        function stepRemoteFighterInterpolation(rawDt) {
+            if (game.mode !== 'online' || game.screen !== 'FIGHT' || !netPlay.remoteTarget) return;
+            const opp = getRemoteOnlineFighter();
+            const rt = netPlay.remoteTarget;
+            if (!opp || !rt || opp.hp <= 0) return;
+
+            const blend = 1 - Math.exp(-22 * rawDt);
+            const dx = (rt.x || opp.x) - opp.x;
+            const dz = (rt.zNorm !== undefined ? rt.zNorm : opp.zNorm) - opp.zNorm;
+            if (Math.abs(dx) > 110) {
+                opp.x = rt.x;
+            } else {
+                opp.x += dx * blend;
+            }
+            if (Math.abs(dz) > 0.30) {
+                opp.zNorm = rt.zNorm;
+            } else {
+                opp.zNorm += dz * blend;
+            }
+            if (typeof rt.y === 'number') {
+                const dy = rt.y - opp.y;
+                if (Math.abs(dy) > 36 || rt.y <= 0) {
+                    opp.y = rt.y;
+                } else {
+                    opp.y += dy * blend;
+                }
+            }
+            if (typeof rt.facing === 'number' && opp.state !== 'ATTACK' && opp.state !== 'SPECIAL') {
+                opp.facing = rt.facing;
+            }
+            if (typeof rt.hp === 'number') {
+                opp.hp = Math.min(opp.hp, rt.hp);
+            }
+        }
+
+        function updateSyncedOnlineCamera(rawDt, w) {
+            const p1 = game.fighters[0];
+            const p2 = game.fighters[1];
+            if (!p1 || !p2) return;
+            // 兩部機以同一組場上角色（f0 與 f1）中點計算鏡頭，避免兩機視野各自偏移
+            const midX = (p1.x + p2.x) * 0.5 - w * 0.5;
+            const clampedCam = Math.max(0, Math.min(game.worldWidth - w, midX));
+            const followRate = game.mode === 'online' ? 14 : 8;
+            game.cameraX += (clampedCam - game.cameraX) * Math.min(1, rawDt * followRate);
         }
 
         function attachFirebaseRoomListener(code) {
@@ -6353,7 +6441,9 @@
                             joined: false,
                             started: false,
                             returnMenu: false,
+                            hostPos: null,
                             hostState: null,
+                            guestState: null,
                             hostAction: { seq: 0, act: '', dash: false },
                             guestInput: { x: 0, z: 0, dash: false, seq: 0, act: '', actDash: false },
                             updatedAt: Date.now()
@@ -6434,6 +6524,7 @@
             netPlay.lastActionPayload = { seq: 0, act: '', dash: false };
             netPlay.remoteActionSeq = 0;
             netPlay.remoteInput = { x: 0, z: 0, dash: false };
+            netPlay.remoteTarget = null;
             netPlay.lastInputSig = '';
 
             game.fighters = [f0, f1];
@@ -6519,13 +6610,7 @@
                     game.fighters.forEach(f => {
                         if (f) f.animTime += rawDt * 8;
                     });
-                    const p1 = game.fighters[0];
-                    const p2 = game.fighters[1];
-                    if (p1 && p2) {
-                        const midX = (p1.x + p2.x) * 0.5 - w * 0.5;
-                        const clampedCam = Math.max(0, Math.min(game.worldWidth - w, midX));
-                        game.cameraX += (clampedCam - game.cameraX) * Math.min(1, rawDt * 8);
-                    }
+                    updateSyncedOnlineCamera(rawDt, w);
                     updateHUD();
                 } else if (game.koTimer > 0) {
                     game.koTimer = Math.max(0, game.koTimer - rawDt);
@@ -6623,7 +6708,11 @@
                         }
                     }
 
-                    if (game.mode === 'online' && netPlay.role === 'host' && netPlay.connected && p1 && p2 && now - netPlay.lastStateSent > 80) {
+                    if (game.mode === 'online') {
+                        stepRemoteFighterInterpolation(dt);
+                    }
+
+                    if (game.mode === 'online' && netPlay.role === 'host' && netPlay.connected && p1 && p2 && now - netPlay.lastStateSent > 70) {
                         netPlay.lastStateSent = now;
                         sendNetMessage({
                             type: 'state_sync',
@@ -7210,11 +7299,7 @@
                         }
                     }
 
-                    if (p1 && p2) {
-                        const midX = (p1.x + p2.x) * 0.5 - w * 0.5;
-                        const clampedCam = Math.max(0, Math.min(game.worldWidth - w, midX));
-                        game.cameraX += (clampedCam - game.cameraX) * Math.min(1, dt * 8);
-                    }
+                    updateSyncedOnlineCamera(dt, w);
 
                     if (p1 && p2 && (p1.hp <= 0 || p2.hp <= 0) && game.koTimer <= 0) {
                         sfx.ko();
