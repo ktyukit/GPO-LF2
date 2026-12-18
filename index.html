@@ -1469,6 +1469,17 @@
         #btn-fight-start .fight-label { font-size: 13px !important; }
         #screen-select > div:nth-child(2) > div:first-child span { line-height: 1.25 !important; }
         #online-room-status { line-height: 1.25 !important; }
+
+        /* 版53：面額跟HP分級＋每個角色專屬色框 */
+        #char-roster-scroll .char-chip::before {
+            content: attr(data-denom) !important;
+            color: var(--chip-accent, var(--post-green-d)) !important;
+        }
+        #char-roster-scroll .char-chip canvas {
+            border-color: var(--chip-accent, var(--post-green)) !important;
+        }
+        #char-roster-scroll .char-chip.selected::before { color: var(--post-red-d) !important; }
+        #char-roster-scroll .char-chip.selected canvas { border-color: var(--post-red) !important; }
     </style>
 </head>
 <body>
@@ -9222,6 +9233,11 @@
                     btn.classList.add('grayscale', 'opacity-55', 'cursor-not-allowed');
                     btn.style.pointerEvents = 'auto';
                 }
+
+                const DENOM = f.hp >= 580 ? 'HK$5.00' : f.hp >= 550 ? 'HK$3.70' : f.hp >= 520 ? 'HK$2.60' : f.hp >= 500 ? 'HK$2.00' : 'HK$1.70';
+                const ACCENT = { bp:'#C62828', mike:'#0288A8', tom:'#0E8A5F', crystal:'#D94F8E', rita:'#D97E06', memo:'#B98A00', jessie:'#C9A227', yan:'#2563EB', man:'#2E9BD6', lawrence:'#E85D04', mangyeh:'#1E3A8A', gerald:'#7E22CE', ben:'#1D4ED8' };
+                btn.dataset.denom = isLocked ? 'HK$—' : DENOM;
+                btn.style.setProperty('--chip-accent', ACCENT[f.id] || '#007A3D');
 
                 const face = document.createElement('canvas');
                 face.width = 64;
