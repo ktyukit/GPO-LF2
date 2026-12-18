@@ -246,6 +246,29 @@
         .duration-100 { transition-duration: 100ms; }
         .active\:scale-95:active { transform: scale(0.95); }
 
+        /* 版15：補返用咗但一直冇定義嘅 utility class（之前呢啲 class 完全唔生效） */
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .p-6 { padding: 1.5rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .w-7 { width: 1.75rem; }
+        .w-8 { width: 2rem; }
+        .h-8 { height: 2rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-left { text-align: left; }
+        .flex-nowrap { flex-wrap: nowrap; }
+        .min-h-\[1rem\] { min-height: 1rem; }
+        .outline-none { outline: 2px solid transparent; outline-offset: 2px; }
+        .to-orange-500 { --tw-gradient-to: #f97316; }
+        .bg-slate-900\/80 { background-color: rgba(15, 23, 42, 0.8); }
+        .bg-slate-900\/85 { background-color: rgba(15, 23, 42, 0.85); }
+        .bg-slate-900\/90 { background-color: rgba(15, 23, 42, 0.9); }
+        .bg-slate-950\/92 { background-color: rgba(2, 6, 23, 0.92); }
+        .bg-amber-400\/15 { background-color: rgba(251, 191, 36, 0.15); }
+        .border-cyan-400\/40 { border-color: rgba(34, 211, 238, 0.4); }
+        .border-cyan-400\/70 { border-color: rgba(34, 211, 238, 0.7); }
+        .border-amber-400\/80 { border-color: rgba(251, 191, 36, 0.8); }
+        .border-rose-400\/50 { border-color: rgba(251, 113, 133, 0.5); }
+
         @media (min-width: 640px) {
             .sm\:p-3 { padding: 0.75rem; }
             .sm\:p-4 { padding: 1rem; }
@@ -262,6 +285,9 @@
             .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
             .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
             .sm\:text-\[11px\] { font-size: 11px; }
+            .sm\:p-2\.5 { padding: 0.625rem; }
+            .sm\:p-5 { padding: 1.25rem; }
+            .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
         }
 
         /* 典型街機風格上下左右十字方向鍵（D-Pad）與 A/B 街機按鍵 */
@@ -510,11 +536,12 @@
         #screen-modal > .glass > * { flex-shrink: 0; }
         @media (max-height: 620px), (max-width: 620px) {
             #screen-modal > .glass { padding: 12px; gap: 6px; }
-            #modal-title { font-size: 18px; }
+            #modal-title { font-size: 18px; line-height: 1.25; }
             #modal-desc { font-size: 11px; }
             #btn-modal-primary { padding-top: 8px; padding-bottom: 8px; }
             #btn-modal-select { padding-top: 7px; padding-bottom: 7px; }
             #end-lb-box { padding: 8px; }
+            #end-lb-box button, button#end-lb-box { min-height: 36px; }
         }
 
         /* 主選單 FIGHT 街機 START 掣 */
@@ -702,7 +729,7 @@
             #screen-select h1 { font-size: 16px; }
         }
 
-        @media (max-height: 500px) {
+        @media (max-height: 500px), (max-width: 620px) {
             #screen-select { padding-top: 8px; padding-bottom: 8px; gap: 6px; }
             #preview-char-canvas { width: 44px !important; height: 44px !important; }
             #detail-move1, #detail-move2 { font-size: 10px; line-height: 1.25; }
@@ -714,6 +741,734 @@
             #btn-fight-start { grid-column: span 5 / span 5; }
             #preview-char-canvas { width: 44px !important; height: 44px !important; }
         }
+
+        /* 版16：街機 × 香港郵政選單風格（郵筒紅／郵政綠／郵票紙／空郵條紋／郵戳） */
+        :root {
+            --post-red: #C8102E; --post-red-d: #8F0B21;
+            --post-green: #007A3D; --post-green-d: #00573F;
+            --paper: #F6EFD8; --paper2: #FFFDF2;
+            --ink: #26221A; --ink2: #5A5342;
+            --air-blue: #1D4E9E; --gold: #C9A227; --postmark-bg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20156%2084%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%232E2E44%27%20stroke-width%3D%272%27%20opacity%3D%270.82%27%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2738%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2733.5%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M86%2030%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M86%2042%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M86%2054%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M24%2033%20h36%20M24%2053%20h36%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%232E2E44%27%20opacity%3D%270.88%27%20font-family%3D%27Arial%2C%20sans-serif%27%20font-weight%3D%27700%27%20text-anchor%3D%27middle%27%3E%3Ctext%20x%3D%2742%27%20y%3D%2728%27%20font-size%3D%2710.5%27%20letter-spacing%3D%272.5%27%3EGPO%3C%2Ftext%3E%3Ctext%20x%3D%2742%27%20y%3D%2748%27%20font-size%3D%2712.5%27%20letter-spacing%3D%270.5%27%3E18.12.26%3C%2Ftext%3E%3Ctext%20x%3D%2742%27%20y%3D%2766%27%20font-size%3D%2710.5%27%3E1%3C%2Ftext%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2773%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+        }
+        #screen-select, #screen-entry {
+            background:
+                repeating-linear-gradient(45deg, var(--post-red) 0 14px, #fff 14px 28px, var(--air-blue) 28px 42px, #fff 42px 56px) top / 100% 10px no-repeat,
+                repeating-linear-gradient(45deg, var(--post-red) 0 14px, #fff 14px 28px, var(--air-blue) 28px 42px, #fff 42px 56px) bottom / 100% 10px no-repeat,
+                radial-gradient(circle at 1px 1px, rgba(38,34,26,.10) 1px, transparent 1.6px) 0 0 / 14px 14px,
+                linear-gradient(180deg, #FBF6E3, #F3EAD0) !important;
+            color: var(--ink);
+        }
+        #screen-select .text-white, #screen-entry .text-white { color: var(--ink) !important; }
+        #screen-select .text-amber-300, #screen-entry .text-amber-300 { color: var(--post-red-d) !important; }
+        #screen-select .text-cyan-200, #screen-select .text-cyan-300 { color: var(--post-green-d) !important; }
+        #screen-select .text-slate-200, #screen-select .text-slate-300, #screen-entry .text-slate-200 { color: var(--ink2) !important; }
+        #screen-select .text-rose-300 { color: var(--post-red) !important; }
+        #screen-select .text-emerald-200 { color: #F2FFF5 !important; }
+
+        /* 標題做郵票 */
+        #screen-select h1 {
+            display: inline-block; background: var(--paper2); color: var(--post-red-d) !important;
+            border: 2px solid var(--post-red); outline: 2px dotted var(--post-red); outline-offset: 3px;
+            padding: 2px 10px; border-radius: 3px; letter-spacing: .06em;
+            box-shadow: 2px 3px 0 rgba(143,11,33,.25);
+        }
+        #screen-select h1::after { content: " HK$2.60"; font-size: 10px; color: var(--post-green-d); font-weight: 900; vertical-align: top; }
+        #screen-select > div:first-child .text-amber-300 { color: var(--post-green-d) !important; }
+
+        /* 頂部掣：郵票紙底＋郵政綠邊，選中模式變郵筒紅 */
+        #screen-select .mode-btn, #btn-open-leaderboard, #btn-boss-mode {
+            background: var(--paper2) !important; border: 2px solid var(--post-green) !important;
+            color: var(--post-green-d) !important; border-radius: 8px !important;
+        }
+        #screen-select .mode-btn.border-amber-400 {
+            background: var(--post-red) !important; border-color: var(--post-red-d) !important; color: #FFF6E5 !important;
+        }
+        #btn-open-leaderboard { background: #F3D97B !important; border-color: var(--gold) !important; color: #6B5410 !important; }
+        #screen-select > div:first-child > div:last-child > div:last-child {
+            background: var(--post-green) !important; border: 2px solid var(--post-green-d) !important; color: #F2FFF5 !important;
+        }
+        #select-nickname-badge { background: var(--paper2) !important; border: 2px solid var(--post-green) !important; color: var(--post-green-d) !important; }
+        #inline-nick-input, #entry-nick-input, #online-room-input {
+            background: var(--paper2) !important; color: var(--ink) !important; border: 2px solid var(--post-green) !important;
+        }
+        #btn-inline-nick-lock { background: var(--post-red) !important; color: #FFF6E5 !important; }
+        #online-room-bar { background: var(--paper2) !important; border: 2px solid var(--post-green) !important; }
+        #btn-online-create { background: var(--post-green) !important; color: #F2FFF5 !important; }
+        #btn-online-join { background: var(--post-red) !important; color: #FFF6E5 !important; }
+        #btn-online-leave { background: var(--paper) !important; color: var(--post-red-d) !important; border: 1px solid var(--post-red) !important; }
+
+        /* 選角卡做郵票：齒孔邊，選中蓋紅框 */
+        #char-roster-scroll .char-chip {
+            background: var(--paper2) !important; border: 2px solid #D8CBA6 !important;
+            outline: 2px dotted #C9B98A; outline-offset: 2px; border-radius: 4px !important; color: var(--ink);
+        }
+        #char-roster-scroll .char-chip canvas { background: #EFE6CC !important; border: 1px solid #D8CBA6; border-radius: 4px !important; }
+        #char-roster-scroll .char-chip .text-slate-100 { color: var(--ink) !important; }
+        #char-roster-scroll .char-chip.selected {
+            border-color: var(--post-red) !important; outline-color: var(--post-red); background: #FFF3D6 !important;
+            box-shadow: 0 0 0 2px var(--post-red), 3px 4px 0 rgba(143,11,33,.30); transform: translateY(-2px);
+        }
+        #char-roster-scroll .char-chip.selected .text-slate-100 { color: var(--post-red-d) !important; }
+        #select-counter { color: var(--post-red-d) !important; }
+
+        /* 角色資料卡做郵政表格 */
+        #screen-select > div:last-child > div:first-child {
+            position: relative; padding-top: 20px !important;
+            background: repeating-linear-gradient(180deg, var(--paper2) 0 22px, #F1E8CF 22px 23px) !important;
+            border: 2px solid var(--post-red) !important; border-radius: 6px !important;
+            box-shadow: 3px 4px 0 rgba(143,11,33,.25) !important;
+        }
+        #screen-select > div:last-child > div:first-child::before {
+            content: "角色資料 · PERSONAL DATA"; position: absolute; top: 0; left: 0; right: 0;
+            background: var(--post-red); color: #FFF6E5; font-size: 9px; font-weight: 900;
+            letter-spacing: .18em; padding: 2px 8px; border-radius: 4px 4px 0 0;
+        }
+        #preview-char-canvas { background: #EFE6CC !important; border: 2px solid var(--post-red) !important; border-radius: 4px !important; }
+        #detail-name { color: var(--post-red-d) !important; }
+        #detail-style { background: #E7F2E4 !important; border: 1px solid var(--post-green) !important; color: var(--post-green-d) !important; }
+        #detail-move1 { color: var(--post-green-d) !important; }
+        #detail-move2 { color: #8A6D1F !important; }
+
+        /* FIGHT：郵筒紅街機掣 */
+        #btn-fight-start {
+            background: radial-gradient(circle at 32% 26%, #FF8A7A, #E8324A 42%, var(--post-red) 68%, var(--post-red-d)) !important;
+            border-color: #5E0715 !important; color: #FFF6E5 !important;
+            box-shadow: 0 6px 0 #5E0715, 0 10px 18px rgba(143,11,33,.45) !important;
+        }
+        #btn-fight-start:disabled { background: #B9AE94 !important; color: #6E6450 !important; border-color: #8A7F63 !important; box-shadow: 0 4px 0 #8A7F63 !important; }
+
+        /* 入口畫面做空郵信封＋郵戳 */
+        #screen-entry .glass {
+            position: relative; border: 3px solid transparent !important; border-radius: 10px !important;
+            background: linear-gradient(var(--paper2), var(--paper2)) padding-box,
+                        repeating-linear-gradient(45deg, var(--post-red) 0 12px, #fff 12px 24px, var(--air-blue) 24px 36px, #fff 36px 48px) border-box !important;
+            color: var(--ink); box-shadow: 4px 6px 0 rgba(38,34,26,.25) !important;
+        }
+        #screen-entry .glass::after {
+            content: "GPO · HONG KONG"; position: absolute; top: 10px; right: 12px; width: 62px; height: 62px;
+            border: 2px solid rgba(38,34,26,.55); border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            text-align: center; font-size: 8px; font-weight: 900; letter-spacing: .08em; color: rgba(38,34,26,.6);
+            transform: rotate(-12deg); box-shadow: inset 0 0 0 3px var(--paper2), inset 0 0 0 4px rgba(38,34,26,.35);
+            pointer-events: none;
+        }
+        #screen-entry h2 { color: var(--post-red-d) !important; }
+        #btn-entry-nick-confirm {
+            background: linear-gradient(180deg, #E8324A, var(--post-red-d)) !important;
+            color: #FFF6E5 !important; border: 2px solid #5E0715; box-shadow: 0 4px 0 #5E0715;
+        }
+
+        /* 版18：龍虎榜同彈窗回復原版深色玻璃，空郵信封風格只用喺輸入名稱訊息框同選單 */
+        /* 版17：角色頭像框郵票化（齒孔郵票紙＋面值＋選中郵戳） */
+        #char-roster-scroll .char-chip {
+            position: relative;
+            background: radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFFDF2 4.5px) -6px -6px / 12px 12px !important;
+            border: none !important; outline: none !important;
+            padding: 7px 6px 6px !important; border-radius: 2px !important;
+            box-shadow: 2px 3px 0 rgba(38,34,26,.18);
+        }
+        #char-roster-scroll .char-chip::before {
+            content: "HK$2.60"; align-self: flex-end; font-size: 7px; font-weight: 900;
+            color: var(--post-green-d); letter-spacing: .04em; line-height: 1; margin-bottom: 2px;
+        }
+        #char-roster-scroll .char-chip canvas {
+            background: #EFE6CC !important; border: 2px solid var(--post-green) !important;
+            border-radius: 2px !important; box-shadow: inset 0 0 0 2px #FFFDF2;
+        }
+        #char-roster-scroll .char-chip > div {
+            background: #FFFDF2; padding: 1px 2px 0; margin-top: 3px !important;
+        }
+        #char-roster-scroll .char-chip > div::after {
+            content: "HONG KONG, CHINA"; display: block; font-size: 5.5px; font-weight: 700;
+            letter-spacing: .14em; color: var(--ink2); margin-top: 1px;
+        }
+        #char-roster-scroll .char-chip.selected {
+            background: radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFF3D6 4.5px) -6px -6px / 12px 12px !important;
+            box-shadow: 0 0 0 2px var(--post-red), 3px 4px 0 rgba(143,11,33,.35);
+            transform: translateY(-2px) rotate(-1deg);
+        }
+        #char-roster-scroll .char-chip.selected canvas { border-color: var(--post-red) !important; }
+        #char-roster-scroll .char-chip.selected::before { color: var(--post-red-d); }
+        #char-roster-scroll .char-chip.selected::after {
+            content: "已選"; position: absolute; top: 14px; right: 4px; width: 30px; height: 30px;
+            border: 2px solid rgba(200,16,46,.75); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 9px; font-weight: 900; color: rgba(200,16,46,.85);
+            transform: rotate(-14deg); box-shadow: inset 0 0 0 2px rgba(255,253,242,.7), inset 0 0 0 3px rgba(200,16,46,.45);
+            pointer-events: none;
+        }
+        /* 資料卡大頭像：大郵票框＋郵戳 */
+        #preview-char-canvas {
+            border: 4px solid #FFFDF2 !important; outline: 2px dotted var(--post-red); outline-offset: 2px;
+            border-radius: 2px !important; box-shadow: 2px 3px 0 rgba(143,11,33,.3);
+            background: #EFE6CC !important;
+        }
+        #screen-select > div:last-child > div:first-child::after {
+            content: "GPO"; position: absolute; right: 8px; top: 22px; width: 34px; height: 34px;
+            border: 2px solid rgba(38,34,26,.5); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 9px; font-weight: 900; letter-spacing: .06em; color: rgba(38,34,26,.55);
+            transform: rotate(-12deg); box-shadow: inset 0 0 0 2px rgba(255,253,242,.6), inset 0 0 0 3px rgba(38,34,26,.3);
+            pointer-events: none;
+        }
+
+        /* 版19：入名訊息框改上下空郵邊、刪走多餘標題行、選單標題上移 */
+        #screen-entry .glass {
+            border: 1px solid #D8CBA6 !important; border-radius: 10px !important;
+            background:
+                repeating-linear-gradient(45deg, var(--post-red) 0 12px, #fff 12px 24px, var(--air-blue) 24px 36px, #fff 36px 48px) top / 100% 8px no-repeat,
+                repeating-linear-gradient(45deg, var(--post-red) 0 12px, #fff 12px 24px, var(--air-blue) 24px 36px, #fff 36px 48px) bottom / 100% 8px no-repeat,
+                linear-gradient(var(--paper2), var(--paper2)) !important;
+            padding-top: 22px !important; padding-bottom: 22px !important;
+        }
+        #screen-entry .glass > div:first-of-type { display: none !important; }
+        #screen-select > div:first-child > div:first-child .font-tech { display: none !important; }
+        #screen-select h1 { margin-top: 2px; }
+
+        /* 版20：GPO圓印按香港郵政圓形日期戳重做（雙圈＋弧形局名＋中央日期＋波浪銷票線），移去角位唔遮字 */
+        #screen-entry .glass::after {
+            content: ""; width: 118px; height: 64px; border: none; border-radius: 0; box-shadow: none;
+            background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20156%2084%27%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%232E2E44%27%20stroke-width%3D%272%27%20opacity%3D%270.82%27%3E%0A%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2738%27%2F%3E%0A%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2733.5%27%20stroke-width%3D%271.2%27%2F%3E%0A%3Cpath%20d%3D%27M86%2030%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%0A%3Cpath%20d%3D%27M86%2042%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%0A%3Cpath%20d%3D%27M86%2054%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%0A%3Cpath%20d%3D%27M22%2034%20h40%20M22%2052%20h40%27%20stroke-width%3D%271.4%27%2F%3E%0A%3C%2Fg%3E%0A%3Cdefs%3E%0A%3Cpath%20id%3D%27top%27%20d%3D%27M13%2042%20A29%2029%200%200%201%2071%2042%27%2F%3E%0A%3Cpath%20id%3D%27bot%27%20d%3D%27M16%2047%20A27%2027%200%200%200%2068%2047%27%2F%3E%0A%3C%2Fdefs%3E%0A%3Cg%20fill%3D%27%232E2E44%27%20opacity%3D%270.88%27%20font-family%3D%27Arial%2C%20sans-serif%27%20font-weight%3D%27700%27%3E%0A%3Ctext%20font-size%3D%278.6%27%20letter-spacing%3D%271.6%27%3E%3CtextPath%20href%3D%27%23top%27%20startOffset%3D%2750%25%27%20text-anchor%3D%27middle%27%3EGENERAL%20POST%20OFFICE%3C%2FtextPath%3E%3C%2Ftext%3E%0A%3Ctext%20font-size%3D%278.6%27%20letter-spacing%3D%272.2%27%3E%3CtextPath%20href%3D%27%23bot%27%20startOffset%3D%2750%25%27%20text-anchor%3D%27middle%27%3EHONG%20KONG%3C%2FtextPath%3E%3C%2Ftext%3E%0A%3Ctext%20x%3D%2742%27%20y%3D%2747.5%27%20font-size%3D%2711.5%27%20letter-spacing%3D%271%27%20text-anchor%3D%27middle%27%3E18%20DE%2026%3C%2Ftext%3E%0A%3Ctext%20x%3D%2742%27%20y%3D%2762%27%20font-size%3D%277%27%20letter-spacing%3D%272.5%27%20text-anchor%3D%27middle%27%3EG%20P%20O%3C%2Ftext%3E%0A%3Ccircle%20cx%3D%2711%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2773%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E") center / contain no-repeat;
+            top: -18px; right: 2px; transform: rotate(-8deg);
+        }
+        #screen-select > div:last-child > div:first-child::after {
+            content: ""; width: 96px; height: 52px; border: none; border-radius: 0; box-shadow: none;
+            background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20156%2084%27%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%232E2E44%27%20stroke-width%3D%272%27%20opacity%3D%270.82%27%3E%0A%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2738%27%2F%3E%0A%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2733.5%27%20stroke-width%3D%271.2%27%2F%3E%0A%3Cpath%20d%3D%27M86%2030%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%0A%3Cpath%20d%3D%27M86%2042%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%0A%3Cpath%20d%3D%27M86%2054%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%0A%3Cpath%20d%3D%27M22%2034%20h40%20M22%2052%20h40%27%20stroke-width%3D%271.4%27%2F%3E%0A%3C%2Fg%3E%0A%3Cdefs%3E%0A%3Cpath%20id%3D%27top%27%20d%3D%27M13%2042%20A29%2029%200%200%201%2071%2042%27%2F%3E%0A%3Cpath%20id%3D%27bot%27%20d%3D%27M16%2047%20A27%2027%200%200%200%2068%2047%27%2F%3E%0A%3C%2Fdefs%3E%0A%3Cg%20fill%3D%27%232E2E44%27%20opacity%3D%270.88%27%20font-family%3D%27Arial%2C%20sans-serif%27%20font-weight%3D%27700%27%3E%0A%3Ctext%20font-size%3D%278.6%27%20letter-spacing%3D%271.6%27%3E%3CtextPath%20href%3D%27%23top%27%20startOffset%3D%2750%25%27%20text-anchor%3D%27middle%27%3EGENERAL%20POST%20OFFICE%3C%2FtextPath%3E%3C%2Ftext%3E%0A%3Ctext%20font-size%3D%278.6%27%20letter-spacing%3D%272.2%27%3E%3CtextPath%20href%3D%27%23bot%27%20startOffset%3D%2750%25%27%20text-anchor%3D%27middle%27%3EHONG%20KONG%3C%2FtextPath%3E%3C%2Ftext%3E%0A%3Ctext%20x%3D%2742%27%20y%3D%2747.5%27%20font-size%3D%2711.5%27%20letter-spacing%3D%271%27%20text-anchor%3D%27middle%27%3E18%20DE%2026%3C%2Ftext%3E%0A%3Ctext%20x%3D%2742%27%20y%3D%2762%27%20font-size%3D%277%27%20letter-spacing%3D%272.5%27%20text-anchor%3D%27middle%27%3EG%20P%20O%3C%2Ftext%3E%0A%3Ccircle%20cx%3D%2711%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2773%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E") center / contain no-repeat;
+            top: -16px; right: 2px; transform: rotate(-8deg);
+        }
+        #char-roster-scroll .char-chip.selected::after { top: -4px; right: -5px; }
+
+        /* 版21：合併複查修正（入名錯誤對比、齒孔只喺四邊、FIGHT下沉感、「我」標籤底色） */
+        #screen-entry .text-rose-300, #entry-nick-error { color: var(--post-red) !important; }
+        #entry-nick-input.border-rose-400, #inline-nick-input.border-rose-400 { border-color: var(--post-red) !important; }
+        #btn-fight-start.pressed:not(:disabled), #btn-fight-start:active:not(:disabled) {
+            box-shadow: 0 2px 0 #5E0715, 0 6px 12px rgba(143,11,33,.40) !important;
+        }
+        #char-roster-scroll .char-chip {
+            background-image:
+                radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFFDF2 4.5px),
+                radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFFDF2 4.5px),
+                radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFFDF2 4.5px),
+                radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFFDF2 4.5px),
+                linear-gradient(#FFFDF2, #FFFDF2) !important;
+            background-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, calc(100% - 10px) calc(100% - 10px) !important;
+            background-position: -6px -6px, -6px calc(100% + 6px), -6px -6px, calc(100% + 6px) -6px, center !important;
+            background-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat !important;
+        }
+        #char-roster-scroll .char-chip.selected {
+            background-image:
+                radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFF3D6 4.5px),
+                radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFF3D6 4.5px),
+                radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFF3D6 4.5px),
+                radial-gradient(circle 4.5px at 6px 6px, transparent 4px, #FFF3D6 4.5px),
+                linear-gradient(#FFF3D6, #FFF3D6) !important;
+            background-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, calc(100% - 10px) calc(100% - 10px) !important;
+            background-position: -6px -6px, -6px calc(100% + 6px), -6px -6px, calc(100% + 6px) -6px, center !important;
+            background-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat !important;
+        }
+        #char-roster-scroll { padding-top: 6px; padding-bottom: 6px; }
+        .bg-amber-400 { background-color: #fbbf24; }
+
+        /* 版22：標題降低讓郵戳完整清楚、右上角加郵票、郵戳日期跟玩嗰日 */
+        #screen-entry .glass { padding-top: 26px !important; }
+        #screen-entry h2 { margin-top: 34px; }
+        .entry-stamp { position: absolute; top: 12px; right: 12px; width: 50px; transform: rotate(3deg); z-index: 1; filter: drop-shadow(2px 3px 0 rgba(38,34,26,.22)); pointer-events: none; }
+        .entry-stamp svg { display: block; width: 100%; height: auto; }
+        #screen-entry .glass::after {
+            background: var(--postmark-bg) center / contain no-repeat;
+            top: -14px; right: 30px; z-index: 2;
+        }
+        #screen-select > div:last-child > div:first-child::after {
+            background: var(--postmark-bg) center / contain no-repeat;
+        }
+
+        /* 版23：歡迎標題再降低，同郵票拉開距離 */
+        #screen-entry h2 { margin-top: 54px; }
+        .entry-stamp { top: 10px; }
+        #screen-entry .glass::after { top: -16px; }
+
+        /* 版26：入名框用0號GPO印，角色介紹印跟角色序號1、2、3… */
+        :root { --postmark-bg-0: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20156%2084%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%232E2E44%27%20stroke-width%3D%272%27%20opacity%3D%270.82%27%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2738%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2733.5%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M86%2030%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M86%2042%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M86%2054%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M24%2033%20h36%20M24%2053%20h36%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%232E2E44%27%20opacity%3D%270.88%27%20font-family%3D%27Arial%2C%20sans-serif%27%20font-weight%3D%27700%27%20text-anchor%3D%27middle%27%3E%3Ctext%20x%3D%2742%27%20y%3D%2728%27%20font-size%3D%2710.5%27%20letter-spacing%3D%272.5%27%3EGPO%3C%2Ftext%3E%3Ctext%20x%3D%2742%27%20y%3D%2748%27%20font-size%3D%2712.5%27%20letter-spacing%3D%270.5%27%3E18.12.26%3C%2Ftext%3E%3Ctext%20x%3D%2742%27%20y%3D%2766%27%20font-size%3D%2710.5%27%3E0%3C%2Ftext%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2773%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --postmark-bg-char: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20156%2084%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%232E2E44%27%20stroke-width%3D%272%27%20opacity%3D%270.82%27%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2738%27%2F%3E%3Ccircle%20cx%3D%2742%27%20cy%3D%2742%27%20r%3D%2733.5%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M86%2030%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M86%2042%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M86%2054%20q6%20-6%2012%200%20t12%200%20t12%200%20t12%200%27%20stroke-width%3D%272.4%27%2F%3E%3Cpath%20d%3D%27M24%2033%20h36%20M24%2053%20h36%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%232E2E44%27%20opacity%3D%270.88%27%20font-family%3D%27Arial%2C%20sans-serif%27%20font-weight%3D%27700%27%20text-anchor%3D%27middle%27%3E%3Ctext%20x%3D%2742%27%20y%3D%2728%27%20font-size%3D%2710.5%27%20letter-spacing%3D%272.5%27%3EGPO%3C%2Ftext%3E%3Ctext%20x%3D%2742%27%20y%3D%2748%27%20font-size%3D%2712.5%27%20letter-spacing%3D%270.5%27%3E18.12.26%3C%2Ftext%3E%3Ctext%20x%3D%2742%27%20y%3D%2766%27%20font-size%3D%2710.5%27%3E1%3C%2Ftext%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%3Ccircle%20cx%3D%2773%27%20cy%3D%2742%27%20r%3D%271.6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+        #screen-entry .glass::after { background: var(--postmark-bg-0) center / contain no-repeat; }
+        #screen-select > div:last-child > div:first-child::after { background: var(--postmark-bg-char) center / contain no-repeat; }
+
+        /* 版27：郵戳移入卡內防裁切、標題再降低拉開距離 */
+        #screen-entry .glass::after { top: 6px; }
+        #screen-entry h2 { margin-top: 62px; }
+
+        /* 版28：選單左上角標題改一行普通heading，唔用郵票風，唔同右邊掣重疊 */
+        #screen-select h1 {
+            display: block; background: none; border: none; outline: none; box-shadow: none;
+            padding: 0; border-radius: 0; color: var(--post-red-d) !important;
+            white-space: nowrap; letter-spacing: .04em; line-height: 1.2;
+        }
+        #screen-select h1::after { content: none; }
+        #screen-select > div:first-child > div:first-child { min-width: 0; }
+
+        /* 版29：選單頂部改三行排版——標題、模式掣行、暱稱行 */
+        #screen-select > div:first-child {
+            flex-direction: column; align-items: stretch; gap: 4px;
+        }
+        #screen-select > div:first-child > div:first-child { display: contents; }
+        #screen-select > div:first-child > div:first-child > div:first-child { order: 1; }
+        #screen-select > div:first-child > div:last-child {
+            order: 2; justify-content: flex-start !important; width: 100%;
+        }
+        #select-nickname-badge { order: 3; align-self: flex-start; }
+        #inline-nickname-box { order: 4; align-self: flex-start; }
+        #screen-select > div:first-child > div:last-child > button,
+        #screen-select > div:first-child > div:last-child > div { padding-top: 4px; padding-bottom: 4px; }
+
+        /* 版30：FIGHT掣固定尺寸圓形街機掣（黑色底圈＋紅色凸掣面） */
+        #btn-fight-start {
+            width: 104px !important; height: 104px !important; flex: none;
+            justify-self: center; align-self: center;
+            border-radius: 50% !important; border: 3px solid #17171D !important;
+            background: radial-gradient(circle at 34% 28%, #FF9A8A, #F0445E 38%, #D81F3C 62%, #A30E28) !important;
+            color: #FFF6E5 !important; font-size: 19px; letter-spacing: .14em; text-indent: .14em;
+            padding: 6px !important; line-height: 1.15;
+            box-shadow: 0 0 0 6px #2B2B33, 0 0 0 8px #454552, 0 7px 0 #101016, 0 12px 20px rgba(16,16,22,.45) !important;
+        }
+        #btn-fight-start::before {
+            content: ""; position: absolute; left: 16%; right: 16%; top: 9%; height: 34%;
+            border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0));
+            pointer-events: none;
+        }
+        #btn-fight-start::after {
+            content: ""; position: absolute; inset: 7px; border-radius: 50%;
+            border: 2px solid rgba(255,246,229,.35); pointer-events: none;
+        }
+        #btn-fight-start.pressed:not(:disabled), #btn-fight-start:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 6px #2B2B33, 0 0 0 8px #454552, 0 3px 0 #101016, 0 7px 12px rgba(16,16,22,.45) !important;
+        }
+        #btn-fight-start.fight-long { font-size: 13px; letter-spacing: .06em; text-indent: .06em; }
+        #btn-fight-start:disabled {
+            background: radial-gradient(circle at 34% 28%, #CFC8B4, #A99F85 60%, #8A7F63) !important;
+            color: #5E5644 !important; border-color: #4A4436 !important;
+            box-shadow: 0 0 0 6px #3A382F, 0 0 0 8px #55534A, 0 5px 0 #26241E !important;
+        }
+        @media (max-width: 480px) {
+            #btn-fight-start { width: 92px !important; height: 92px !important; font-size: 17px; }
+            #btn-fight-start.fight-long { font-size: 12px; }
+        }
+
+        /* 版30補：呼吸光暈跟返新街機掣（保留黑色底圈） */
+        @keyframes fightArcadePulse {
+            0%, 100% { box-shadow: 0 0 0 6px #2B2B33, 0 0 0 8px #454552, 0 7px 0 #101016, 0 12px 20px rgba(16,16,22,.45), 0 0 14px rgba(216,31,60,.35); }
+            50% { box-shadow: 0 0 0 6px #2B2B33, 0 0 0 8px #454552, 0 7px 0 #101016, 0 12px 20px rgba(16,16,22,.45), 0 0 28px rgba(216,31,60,.65); }
+        }
+
+        /* 版31：房號輸入搬去暱稱行、FIGHT反光改柔和漸變 */
+        #nick-room-row { order: 3; }
+        #select-nickname-badge, #inline-nickname-box { order: 0; }
+        #online-room-bar { margin-left: 2px; }
+        #btn-fight-start::before {
+            left: 0; right: 0; top: 0; height: 100%; border-radius: 50%;
+            background: radial-gradient(ellipse 75% 55% at 50% 6%, rgba(255,255,255,.45), rgba(255,255,255,0) 70%);
+        }
+
+        /* 版32：FIGHT掣唔要反光層、房號輸入框確保顯示 */
+        #btn-fight-start::before { content: none !important; background: none !important; }
+        #btn-fight-start::after { border-color: rgba(255,246,229,.22); }
+        #online-room-bar:not(.hidden) { display: inline-flex !important; flex: none; }
+        #online-room-input {
+            display: inline-block !important; width: 72px !important; min-width: 72px; height: 26px;
+            flex: none; background: #FFFDF2 !important; color: #26221A !important;
+            border: 2px solid var(--post-green) !important; border-radius: 6px;
+        }
+        #online-room-input::placeholder { color: #8A7F63; }
+
+        /* 版33：FIGHT掣漸變去光斑、房號欄JS強制顯示 */
+        #btn-fight-start {
+            background: radial-gradient(circle at 50% 40%, #E84A63, #D81F3C 60%, #9E0C26) !important;
+            text-shadow: 0 2px 0 rgba(69,10,10,.55) !important;
+        }
+        #online-room-bar { align-items: center; }
+        #online-room-input { width: 76px !important; min-width: 76px; font-size: 12px; }
+
+        /* 版34：FIGHT光影改正圓同心、房號框換新寫法 */
+        #btn-fight-start {
+            background: radial-gradient(circle at 50% 50%, #E84A63, #D81F3C 62%, #9E0C26) !important;
+        }
+        #btn-fight-start::after { inset: 6px; border: 2px solid rgba(255,246,229,.3); }
+        #room-input-wrap { flex: none; }
+        #online-room-input { display: block !important; width: 100% !important; min-width: 0; height: 100%; }
+
+        /* 版35：FIGHT掣重寫——黑色底座靜止、掣面撳落回彈；房號框拆外框 */
+        #fight-bezel {
+            grid-column: span 4 / span 4; justify-self: center; align-self: center;
+            width: 118px; height: 118px; border-radius: 50%; flex: none;
+            background: radial-gradient(circle at 50% 42%, #3A3A44, #23232B 72%);
+            box-shadow: 0 6px 14px rgba(16,16,22,.4), inset 0 2px 3px rgba(255,255,255,.18), inset 0 -4px 8px rgba(0,0,0,.55);
+            display: flex; align-items: center; justify-content: center;
+        }
+        #btn-fight-start {
+            width: 100px !important; height: 100px !important; flex: none;
+            border-radius: 50% !important; border: 2px solid #7A0A1E !important;
+            background: radial-gradient(circle at 50% 38%, #F0566E, #D81F3C 58%, #A30E28) !important;
+            color: #FFF6E5 !important; font-size: 18px; letter-spacing: .14em; text-indent: .14em;
+            text-shadow: 0 2px 0 rgba(69,10,10,.55) !important;
+            box-shadow: 0 6px 0 #7A0A1E, 0 9px 12px rgba(16,16,22,.35), inset 0 3px 5px rgba(255,255,255,.35), inset 0 -8px 12px rgba(122,10,30,.5) !important;
+            transform: translateY(-3px);
+            transition: transform .16s cubic-bezier(.34,1.9,.64,1), box-shadow .16s ease;
+            animation: none !important;
+        }
+        #btn-fight-start::before, #btn-fight-start::after { content: none !important; background: none !important; border: none !important; }
+        #btn-fight-start.pressed:not(:disabled), #btn-fight-start:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #7A0A1E, 0 3px 6px rgba(16,16,22,.35), inset 0 3px 5px rgba(255,255,255,.3), inset 0 -8px 12px rgba(122,10,30,.5) !important;
+            transition: transform .05s ease-out, box-shadow .05s ease-out;
+        }
+        #btn-fight-start.fight-long { font-size: 12.5px; letter-spacing: .05em; text-indent: .05em; }
+        #btn-fight-start:disabled {
+            background: radial-gradient(circle at 50% 38%, #CFC8B4, #A99F85 60%, #8A7F63) !important;
+            color: #5E5644 !important; border-color: #4A4436 !important;
+            box-shadow: 0 4px 0 #4A4436, inset 0 3px 5px rgba(255,255,255,.3) !important;
+            transform: translateY(-1px);
+        }
+        @media (max-width: 480px) {
+            #fight-bezel { width: 106px; height: 106px; }
+            #btn-fight-start { width: 90px !important; height: 90px !important; font-size: 16px; }
+            #btn-fight-start.fight-long { font-size: 11.5px; }
+        }
+
+        /* 版35補：窄畫面底座跟返格仔闊度 */
+        @media (max-width: 560px) {
+            #fight-bezel { grid-column: span 5 / span 5; }
+        }
+
+        /* 版36：FIGHT掣跟戰鬥畫面AB掣設計（深色底圈＋掣面＋壓落回彈，底圈唔郁） */
+        #btn-fight-start {
+            --c1: #fecdd3; --c2: #f43f5e; --c3: #881337; --ring: #0b1220;
+            grid-column: span 4 / span 4; justify-self: center; align-self: center;
+            position: relative; width: 112px !important; height: 112px !important; flex: none;
+            border-radius: 9999px !important; border: none !important; padding: 0 !important;
+            background: radial-gradient(circle at 50% 42%, #334155 0 58%, var(--ring) 72%, #020617 100%) !important;
+            box-shadow: 0 9px 0 rgba(2,6,23,0.95), 0 16px 26px rgba(0,0,0,0.5), inset 0 2px 3px rgba(255,255,255,0.22), inset 0 -4px 6px rgba(0,0,0,0.7) !important;
+            color: #ffffff !important; transform: none !important; animation: none !important;
+            filter: saturate(1.18) brightness(1.07);
+        }
+        #btn-fight-start::before {
+            content: "" !important; position: absolute; inset: 8%; border-radius: 9999px;
+            background:
+                radial-gradient(ellipse 62% 34% at 34% 20%, rgba(255,255,255,0.85), rgba(255,255,255,0.18) 46%, rgba(255,255,255,0) 68%),
+                radial-gradient(circle at 38% 30%, var(--c1) 0%, var(--c2) 52%, var(--c3) 100%) !important;
+            box-shadow: inset 0 3px 5px rgba(255,255,255,0.4), inset 0 -8px 12px rgba(0,0,0,0.42), 0 3px 5px rgba(0,0,0,0.45);
+            transition: transform .18s cubic-bezier(.34,1.9,.64,1), box-shadow .18s ease;
+        }
+        #btn-fight-start::after {
+            content: "" !important; position: absolute; inset: 4.5%; border-radius: 9999px;
+            border: 1px solid rgba(255,255,255,0.16) !important; background: none !important;
+            box-shadow: inset 0 0 0 2px rgba(0,0,0,0.35); pointer-events: none;
+        }
+        #btn-fight-start .fight-label {
+            position: relative; z-index: 2; pointer-events: none;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 900; font-size: 19px; letter-spacing: .1em; text-indent: .1em; line-height: 1.15;
+            text-shadow: 0 2px 0 rgba(0,0,0,0.38), 0 -1px 0 rgba(255,255,255,0.35), 0 0 10px rgba(0,0,0,0.18);
+        }
+        #btn-fight-start.fight-long .fight-label { font-size: 13px; letter-spacing: .04em; text-indent: .04em; }
+        #btn-fight-start.pressed:not(:disabled)::before, #btn-fight-start:active:not(:disabled)::before {
+            transform: translateY(5px) scale(0.96);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -4px 8px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.4);
+            transition: transform .05s ease-out, box-shadow .05s ease-out;
+        }
+        #btn-fight-start.pressed:not(:disabled) .fight-label, #btn-fight-start:active:not(:disabled) .fight-label {
+            transform: translateY(3px);
+        }
+        #btn-fight-start .fight-label { transition: transform .18s cubic-bezier(.34,1.9,.64,1); display: inline-block; }
+        #btn-fight-start:disabled { --c1: #e7e2d2; --c2: #b3a888; --c3: #6e6450; color: #4a4436 !important; }
+        @media (max-width: 560px) {
+            #btn-fight-start { grid-column: span 5 / span 5; width: 100px !important; height: 100px !important; }
+            #btn-fight-start .fight-label { font-size: 17px; }
+            #btn-fight-start.fight-long .fight-label { font-size: 12px; }
+        }
+
+        /* 版37：FIGHT掣照抄戰鬥A掣（同尺寸88px、同漸變、同反光） */
+        #btn-fight-start {
+            width: 88px !important; height: 88px !important;
+        }
+        #btn-fight-start .fight-label { font-size: 15px; letter-spacing: .06em; text-indent: .06em; }
+        #btn-fight-start.fight-long .fight-label { font-size: 11px; letter-spacing: .02em; text-indent: .02em; }
+        @media (max-width: 560px) {
+            #btn-fight-start { width: 88px !important; height: 88px !important; }
+            #btn-fight-start .fight-label { font-size: 15px; }
+            #btn-fight-start.fight-long .fight-label { font-size: 11px; }
+        }
+
+        /* 版37補：反光漸變收順，唔好有橢圓邊 */
+        #btn-fight-start::before {
+            background:
+                radial-gradient(ellipse 70% 40% at 36% 18%, rgba(255,255,255,0.7), rgba(255,255,255,0.12) 50%, rgba(255,255,255,0) 78%),
+                radial-gradient(circle at 38% 30%, var(--c1) 0%, var(--c2) 52%, var(--c3) 100%) !important;
+        }
+
+        /* 版38：徹底清走舊掣CSS殘留（弧線邊框、height殘留、overflow裁切） */
+        #btn-fight-start { overflow: visible !important; }
+        #btn-fight-start::before {
+            content: "" !important; position: absolute !important;
+            top: 8% !important; right: 8% !important; bottom: 8% !important; left: 8% !important;
+            width: auto !important; height: auto !important;
+            border: none !important; border-radius: 9999px !important;
+            background:
+                radial-gradient(ellipse 70% 40% at 36% 18%, rgba(255,255,255,0.7), rgba(255,255,255,0.12) 50%, rgba(255,255,255,0) 78%),
+                radial-gradient(circle at 38% 30%, var(--c1) 0%, var(--c2) 52%, var(--c3) 100%) !important;
+            box-shadow: inset 0 3px 5px rgba(255,255,255,0.4), inset 0 -8px 12px rgba(0,0,0,0.42), 0 3px 5px rgba(0,0,0,0.45) !important;
+            pointer-events: none;
+        }
+        #btn-fight-start::after {
+            content: "" !important; position: absolute !important;
+            top: 4.5% !important; right: 4.5% !important; bottom: 4.5% !important; left: 4.5% !important;
+            width: auto !important; height: auto !important;
+            border: 1px solid rgba(255,255,255,0.16) !important; border-radius: 9999px !important;
+            background: none !important;
+            box-shadow: inset 0 0 0 2px rgba(0,0,0,0.35) !important; pointer-events: none;
+        }
+
+        /* 版39：角色資料郵戳圓圈移去右上角唔遮內容，波浪線飛出框外 */
+        #screen-select > div:last-child > div:first-child { overflow: visible; }
+        #screen-select > div:last-child > div:first-child::after {
+            top: -28px !important; right: -44px !important; z-index: 3;
+        }
+
+        /* 版40：FIGHT撳掣手感照抄戰鬥A掣（成粒沉6px、掣面再沉3px、0.05秒爽快回彈） */
+        #btn-fight-start {
+            transition: transform 0.05s ease, box-shadow 0.05s ease !important;
+        }
+        #btn-fight-start::before {
+            transition: transform 0.05s ease, box-shadow 0.05s ease !important;
+        }
+        #btn-fight-start .fight-label {
+            transition: none !important; transform: none !important;
+        }
+        #btn-fight-start.pressed:not(:disabled), #btn-fight-start:active:not(:disabled) {
+            transform: translateY(6px) !important;
+            box-shadow: 0 3px 0 rgba(2,6,23,0.95), 0 7px 14px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.18), inset 0 -4px 6px rgba(0,0,0,0.7) !important;
+        }
+        #btn-fight-start.pressed:not(:disabled)::before, #btn-fight-start:active:not(:disabled)::before {
+            transform: translateY(3px) scale(0.97) !important;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -4px 8px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.4) !important;
+        }
+        #btn-fight-start.pressed:not(:disabled) .fight-label, #btn-fight-start:active:not(:disabled) .fight-label {
+            transform: none !important;
+        }
+
+        /* 版41：選中紅框跟齒孔波浪（版44清理：舊box-shadow/filter已被版43取代，移除殘留） */
+        #char-roster-scroll { padding-left: 4px; padding-right: 4px; }
+
+        /* 版42：「已選」印唔要紅色陰影（版44清理：舊filter:none !important同直線box-shadow會遮住版43波浪陰影，移除） */
+        #char-roster-scroll .char-chip.selected::after {
+            box-shadow: none !important;
+        }
+
+        /* 版43：角色卡改做四邊波浪掣（mask切出真齒孔輪廓＋撳掣感） */
+        #char-roster-scroll .char-chip {
+            -webkit-mask-image:
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, #000 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, #000 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, #000 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, #000 5px),
+                linear-gradient(#000, #000);
+            -webkit-mask-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, calc(100% - 10px) calc(100% - 10px);
+            -webkit-mask-position: -6px -6px, -6px calc(100% + 6px), -6px -6px, calc(100% + 6px) -6px, center;
+            -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
+            mask-image:
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, #000 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, #000 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, #000 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, #000 5px),
+                linear-gradient(#000, #000);
+            mask-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, calc(100% - 10px) calc(100% - 10px);
+            mask-position: -6px -6px, -6px calc(100% + 6px), -6px -6px, calc(100% + 6px) -6px, center;
+            mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y, no-repeat;
+            box-shadow: none !important;
+            filter: drop-shadow(2px 3px 0 rgba(38,34,26,.22));
+            transition: transform .08s ease, filter .08s ease;
+            cursor: pointer;
+        }
+        #char-roster-scroll .char-chip:active {
+            transform: translateY(1px) scale(.97);
+            filter: drop-shadow(1px 1px 0 rgba(38,34,26,.22));
+        }
+        #char-roster-scroll .char-chip.selected:active {
+            transform: translateY(-1px) rotate(-1deg) scale(.97);
+        }
+
+        /* 版43補：選中紅邊層次配合mask（紅圈喺紙邊外1.25px跟波浪） */
+        #char-roster-scroll .char-chip.selected {
+            background-image:
+                radial-gradient(circle 6.25px at 6px 6px, transparent 5.75px, #FFF3D6 6.25px),
+                radial-gradient(circle 6.25px at 6px 6px, transparent 5.75px, #FFF3D6 6.25px),
+                radial-gradient(circle 6.25px at 6px 6px, transparent 5.75px, #FFF3D6 6.25px),
+                radial-gradient(circle 6.25px at 6px 6px, transparent 5.75px, #FFF3D6 6.25px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, var(--post-red) 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, var(--post-red) 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, var(--post-red) 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, var(--post-red) 5px),
+                linear-gradient(#FFF3D6, #FFF3D6) !important;
+            background-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, 12px 12px, 12px 12px, 12px 12px, 12px 12px, calc(100% - 10px) calc(100% - 10px) !important;
+            background-position: -6px -6px, -6px calc(100% + 6px), -6px -6px, calc(100% + 6px) -6px, -6px -6px, -6px calc(100% + 6px), -6px -6px, calc(100% + 6px) -6px, center !important;
+            background-repeat: repeat-x, repeat-x, repeat-y, repeat-y, repeat-x, repeat-x, repeat-y, repeat-y, no-repeat !important;
+        }
+
+        /* 版43補2：選中陰影跟波浪輪廓，紅邊由背景層負責 */
+        #char-roster-scroll .char-chip.selected {
+            filter: drop-shadow(2px 3px 0 rgba(143,11,33,.3));
+        }
+
+        /* 版44：波浪掣複查修正（清殘留＋「已選」印入返卡內＋鎖定卡灰階＋效能） */
+        /* 選中陰影：只用跟mask輪廓嘅drop-shadow，唔用直線box-shadow */
+        #char-roster-scroll .char-chip.selected {
+            box-shadow: none !important;
+            filter: drop-shadow(2px 3px 0 rgba(143,11,33,.3));
+        }
+        /* 「已選」印移入卡內（top/right 6px）：mask只畫到卡邊，印出界會俾切走；6px位同四邊齒孔咬口保持≥1.2px距離 */
+        #char-roster-scroll .char-chip.selected::after { top: 6px; right: 6px; }
+        /* 紙面背景不透明，backdrop blur睇唔到又食效能，角色卡熄咗佢 */
+        #char-roster-scroll .char-chip {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        /* 鎖定卡（Coming soon）：回復灰階＋不可撳游標（版43嘅filter/cursor曾經蓋過） */
+        #char-roster-scroll .char-chip.grayscale {
+            filter: grayscale(100%) drop-shadow(2px 3px 0 rgba(38,34,26,.22));
+            cursor: not-allowed;
+        }
+        #char-roster-scroll .char-chip.grayscale:active {
+            filter: grayscale(100%) drop-shadow(1px 1px 0 rgba(38,34,26,.22));
+        }
+
+        /* 版45：波浪掣三修（陰影搬去外層跟輪廓、卡身固定96x120令四角齒孔對齊、「已選」印再入3px） */
+        #char-roster-scroll { padding-top: 8px; padding-bottom: 10px; }
+        .char-chip-wrap {
+            display: inline-flex; flex-shrink: 0;
+            filter: drop-shadow(2px 3px 0 rgba(38,34,26,.22));
+            transition: transform .08s ease, filter .08s ease;
+        }
+        .char-chip-wrap:has(.char-chip.selected) {
+            filter: drop-shadow(2px 3px 0 rgba(143,11,33,.35));
+            transform: translateY(-2px) rotate(-1deg);
+        }
+        .char-chip-wrap:has(.char-chip:active) {
+            transform: translateY(1px) scale(.97);
+            filter: drop-shadow(1px 1px 0 rgba(38,34,26,.22));
+        }
+        .char-chip-wrap:has(.char-chip.selected:active) {
+            transform: translateY(-1px) rotate(-1deg) scale(.97);
+            filter: drop-shadow(1px 1px 0 rgba(143,11,33,.35));
+        }
+        .char-chip-wrap:has(.char-chip.grayscale) {
+            filter: grayscale(100%) drop-shadow(2px 3px 0 rgba(38,34,26,.22));
+        }
+        #char-roster-scroll .char-chip {
+            width: 96px !important; height: 120px !important; box-sizing: border-box !important;
+            filter: none !important; transform: none !important;
+        }
+        #char-roster-scroll .char-chip.selected { transform: none !important; filter: none !important; }
+        #char-roster-scroll .char-chip:active { transform: none !important; filter: none !important; }
+        #char-roster-scroll .char-chip.selected::after {
+            top: 9px !important; right: 9px !important; width: 28px !important; height: 28px !important;
+        }
+
+        /* 版45補：卡身120px高，內容置中唔好留空底 */
+        #char-roster-scroll .char-chip { justify-content: center !important; }
+
+        /* 版46：角色郵票卡縮返96x96（12倍數四角齒孔照對齊），唔使上下捲先睇得晒 */
+        #char-roster-scroll .char-chip { height: 96px !important; padding: 5px 6px 4px !important; }
+        #char-roster-scroll { padding-top: 4px; padding-bottom: 6px; }
+
+        /* 版47：角色資料卡固定高度，揀邊個角色FIGHT掣同開房掣都唔再上下移 */
+        #screen-select > div:last-child > div:first-child {
+            height: 92px !important; overflow: hidden !important;
+        }
+        #screen-select .min-w-0 > div:first-child {
+            flex-wrap: nowrap !important; overflow: hidden !important; height: 20px !important;
+        }
+        #detail-name { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+        #detail-style { white-space: nowrap !important; flex-shrink: 0 !important; }
+        #detail-move1, #detail-move2 {
+            height: 25px !important; overflow: hidden !important;
+            display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important;
+        }
+
+        /* 版48：版面鬆綁（暱稱行加高、資料卡加高唔迫、底部避開紅白藍邊） */
+        #screen-select { padding: 18px 10px 18px !important; gap: 6px !important; }
+        #nick-room-row { gap: 6px !important; }
+        #select-nickname-badge { padding: 5px 10px !important; }
+        #inline-nick-input { padding: 4px 8px !important; }
+        #btn-inline-nick-lock { padding: 4px 8px !important; }
+        #online-room-bar { padding: 4px 8px !important; }
+        #btn-online-create, #btn-online-join, #btn-online-leave { padding: 3px 8px !important; }
+        #screen-select > div:last-child > div:first-child {
+            height: 104px !important; padding: 10px 12px !important;
+        }
+        #screen-select .min-w-0 > div:first-child { height: 22px !important; }
+        #detail-move1, #detail-move2 {
+            height: 27px !important; line-height: 1.35 !important; font-size: 10.5px !important;
+        }
+        #btn-fight-start { align-self: center !important; }
+
+        /* 版49：文字縮細少少，框保持，呼吸位多返 */
+        #select-nickname-badge { font-size: 11px !important; }
+        #inline-nick-input { font-size: 10px !important; }
+        #btn-inline-nick-lock { font-size: 10px !important; }
+        #online-room-bar { font-size: 10px !important; }
+        #online-room-status { font-size: 10px !important; }
+        #btn-online-create, #btn-online-join, #btn-online-leave { font-size: 9.5px !important; }
+        #online-room-input { font-size: 11px !important; }
+        #screen-select .mode-btn, #btn-open-leaderboard, #btn-boss-mode { font-size: 11px !important; }
+        #screen-select h1 { font-size: 17px !important; }
+        #detail-name { font-size: 13px !important; }
+        #detail-style { font-size: 8.5px !important; }
+        #detail-move1, #detail-move2 { font-size: 10px !important; line-height: 1.3 !important; }
+        #screen-select > div:last-child > div:first-child { height: 108px !important; }
+        #screen-select .min-w-0 > div:first-child { height: 20px !important; }
+
+        /* 版50：360px高預算重排（真機容器高360，唔係412；版48/49加高令角色列俾人切） */
+        #screen-select { padding: 12px 10px 12px !important; gap: 5px !important; }
+        #screen-select > div:first-child { gap: 3px !important; }
+        #screen-select h1 { font-size: 16px !important; line-height: 1.15 !important; margin-top: 0 !important; }
+        #screen-select > div:first-child > div:last-child > button,
+        #screen-select > div:first-child > div:last-child > div { padding-top: 3px !important; padding-bottom: 3px !important; }
+        #boss-icon-canvas { width: 16px !important; height: 16px !important; }
+        #online-room-bar { padding: 3px 8px !important; }
+        #room-input-wrap { height: 26px !important; }
+        #screen-select > div:nth-child(2) > div:first-child { margin-bottom: 2px !important; }
+        #screen-select > div:nth-child(2) > div:first-child span { font-size: 10.5px !important; }
+        #char-roster-scroll { padding-top: 2px !important; padding-bottom: 4px !important; }
+        #screen-select > div:last-child > div:first-child {
+            height: 112px !important; padding: 18px 12px 8px !important;
+        }
+
+        /* 版51：暱稱牌文字唔切、角色名離頂遠啲、date chop完整顯示 */
+        #nick-room-row { align-items: center !important; min-height: 28px !important; }
+        #select-nickname-badge {
+            display: inline-flex !important; align-items: center !important;
+            line-height: 1.3 !important; min-height: 26px !important;
+            padding: 4px 10px !important; overflow: visible !important;
+        }
+        #screen-select > div:last-child > div:first-child {
+            height: 118px !important; padding: 24px 12px 8px !important;
+            overflow: visible !important;
+        }
+        #screen-select > div:last-child > div:first-child::after {
+            top: -24px !important; right: -40px !important; z-index: 5 !important;
+        }
+
+        /* 版52：上載前複查修復（只改CSS，唔改玩法/平衡）
+           1) h1瀏覽器預設margin-bottom 0.67em(10.7px)冇重置，版50預算漏計，
+              版51資料卡再加高6px，線上模式角色卡上下俾切走約6-8px；
+              歸零後單機餘量約+14.5px、線上約+6.5px。
+           2) 版29遺留align-self:flex-start令暱稱牌喺行內貼頂，唔係置中。
+           3) FIGHT「等房主開戰」5個中文字唔觸發fight-long，
+              15px字闊約79px，闊過掣面73.9px；收去13px約69px入返掣面。
+           4) 釘死標籤行同房間狀態行高，唔受字體line-height normal差異影響。 */
+        #screen-select h1 { margin-bottom: 0 !important; }
+        #screen-select { gap: 4px !important; }
+        #select-nickname-badge, #inline-nickname-box { align-self: center !important; }
+        #btn-fight-start .fight-label { font-size: 13px !important; }
+        #screen-select > div:nth-child(2) > div:first-child span { line-height: 1.25 !important; }
+        #online-room-status { line-height: 1.25 !important; }
     </style>
 </head>
 <body>
@@ -722,6 +1477,21 @@
     <div id="screen-entry" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/92 backdrop-blur-md p-4" style="z-index: 50; touch-action: auto; user-select: auto; -webkit-user-select: auto;">
         <div class="glass rounded-3xl p-5 max-w-sm w-full text-center flex flex-col gap-3 border-amber-400/70 shadow-2xl" style="touch-action: auto; user-select: auto; -webkit-user-select: auto;">
             <div class="font-tech text-xs font-black text-amber-300 tracking-widest uppercase">GPO 齊打交</div>
+            <div class="entry-stamp" aria-hidden="true"><svg viewBox='0 0 60 74' xmlns='http://www.w3.org/2000/svg'>
+<rect x='1' y='1' width='58' height='72' fill='#FFFDF2'/>
+<rect x='1' y='1' width='58' height='72' fill='none' stroke='#C9B98A' stroke-width='2' stroke-dasharray='3 2.4'/>
+<rect x='6' y='6' width='48' height='62' fill='#C8102E'/>
+<g stroke='#FFF6E5' stroke-width='2' fill='none'>
+<path d='M14 30 L30 20 L46 30'/>
+<path d='M16 34 V52 M23 34 V52 M30 34 V52 M37 34 V52 M44 34 V52'/>
+<path d='M13 56 H47'/>
+</g>
+<g fill='#FFF6E5' font-family='Arial, sans-serif' font-weight='700' text-anchor='middle'>
+<text x='26' y='15' font-size='7.5' letter-spacing='1.5'>G P O</text>
+<text x='30' y='64' font-size='4.4' letter-spacing='0.2'>HONG KONG, CHINA</text>
+<text x='52' y='15' font-size='6.5' text-anchor='end'>$2.60</text>
+</g>
+</svg></div>
             <h2 class="text-xl font-black text-white">歡迎來到 GPO 齊打交</h2>
             <p class="text-xs text-slate-200 leading-relaxed">
                 請輸入你的出戰暱稱進入遊戲選單<br>
@@ -832,6 +1602,7 @@
                     <div class="text-[10px] font-tech font-black text-amber-300 tracking-wider whitespace-nowrap shrink-0">LITTLE FIGHTER 2 STYLE ・ 2.5D ACTION</div>
                     <h1 class="text-lg sm:text-2xl font-black text-white leading-tight">GPO 齊打交</h1>
                 </div>
+                <div id="nick-room-row" class="flex items-center gap-1.5 flex-wrap min-w-0">
                 <div id="select-nickname-badge" class="glass border-cyan-400/70 bg-slate-900/80 rounded-xl px-2.5 py-1 text-xs font-black text-cyan-200 whitespace-nowrap shrink-0">
                     👤 暱稱：未設定
                 </div>
@@ -840,6 +1611,21 @@
                     <button id="btn-inline-nick-lock" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-1 text-[11px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 active:scale-95 transition">
                         鎖定
                     </button>
+                </div>
+                <div id="online-room-bar" class="hidden inline-flex items-center gap-1.5 bg-slate-900/90 border border-cyan-400/60 rounded-xl px-2 py-0.5 text-[11px]">
+                    <span id="online-room-status" class="font-bold text-cyan-200">連線大廳</span>
+                    <button id="btn-online-create" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-0.5 text-[10px] font-black bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 active:scale-95">
+                        開房
+                    </button>
+                    <span style="font-weight:900;color:#00573F;white-space:nowrap;">房號</span>
+                    <span id="room-input-wrap" style="display:inline-flex;align-items:center;width:84px;min-width:84px;height:28px;box-sizing:border-box;"><input id="online-room-input" type="tel" maxlength="4" inputmode="numeric" placeholder="4位房號" style="width:100%;height:100%;border:2px solid #007A3D;border-radius:6px;outline:none;background:#FFFDF2;color:#26221A;font-size:12px;font-weight:700;text-align:center;touch-action:auto;user-select:text;-webkit-user-select:text;box-sizing:border-box;" /></span>
+                    <button id="btn-online-join" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-0.5 text-[10px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 active:scale-95">
+                        加入
+                    </button>
+                    <button id="btn-online-leave" type="button" style="touch-action: manipulation;" class="rounded-lg px-1.5 py-0.5 text-[10px] font-black bg-slate-800 text-rose-300 border border-rose-400/50 active:scale-95">
+                        離房
+                    </button>
+                </div>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
@@ -866,19 +1652,6 @@
         <div class="max-w-5xl mx-auto w-full shrink-0">
             <div class="flex items-center justify-between gap-2 px-1 mb-1 flex-wrap">
                 <span class="text-[11px] font-black text-cyan-300">選擇出戰角色（12 位可用・1 位 Coming soon）</span>
-                <div id="online-room-bar" class="hidden inline-flex items-center gap-1.5 bg-slate-900/90 border border-cyan-400/60 rounded-xl px-2 py-0.5 text-[11px]">
-                    <span id="online-room-status" class="font-bold text-cyan-200">連線大廳</span>
-                    <button id="btn-online-create" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-0.5 text-[10px] font-black bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 active:scale-95">
-                        開房
-                    </button>
-                    <input id="online-room-input" type="text" maxlength="4" inputmode="numeric" placeholder="4位房號" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 64px;" class="rounded-lg px-1.5 py-0.5 text-[10px] font-tech font-bold bg-slate-950 text-white border border-amber-400/70 outline-none text-center" />
-                    <button id="btn-online-join" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-0.5 text-[10px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 active:scale-95">
-                        加入
-                    </button>
-                    <button id="btn-online-leave" type="button" style="touch-action: manipulation;" class="rounded-lg px-1.5 py-0.5 text-[10px] font-black bg-slate-800 text-rose-300 border border-rose-400/50 active:scale-95">
-                        離房
-                    </button>
-                </div>
                 <span id="select-counter" class="font-tech text-[11px] font-bold text-amber-300">1 / 13</span>
             </div>
             <div id="char-roster-scroll" class="no-scrollbar flex items-center gap-2 overflow-x-auto py-1 px-1"></div>
@@ -902,9 +1675,7 @@
                 </div>
             </div>
 
-            <button id="btn-fight-start" type="button" class="col-span-4 flex items-center justify-center text-center" aria-label="FIGHT 開戰">
-                FIGHT
-            </button>
+            <button id="btn-fight-start" type="button" class="col-span-4 flex items-center justify-center text-center" aria-label="FIGHT 開戰"><span class="fight-label">FIGHT</span></button>
         </div>
     </div>
 
@@ -6780,7 +7551,7 @@
 
         function setFightBtnText(fightBtn, text) {
             if (!fightBtn) return;
-            fightBtn.textContent = text;
+            fightBtn.innerHTML = '<span class="fight-label">' + text + '</span>';
             fightBtn.classList.toggle('fight-long', text.length > 5);
         }
 
@@ -6794,6 +7565,12 @@
 
             if (bar) {
                 bar.classList.toggle('hidden', game.mode !== 'online');
+                bar.style.display = game.mode === 'online' ? 'inline-flex' : 'none';
+            }
+            if (roomInput) {
+                roomInput.style.display = 'inline-block';
+                roomInput.style.width = '76px';
+                roomInput.style.minWidth = '76px';
             }
             if (game.mode !== 'online') {
                 if (fightBtn) {
@@ -8493,7 +9270,10 @@
                     sfx.swing();
                     selectFighter(idx);
                 });
-                rosterEl.appendChild(btn);
+                const wrap = document.createElement('span');
+                wrap.className = 'char-chip-wrap';
+                wrap.appendChild(btn);
+                rosterEl.appendChild(wrap);
             });
 
             // Ensure we start on a non-locked character
@@ -8506,6 +9286,7 @@
             if (!f || f.locked) return; // 凍結角色不可選擇
 
             game.selectedIdx = idx;
+            if (window.updateCharPostmark) window.updateCharPostmark(idx + 1);
             const dashCd = DASH_COOLDOWN_MAP[f.id] || 4.0;
             document.querySelectorAll('#char-roster-scroll .char-chip').forEach((c, i) => {
                 c.classList.toggle('selected', i === idx);
@@ -8588,7 +9369,7 @@
                 fightBtn.classList.add('pressed');
                 sfx.init();
                 sfx.buttonClick();
-                if (navigator.vibrate) navigator.vibrate(14);
+                if (navigator.vibrate) navigator.vibrate(8);
             }
             function pressOff(e) {
                 if (e && (e.type === 'touchend' || e.type === 'touchcancel')) lastTouchEndAt = performance.now();
@@ -8832,5 +9613,35 @@
         });
     })();
     </script>
+
+<script>
+(function () {
+    var now = new Date();
+    var dd = String(now.getDate()).padStart(2, '0');
+    var mm = String(now.getMonth() + 1).padStart(2, '0');
+    var yy = String(now.getFullYear()).slice(-2);
+    var dateText = dd + '.' + mm + '.' + yy;
+    function makePostmark(num) {
+        var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 156 84'>"
+            + "<g fill='none' stroke='#2E2E44' stroke-width='2' opacity='0.82'>"
+            + "<circle cx='42' cy='42' r='38'/><circle cx='42' cy='42' r='33.5' stroke-width='1.2'/>"
+            + "<path d='M86 30 q6 -6 12 0 t12 0 t12 0 t12 0' stroke-width='2.4'/>"
+            + "<path d='M86 42 q6 -6 12 0 t12 0 t12 0 t12 0' stroke-width='2.4'/>"
+            + "<path d='M86 54 q6 -6 12 0 t12 0 t12 0 t12 0' stroke-width='2.4'/>"
+            + "<path d='M24 33 h36 M24 53 h36' stroke-width='1.4'/></g>"
+            + "<g fill='#2E2E44' opacity='0.88' font-family='Arial, sans-serif' font-weight='700' text-anchor='middle'>"
+            + "<text x='42' y='28' font-size='10.5' letter-spacing='2.5'>GPO</text>"
+            + "<text x='42' y='48' font-size='12.5' letter-spacing='0.5'>" + dateText + "</text>"
+            + "<text x='42' y='66' font-size='10.5'>" + num + "</text>"
+            + "<circle cx='11' cy='42' r='1.6'/><circle cx='73' cy='42' r='1.6'/></g></svg>";
+        return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+    }
+    document.documentElement.style.setProperty('--postmark-bg-0', makePostmark(0));
+    window.updateCharPostmark = function (num) {
+        document.documentElement.style.setProperty('--postmark-bg-char', makePostmark(num));
+    };
+    window.updateCharPostmark(1);
+})();
+</script>
 </body>
 </html>
