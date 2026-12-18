@@ -1864,7 +1864,7 @@
         <div class="glass rounded-2xl p-4 sm:p-5 w-full h-full flex flex-col gap-2.5 shadow-2xl" style="border-radius: 16px; max-width: 96%; max-height: 95%; border-width: 2px; border-color: #fb923c; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35), 0 25px 50px -12px rgba(0, 0, 0, 0.45);">
             <div class="flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0 flex-1">
-                    <div class="font-tech text-[10px] font-black text-amber-300 tracking-widest">ARCADE SCORE RANKING ・ TOP 20</div>
+                    <div class="font-tech text-[10px] font-black text-amber-300 tracking-widest">ARCADE SCORE RANKING ・ TOP 50</div>
                     <h2 class="text-sm sm:text-lg font-black text-white whitespace-nowrap">🏆 GPO 齊打交 龍虎榜（綜合評分制）</h2>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
@@ -4681,7 +4681,8 @@
                     if (!item || !item.nickname) return false;
                     if (normalizeNicknameKey(item.nickname) !== targetKey) return false;
                     // 若該筆龍虎榜紀錄本身屬於本機 playerId，則不算他人撞名
-                    if (item.playerId && String(item.playerId) === String(myId)) return false;
+                    // 版67：同時認新格式（純玩家ID）同舊格式（玩家ID#局ID）
+                    if (item.playerId && (String(item.playerId) === String(myId) || String(item.playerId).indexOf(String(myId) + '#') === 0)) return false;
                     return true;
                 });
             };
@@ -4805,7 +4806,9 @@
             refreshNicknameHeader();
 
             const payload = {
-                playerId: getOrCreatePlayerId() + '#' + (game.runId || Date.now().toString(36)),
+                // 版67：playerId 只放玩家ID本身，局ID只放入 entryId 做去重key，
+                // 避免 playerId 帶 #局ID 令暱稱撞名檢查誤判自己嘅紀錄係他人
+                playerId: getOrCreatePlayerId(),
                 entryId: getOrCreatePlayerId() + '#' + (game.runId || Date.now().toString(36)),
                 nickname: finalNick,
                 charId: summary.charId,
