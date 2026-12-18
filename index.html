@@ -772,7 +772,7 @@
             padding: 2px 10px; border-radius: 3px; letter-spacing: .06em;
             box-shadow: 2px 3px 0 rgba(143,11,33,.25);
         }
-        #screen-select h1::after { content: " HK$2.60"; font-size: 10px; color: var(--post-green-d); font-weight: 900; vertical-align: top; }
+        #screen-select h1::after { content: "" !important; } /* 版54: 標題唔再掛固定面額 */
         #screen-select > div:first-child .text-amber-300 { color: var(--post-green-d) !important; }
 
         /* 頂部掣：郵票紙底＋郵政綠邊，選中模式變郵筒紅 */
@@ -1480,6 +1480,160 @@
         }
         #char-roster-scroll .char-chip.selected::before { color: var(--post-red-d) !important; }
         #char-roster-scroll .char-chip.selected canvas { border-color: var(--post-red) !important; }
+
+        /* 版55：龍虎榜、暫停、過關、勝負訊息全部轉空郵信封風（跟輸入暱稱框一致） */
+        #screen-modal .glass, #screen-leaderboard .glass {
+            position: relative;
+            background:
+                repeating-linear-gradient(45deg, var(--post-red) 0 12px, #fff 12px 24px, var(--air-blue) 24px 36px, #fff 36px 48px) top / 100% 8px no-repeat,
+                repeating-linear-gradient(45deg, var(--post-red) 0 12px, #fff 12px 24px, var(--air-blue) 24px 36px, #fff 36px 48px) bottom / 100% 8px no-repeat,
+                linear-gradient(var(--paper2), var(--paper2)) !important;
+            border: 1px solid #D8CBA6 !important; border-radius: 10px !important;
+            color: var(--ink) !important;
+            box-shadow: 3px 4px 0 rgba(143,11,33,.22) !important;
+        }
+        #screen-modal .glass { padding-top: 22px !important; padding-bottom: 22px !important; overflow: visible !important; }
+        #screen-modal .glass::after {
+            content: ""; position: absolute; top: 6px; right: 8px; width: 96px; height: 52px;
+            background: var(--postmark-bg-char) center / contain no-repeat;
+            transform: rotate(-8deg); pointer-events: none; z-index: 2;
+        }
+        #modal-badge {
+            color: var(--post-red-d) !important; margin-top: 24px !important;
+            border: 2px solid var(--post-red); border-radius: 4px; padding: 2px 8px;
+            display: inline-block; align-self: center; background: #FFFDF2;
+        }
+        #modal-title { color: var(--post-red-d) !important; }
+        #modal-desc { color: var(--ink2) !important; }
+        #btn-modal-primary { background: var(--post-green) !important; color: #F2FFF5 !important; border: 2px solid var(--post-green-d) !important; }
+        #btn-modal-select { background: var(--paper) !important; color: var(--post-red-d) !important; border: 2px solid var(--post-red) !important; }
+        #end-lb-box { background: #FFFDF2 !important; border: 2px solid var(--post-green) !important; }
+        #end-lb-box .text-cyan-200 { color: var(--post-green-d) !important; }
+        #end-lb-box .text-amber-200 { color: #8A6D1F !important; }
+        #screen-leaderboard .glass { padding-top: 16px !important; padding-bottom: 16px !important; }
+        #screen-leaderboard h2 { color: var(--post-red-d) !important; }
+        #screen-leaderboard .font-tech { color: var(--post-green-d) !important; }
+        #screen-leaderboard .text-white { color: var(--ink) !important; }
+        #screen-leaderboard .text-slate-300, #screen-leaderboard .text-slate-200 { color: var(--ink2) !important; }
+        #screen-leaderboard .text-amber-300, #screen-leaderboard .text-amber-200 { color: #8A6D1F !important; }
+        #screen-leaderboard .text-cyan-200 { color: var(--post-green-d) !important; }
+        #btn-lb-refresh { background: var(--paper2) !important; border: 2px solid var(--post-green) !important; color: var(--post-green-d) !important; }
+        #btn-lb-close { background: var(--paper2) !important; border: 2px solid var(--post-red) !important; color: var(--post-red-d) !important; }
+        #lb-list-container > div {
+            background: #FFFDF2 !important; border: 2px solid #D8CBA6 !important; border-radius: 6px !important;
+        }
+        #lb-list-container > div.border-amber-400 {
+            background: #FFF3D6 !important; border-color: var(--post-red) !important;
+        }
+        #lb-list-container canvas {
+            border: 2px solid #FFFDF2 !important; outline: 1.5px dotted var(--post-red); outline-offset: 1px;
+            background: #EFE6CC !important; border-radius: 2px !important;
+        }
+        #lb-list-container .font-tech { color: var(--post-red-d) !important; }
+        #lb-list-container .bg-amber-400 { background: var(--post-red) !important; color: #FFF6E5 !important; }
+
+        /* 版56：龍虎榜右上兩粒掣唔要紅白藍邊、暱稱行改紙底深字 */
+        #screen-leaderboard #btn-lb-refresh, #screen-leaderboard #btn-lb-close {
+            background: var(--paper2) !important;
+        }
+        #screen-leaderboard .glass > div:nth-child(2) {
+            background: #FFFDF2 !important; border: 2px solid var(--post-green) !important;
+        }
+        #lb-player-info { color: var(--ink) !important; }
+        #screen-leaderboard .glass > div:nth-child(2) .font-tech { color: #8A6D1F !important; }
+        #lb-status-msg { color: #8A6D1F !important; }
+
+        /* 版57複查修正：glass卡片規則權重(1,1,0)高過單ID掣規則，版56只改到背景，
+           掣邊框/圖示色/陰影仍俾卡片規則蓋住；暱稱色亦俾.text-cyan-200規則贏咗。
+           全部改用雙ID權重一次過定死；空榜訊息同樣唔要紅白藍邊。 */
+        #screen-leaderboard #btn-lb-refresh {
+            border: 2px solid var(--post-green) !important; color: var(--post-green-d) !important;
+            box-shadow: none !important;
+        }
+        #screen-leaderboard #btn-lb-close {
+            border: 2px solid var(--post-red) !important; color: var(--post-red-d) !important;
+            box-shadow: none !important;
+        }
+        #screen-leaderboard #lb-player-info { color: var(--ink) !important; }
+        #screen-leaderboard #lb-list-container .glass {
+            background: #FFFDF2 !important; border: 2px solid #D8CBA6 !important;
+            box-shadow: none !important;
+        }
+
+        /* 版58：戰鬥HUD郵政風（HP/MP框、名牌、頭像、中央關卡框） */
+        #battle-hud .glass {
+            background: var(--paper) !important;
+            border: 2px solid var(--paper-edge) !important;
+            box-shadow: 0 3px 0 rgba(60,40,10,.35), 0 8px 18px rgba(0,0,0,.35) !important;
+            backdrop-filter: none !important;
+        }
+        #battle-hud > div > div:nth-child(1) { border-color: var(--post-green) !important; }
+        #battle-hud > div > div:nth-child(3) { border-color: var(--post-red) !important; }
+        #hud-p1-name { color: var(--post-green) !important; }
+        #hud-p2-name { color: var(--post-red) !important; }
+        #hud-p1-hp-text, #hud-p2-hp-text { color: var(--ink) !important; }
+        #hud-p1-face, #hud-p2-face {
+            background: #fff !important; border-radius: 4px !important;
+            box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--post-red);
+        }
+        #hud-p2-face { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--post-green); }
+        /* HP/MP軌道：紙底＋郵政邊 */
+        #battle-hud .bg-slate-950 {
+            background: #EFE3C8 !important; border: 1.5px solid #C9B58A !important;
+            border-radius: 6px !important; box-shadow: inset 0 1px 2px rgba(60,40,10,.25);
+        }
+        #hud-p1-hp, #hud-p2-hp {
+            background: linear-gradient(90deg, #7A0F0F, var(--post-red) 55%, #E85D4D) !important;
+            border-radius: 4px !important;
+        }
+        #hud-p2-hp { background: linear-gradient(270deg, #7A0F0F, var(--post-red) 55%, #E85D4D) !important; }
+        #hud-p1-mp, #hud-p2-mp {
+            background: linear-gradient(90deg, #0B3D2E, var(--post-green) 55%, #2FA97C) !important;
+            border-radius: 4px !important;
+        }
+        #hud-p2-mp { background: linear-gradient(270deg, #0B3D2E, var(--post-green) 55%, #2FA97C) !important; }
+        #hud-stage-label { color: var(--post-red) !important; }
+        #hud-combo-label { color: var(--ink) !important; }
+        #btn-pause {
+            background: var(--paper2) !important; color: var(--post-red) !important;
+            border: 2px solid var(--post-red) !important; border-radius: 10px !important;
+            box-shadow: 0 3px 0 rgba(122,15,15,.5) !important;
+        }
+        #hud-p1-cd, #hud-p1-dash-cd { color: #8A6D1F !important; }
+        #hud-p1-buff, #hud-p2-buff {
+            background: #FBE9E7 !important; color: var(--post-red) !important;
+            border-color: var(--post-red) !important;
+        }
+
+        /* 版60：暫停訊息框用返輸入暱稱框嘅真郵票設計（GPO大樓圖案），郵戳壓住郵票左邊 */
+        #screen-modal .glass { position: relative; }
+        .modal-stamp { position: absolute; top: 10px; right: 10px; width: 50px; transform: rotate(3deg); z-index: 1; filter: drop-shadow(2px 3px 0 rgba(38,34,26,.22)); pointer-events: none; }
+        .modal-stamp svg { display: block; width: 100%; height: auto; }
+        #screen-modal .glass::after { top: 0px !important; right: 34px !important; z-index: 2 !important; }
+
+        /* 版62：龍虎榜紀錄鬆返，名同details顯示晒 */
+        #screen-leaderboard > .glass { padding: 12px !important; gap: 8px !important; }
+        #lb-list-container { gap: 6px !important; }
+        #lb-list-container canvas { width: 36px !important; height: 36px !important; }
+
+        /* 版63：龍虎榜每行唔准俾flex壓扁，內容完整顯示、清單捲動 */
+        #lb-list-container > div { flex-shrink: 0 !important; }
+        #lb-list-container { overflow-y: auto !important; }
+
+        /* 版64：龍虎榜全螢幕字體縮細，一次睇多啲紀錄 */
+        #lb-list-container > div { padding: 6px 10px !important; }
+        #lb-list-container canvas { width: 30px !important; height: 30px !important; }
+        #lb-list-container .text-xs, #lb-list-container .sm\:text-sm { font-size: 12px !important; }
+        #lb-list-container .text-\[10px\], #lb-list-container .text-\[9\.5px\] { font-size: 9px !important; line-height: 1.3 !important; }
+        #lb-list-container .font-tech { font-size: 11px !important; }
+        #screen-leaderboard h2 { font-size: 15px !important; }
+        #screen-leaderboard .glass > div:first-child .font-tech { font-size: 9px !important; }
+        #lb-status-msg { font-size: 11px !important; padding: 2px 0 !important; }
+        #lb-player-info { font-size: 11px !important; }
+
+        /* 版65：龍虎榜清單要捲得郁（俾返touch捲動，同選角列一樣） */
+        #lb-list-container, #lb-list-container * { touch-action: pan-x pan-y !important; }
+        #lb-list-container { min-height: 0 !important; -webkit-overflow-scrolling: touch; }
     </style>
 </head>
 <body>
@@ -1498,9 +1652,9 @@
 <path d='M13 56 H47'/>
 </g>
 <g fill='#FFF6E5' font-family='Arial, sans-serif' font-weight='700' text-anchor='middle'>
-<text x='26' y='15' font-size='7.5' letter-spacing='1.5'>G P O</text>
+<text x='20' y='15' font-size='7' letter-spacing='0.8'>GPO</text>
 <text x='30' y='64' font-size='4.4' letter-spacing='0.2'>HONG KONG, CHINA</text>
-<text x='52' y='15' font-size='6.5' text-anchor='end'>$2.60</text>
+<text x='53' y='15' font-size='6' text-anchor='end'>$2.60</text>
 </g>
 </svg></div>
             <h2 class="text-xl font-black text-white">歡迎來到 GPO 齊打交</h2>
@@ -4561,6 +4715,7 @@
         }
 
         function resetRunScoreState() {
+            game.runId = Date.now().toString(36);
             game.stageCombatTime = 0;
             game.totalCombatTime = 0;
             game.totalScore = 0;
@@ -4606,6 +4761,17 @@
                 avgHpPct: `${avgHpPct}%`,
                 isRunFinished: isFinalClear
             };
+
+            // 版66：每過一關即刻自動寫入龍虎榜（過1關都有成績，唔使等打完成局先上榜）
+            (function autoSubmitStageScore() {
+                try {
+                    var nick = getSavedNickname();
+                    if (!nick || !game.lastRunSummary || game.lastRunSummary.score <= 0) return;
+                    submitScoreToSheet({ ...game.lastRunSummary }, nick).then(function (res) {
+                        if (res && res.ok) { try { sessionStorage.removeItem(LB_CACHE_KEY); } catch (_) {} }
+                    }).catch(function () {});
+                } catch (_) {}
+            })();
         }
 
         function buildDefeatRunSummary(p1) {
@@ -4639,7 +4805,8 @@
             refreshNicknameHeader();
 
             const payload = {
-                playerId: getOrCreatePlayerId(),
+                playerId: getOrCreatePlayerId() + '#' + (game.runId || Date.now().toString(36)),
+                entryId: getOrCreatePlayerId() + '#' + (game.runId || Date.now().toString(36)),
                 nickname: finalNick,
                 charId: summary.charId,
                 charName: summary.charName,
@@ -4741,7 +4908,7 @@
 
             rows.forEach((item, idx) => {
                 const rank = idx + 1;
-                const isMe = item.playerId ? (item.playerId === myId) : Boolean(myNick && item.nickname === myNick);
+                const isMe = item.playerId ? (item.playerId === myId || String(item.playerId).indexOf(myId + '#') === 0) : Boolean(myNick && item.nickname === myNick);
                 const fighterObj = FIGHTERS.find(f => f.id === item.charId) || FIGHTERS[0];
                 const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
                 const gradeBadgeColor = item.rankGrade === 'S'
@@ -4751,7 +4918,7 @@
                         : 'text-cyan-200 bg-cyan-900/60 border-cyan-400/50');
 
                 const rowEl = document.createElement('div');
-                rowEl.className = `rounded-2xl px-2.5 py-2 flex items-center justify-between gap-2 overflow-hidden border ${isMe ? 'bg-cyan-950/70 border-amber-400' : 'bg-slate-900/80 border-slate-700/80'}`;
+                rowEl.className = `rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2.5 overflow-hidden border ${isMe ? 'bg-cyan-950/70 border-amber-400' : 'bg-slate-900/80 border-slate-700/80'}`;
 
                 const leftGroup = document.createElement('div');
                 leftGroup.className = 'flex items-center gap-2 min-w-0 flex-1 overflow-hidden';
@@ -4772,7 +4939,7 @@
                 topLine.className = 'flex items-center gap-1.5 min-w-0';
                 const nickSpan = document.createElement('span');
                 nickSpan.className = 'text-xs sm:text-sm font-black text-white min-w-0';
-                nickSpan.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+                nickSpan.style.cssText = 'white-space:normal;overflow-wrap:anywhere;line-height:1.25;';
                 nickSpan.textContent = item.nickname;
                 topLine.appendChild(nickSpan);
 
@@ -4784,7 +4951,7 @@
                 }
 
                 const subLine = document.createElement('div');
-                subLine.className = 'text-[10px] font-bold text-slate-300 mt-0.5';
+                subLine.className = 'text-[9.5px] font-bold text-slate-300 mt-1';
                 subLine.style.cssText = 'white-space:normal;overflow-wrap:anywhere;line-height:1.35;';
                 subLine.textContent = `${item.charName || fighterObj.name} ・ 進度 ${normalizeStageCleared(item.stageCleared)} ・ ${item.totalTime}s ・ 平均血量 ${normalizeAvgHp(item.avgHpPct)}`;
 
@@ -4796,7 +4963,7 @@
                 leftGroup.appendChild(nameCol);
 
                 const rightGroup = document.createElement('div');
-                rightGroup.className = 'flex items-center gap-1.5 shrink-0 text-right';
+                rightGroup.className = 'flex flex-col items-end gap-1 shrink-0 text-right';
 
                 const gradeSpan = document.createElement('span');
                 gradeSpan.className = `font-tech text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded-lg border shrink-0 ${gradeBadgeColor}`;
@@ -9235,7 +9402,7 @@
                 }
 
                 const DENOM = f.hp >= 580 ? 'HK$5.00' : f.hp >= 550 ? 'HK$3.70' : f.hp >= 520 ? 'HK$2.60' : f.hp >= 500 ? 'HK$2.00' : 'HK$1.70';
-                const ACCENT = { bp:'#C62828', mike:'#0288A8', tom:'#0E8A5F', crystal:'#D94F8E', rita:'#D97E06', memo:'#B98A00', jessie:'#C9A227', yan:'#2563EB', man:'#2E9BD6', lawrence:'#E85D04', mangyeh:'#1E3A8A', gerald:'#7E22CE', ben:'#1D4ED8' };
+                const ACCENT = { bp:'#991B1B', mike:'#0E7490', tom:'#047857', crystal:'#C026D3', rita:'#E11D48', memo:'#A16207', jessie:'#65A30D', yan:'#1D4ED8', man:'#0284C7', lawrence:'#EA580C', mangyeh:'#312E81', gerald:'#7E22CE', ben:'#92400E' }; /* 版54: 色相拉開, 唔再三隻藍兩隻金撞色 */
                 btn.dataset.denom = isLocked ? 'HK$—' : DENOM;
                 btn.style.setProperty('--chip-accent', ACCENT[f.id] || '#007A3D');
 
@@ -9309,7 +9476,10 @@
             });
             document.getElementById('select-counter').textContent = `${idx + 1} / ${FIGHTERS.length}`;
             document.getElementById('detail-name').textContent = f.name;
-            document.getElementById('detail-style').textContent = `${f.style}（HP ${f.hp}）`;
+            const DENOM54 = f.hp >= 580 ? 'HK$5.00' : f.hp >= 550 ? 'HK$3.70' : f.hp >= 520 ? 'HK$2.60' : f.hp >= 500 ? 'HK$2.00' : 'HK$1.70';
+            document.getElementById('detail-style').textContent = `${f.style}（HP ${f.hp}）· ${DENOM54}`;
+            const ACC54 = { bp:'#991B1B', mike:'#0E7490', tom:'#047857', crystal:'#C026D3', rita:'#E11D48', memo:'#A16207', jessie:'#65A30D', yan:'#1D4ED8', man:'#0284C7', lawrence:'#EA580C', mangyeh:'#312E81', gerald:'#7E22CE', ben:'#92400E' };
+            const pv = document.getElementById('preview-char-canvas'); if (pv) pv.style.borderColor = ACC54[f.id] || '#007A3D';
             document.getElementById('detail-move1').textContent = `⚡ 必殺技（前＋B / 同時按AB）：${f.specialName}（消耗 35 MP）`;
             document.getElementById('detail-move2').textContent = f.id === 'tom'
                 ? `🥷 潛行技（雙推方向＋A）：${f.dashName}（冷卻${dashCd}秒）・潛行無敵3秒`
@@ -9628,6 +9798,18 @@
             });
         });
     })();
+
+        // 版60：暫停訊息框加真郵票（複製輸入暱稱框嘅GPO大樓郵票）
+        (function addModalStamp() {
+            var card = document.querySelector('#screen-modal .glass');
+            var src = document.querySelector('.entry-stamp svg');
+            if (!card || !src || card.querySelector('.modal-stamp')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'modal-stamp';
+            wrap.setAttribute('aria-hidden', 'true');
+            wrap.appendChild(src.cloneNode(true));
+            card.appendChild(wrap);
+        })();
     </script>
 
 <script>
