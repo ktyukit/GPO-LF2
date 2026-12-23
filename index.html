@@ -5146,7 +5146,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 rankGrade: summary.rankGrade,
                 stageCleared: summary.stageCleared,
                 totalTime: summary.totalTime,
-                avgHpPct: summary.avgHpPct
+                avgHpPct: summary.avgHpPct,
+                submittedAt: new Date().toISOString()
             };
 
             try {
@@ -5285,7 +5286,12 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const subLine = document.createElement('div');
                 subLine.className = 'text-[9.5px] font-bold text-slate-300 mt-1';
                 subLine.style.cssText = 'white-space:normal;overflow-wrap:anywhere;line-height:1.35;';
-                subLine.textContent = `${item.charName || fighterObj.name} ・ 進度 ${normalizeStageCleared(item.stageCleared)} ・ ${item.totalTime}s ・ 平均血量 ${normalizeAvgHp(item.avgHpPct)}`;
+                const lbTimeRaw = item.updatedAt || item.submittedAt || item.timestamp || item.createdAt || '';
+                const lbTime = lbTimeRaw ? new Date(lbTimeRaw) : null;
+                const lbTimeText = (lbTime && !isNaN(lbTime.getTime()))
+                    ? ` ・ 上榜 ${lbTime.toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })}`
+                    : '';
+                subLine.textContent = `${item.charName || fighterObj.name} ・ 進度 ${normalizeStageCleared(item.stageCleared)} ・ ${item.totalTime}s ・ 平均血量 ${normalizeAvgHp(item.avgHpPct)}${lbTimeText}`;
 
                 nameCol.appendChild(topLine);
                 nameCol.appendChild(subLine);
