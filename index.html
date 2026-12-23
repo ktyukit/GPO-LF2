@@ -5018,8 +5018,16 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
 
             try {
                 const url = `${LEADERBOARD_ENDPOINT}?t=${Date.now()}`;
-                const res = await fetch(url, { method: 'GET' });
-                const data = await res.json();
+                // 版681：timeout 包埋 res.json() 全程，任何一步掛起都唔會鎖死入場
+                const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 8000) : null;
+                let data;
+                try {
+                    const res = await fetch(url, ctrl ? { method: 'GET', signal: ctrl.signal } : { method: 'GET' });
+                    data = await res.json();
+                } finally {
+                    if (timer) clearTimeout(timer);
+                }
                 const rows = Array.isArray(data.leaderboard) ? data.leaderboard : [];
                 try {
                     sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now() }));
@@ -5146,7 +5154,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 rankGrade: summary.rankGrade,
                 stageCleared: summary.stageCleared,
                 totalTime: summary.totalTime,
-                avgHpPct: summary.avgHpPct
+                avgHpPct: summary.avgHpPct,
+                submittedAt: new Date().toISOString()
             };
 
             try {
@@ -5285,7 +5294,12 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const subLine = document.createElement('div');
                 subLine.className = 'text-[9.5px] font-bold text-slate-300 mt-1';
                 subLine.style.cssText = 'white-space:normal;overflow-wrap:anywhere;line-height:1.35;';
-                subLine.textContent = `${item.charName || fighterObj.name} ・ 進度 ${normalizeStageCleared(item.stageCleared)} ・ ${item.totalTime}s ・ 平均血量 ${normalizeAvgHp(item.avgHpPct)}`;
+                const lbTimeRaw = item.updatedAt || item.submittedAt || item.timestamp || item.createdAt || '';
+                const lbTime = lbTimeRaw ? new Date(lbTimeRaw) : null;
+                const lbTimeText = (lbTime && !isNaN(lbTime.getTime()))
+                    ? ` ・ 上榜 ${lbTime.toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })}`
+                    : '';
+                subLine.textContent = `${item.charName || fighterObj.name} ・ 進度 ${normalizeStageCleared(item.stageCleared)} ・ ${item.totalTime}s ・ 平均血量 ${normalizeAvgHp(item.avgHpPct)}${lbTimeText}`;
 
                 nameCol.appendChild(topLine);
                 nameCol.appendChild(subLine);
@@ -5417,6 +5431,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 return false;
             }
 
+            if (!checkRes.checked) {
+                if (badgeEl) badgeEl.textContent = '⚠️ 暫時未能核對龍虎榜，請再按「鎖定」重試';
+                return false;
+            }
             saveLockedNickname(cleanNick);
             if (nickPromptTimer) {
                 clearTimeout(nickPromptTimer);
@@ -10683,22 +10701,37 @@ game.particles.forEach(pt => {
                     errEl.textContent = '正在核對龍虎榜名單...';
                 }
 
-                const checkRes = await checkNicknameTakenOnLeaderboard(cleanNick);
-
-                entryNickChecking = false;
-                if (confirmBtn) {
-                    confirmBtn.disabled = false;
-                    confirmBtn.textContent = '進入遊戲選單';
+                let checkRes = { checked: false, taken: false };
+                try {
+                    checkRes = await checkNicknameTakenOnLeaderboard(cleanNick);
+                } catch (_) {
+                    checkRes = { checked: false, taken: false };
+                } finally {
+                    entryNickChecking = false;
+                    if (confirmBtn) {
+                        confirmBtn.disabled = false;
+                        confirmBtn.textContent = '進入遊戲選單';
+                    }
                 }
 
                 if (checkRes.taken) {
+                    // 版680：恢復防冒認——龍虎榜已有相同暱稱即封鎖進入，必須改用其他暱稱。
                     sfx.tone(180, 120, 0.14, 'square', 0.14);
                     if (errEl) {
                         errEl.className = 'text-[11px] font-bold text-rose-300 min-h-[1rem]';
-                        errEl.textContent = '🚫 龍虎榜已有相同暱稱，禁止重複使用，請改用其他暱稱！';
+                        errEl.textContent = '🚫 暱稱已被使用，請改用其他暱稱';
                     }
                     if (inputEl) {
                         try { inputEl.focus(); inputEl.select(); } catch (_) {}
+                    }
+                    return;
+                }
+
+                if (!checkRes.checked) {
+                    // 版681：未能核對龍虎榜就唔放行（防冒認），但解鎖按鈕俾玩家即刻重試
+                    if (errEl) {
+                        errEl.className = 'text-[11px] font-bold text-amber-200 min-h-[1rem]';
+                        errEl.textContent = '⚠️ 暫時未能核對龍虎榜，請再按一次「進入遊戲選單」重試';
                     }
                     return;
                 }
@@ -10747,6 +10780,9 @@ game.particles.forEach(pt => {
                 return;
             }
 
+            // 版681：入場畫面一出就預熱龍虎榜連線＋快取，玩家打完名通常已核對到
+            try { checkNicknameTakenOnLeaderboard('\u0000warmup').catch(() => {}); } catch (_) {}
+
             if (inputEl) {
                 inputEl.value = '';
                 inputEl.disabled = false;
@@ -10755,8 +10791,7 @@ game.particles.forEach(pt => {
                 inputEl.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') {
                         e.preventDefault();
-                        sfx.init();
-                        sfx.swing();
+                        try { sfx.init(); sfx.swing(); } catch (_) {}
                         enterGameMenuFromEntry();
                     }
                 });
@@ -10764,8 +10799,7 @@ game.particles.forEach(pt => {
 
             if (confirmBtn) {
                 confirmBtn.addEventListener('click', () => {
-                    sfx.init();
-                    sfx.swing();
+                    try { sfx.init(); sfx.swing(); } catch (_) {}
                     enterGameMenuFromEntry();
                 });
             }
