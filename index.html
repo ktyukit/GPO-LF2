@@ -828,8 +828,11 @@
             background: var(--paper2) !important; border: 2px solid var(--post-green) !important;
             color: var(--post-green-d) !important; border-radius: 8px !important;
         }
+        /* v788: 選中模式掣白字。選擇器要壓過上面 header .text-amber-300 嗰條殘留規則，
+           否則深綠字壓喺郵局綠底上面，撳咗都唔變白。 */
+        #screen-select > div:first-child .mode-btn.border-amber-400,
         #screen-select .mode-btn.border-amber-400 {
-            background: var(--post-green) !important; border-color: var(--post-green-d) !important; color: #F2FFF5 !important;
+            background: var(--post-green) !important; border-color: var(--post-green-d) !important; color: #FFFFFF !important;
         }
         #btn-open-leaderboard { background: #F3D97B !important; border-color: var(--gold) !important; color: #6B5410 !important; }
         #screen-select > div:first-child > div:last-child > div:last-child {
@@ -2289,7 +2292,35 @@
         #entry-forgot-password-panel { color: var(--ink) !important; background: var(--paper2) !important; border-color: var(--post-green) !important; max-height: 42vh; overflow-y: auto; }
         #entry-forgot-password-panel .text-amber-200, #entry-forgot-password-status { color: var(--post-green-d) !important; }
         #btn-contact-admin-password-reset { background: var(--post-green) !important; color: #F2FFF5 !important; border: 2px solid var(--post-green-d) !important; }
-    </style>
+    
+        /* v789: 雙人連線房間面板俾角色選單遮住修復。
+           根源: #nick-room-row 固定 height:28px + overflow:visible,暱稱牌+更改密碼+房間面板
+           總闊超過手機624px會換去第二行,但行高唔跟住加,第二行就俾下面角色列蓋住。
+           修法: 連線模式暱稱行唔換行、房間面板可縮放,狀態字截斷,全部同一行顯示;
+           同時俾 header 同房間面板 position+z-index,永遠喺角色列上面。 */
+        #screen-select > div:first-child { position: relative !important; z-index: 20 !important; }
+        #nick-room-row:has(#online-room-bar:not(.hidden)) {
+            flex-wrap: nowrap !important; height: 30px !important; min-height: 30px !important;
+            max-width: 100% !important; overflow: visible !important;
+        }
+        #nick-room-row:has(#online-room-bar:not(.hidden)) #pin-box { display: none !important; }
+        #nick-room-row:has(#online-room-bar:not(.hidden)) #select-nickname-badge {
+            max-width: 168px !important; overflow: hidden !important; text-overflow: ellipsis !important;
+            flex: 0 1 auto !important;
+        }
+        #online-room-bar:not(.hidden) {
+            position: relative !important; z-index: 21 !important;
+            flex: 1 1 auto !important; min-width: 0 !important; max-width: 100% !important;
+            flex-wrap: nowrap !important; overflow: hidden !important;
+        }
+        #online-room-bar:not(.hidden) #online-room-status {
+            flex: 1 1 auto !important; min-width: 0 !important;
+            white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
+        }
+        #online-room-bar:not(.hidden) > button,
+        #online-room-bar:not(.hidden) > span:not(#online-room-status) { flex: none !important; }
+        #char-roster-scroll { position: relative !important; z-index: 1 !important; }
+</style>
 </head>
 <body>
 
