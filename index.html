@@ -803,13 +803,13 @@
         #screen-select h1::after { content: "" !important; } /* 版54: 標題唔再掛固定面額 */
         #screen-select > div:first-child .text-amber-300 { color: var(--post-green-d) !important; }
 
-        /* 頂部掣：郵票紙底＋郵政綠邊，選中模式變郵筒紅 */
+        /* 頂部掣：郵票紙底＋郵政綠邊，v773選中模式用郵局綠 */
         #screen-select .mode-btn, #btn-open-leaderboard, #btn-boss-mode {
             background: var(--paper2) !important; border: 2px solid var(--post-green) !important;
             color: var(--post-green-d) !important; border-radius: 8px !important;
         }
         #screen-select .mode-btn.border-amber-400 {
-            background: var(--post-red) !important; border-color: var(--post-red-d) !important; color: #FFF6E5 !important;
+            background: var(--post-green) !important; border-color: var(--post-green-d) !important; color: #F2FFF5 !important;
         }
         #btn-open-leaderboard { background: #F3D97B !important; border-color: var(--gold) !important; color: #6B5410 !important; }
         #screen-select > div:first-child > div:last-child > div:last-child {
@@ -2207,6 +2207,49 @@
                 width: 84px !important; height: 21px !important;
             }
         }
+
+        /* v774：2vs2揀AI隊友——自己藍掣、隊友郵局綠掣；隊友郵票卡綠邊＋「隊友」印 */
+        #select-title { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0 !important; }
+        #team-pick-controls { display: none; align-items: center; gap: 4px; flex-shrink: 0; }
+        .team-pick-btn {
+            height: 18px; padding: 1px 7px; box-sizing: border-box;
+            border: 2px solid #B9AE94; border-radius: 999px;
+            background: #FFFDF2; color: var(--ink);
+            font-size: 10px; font-weight: 900; line-height: 1;
+            white-space: nowrap; max-width: 154px; overflow: hidden; text-overflow: ellipsis;
+            cursor: pointer; touch-action: manipulation;
+        }
+        .team-pick-btn.active-self { background: #2563EB !important; border-color: #1E40AF !important; color: #fff !important; }
+        .team-pick-btn.active-ally { background: var(--post-green) !important; border-color: var(--post-green-d) !important; color: #F2FFF5 !important; }
+        #char-roster-scroll .char-chip.ally-selected {
+            background-image:
+                radial-gradient(circle 6.25px at 6px 6px, transparent 5.75px, #E9F7EC 6.25px),
+                radial-gradient(circle 6.25px at 6px 6px, transparent 5.75px, #E9F7EC 6.25px),
+                radial-gradient(circle 6.25px at 6px 6px, transparent 5.75px, #E9F7EC 6.25px),
+                radial-gradient(circle 6.25px at 6px 6px, transparent 5.75px, #E9F7EC 6.25px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, var(--post-green) 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, var(--post-green) 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, var(--post-green) 5px),
+                radial-gradient(circle 5px at 6px 6px, transparent 4.5px, var(--post-green) 5px),
+                linear-gradient(#E9F7EC, #E9F7EC) !important;
+            background-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, 12px 12px, 12px 12px, 12px 12px, 12px 12px, calc(100% - 10px) calc(100% - 10px) !important;
+            background-position: -6px -6px, -6px calc(100% + 6px), -6px -6px, calc(100% + 6px) -6px, -6px -6px, -6px calc(100% + 6px), -6px -6px, calc(100% + 6px) -6px, center !important;
+            background-repeat: repeat-x, repeat-x, repeat-y, repeat-y, repeat-x, repeat-x, repeat-y, repeat-y, no-repeat !important;
+        }
+        #char-roster-scroll .char-chip.ally-selected::after {
+            content: "隊友" !important; position: absolute !important; top: 9px !important; right: 9px !important;
+            width: 28px !important; height: 28px !important;
+            border: 2px solid rgba(0,122,61,.8) !important; border-radius: 50% !important;
+            display: flex !important; align-items: center !important; justify-content: center !important;
+            font-size: 9px !important; font-weight: 900 !important; color: rgba(0,87,63,.9) !important;
+            transform: rotate(-14deg) !important; box-shadow: inset 0 0 0 2px rgba(255,253,242,.7), inset 0 0 0 3px rgba(0,122,61,.4) !important;
+            pointer-events: none !important;
+        }
+        #char-roster-scroll .char-chip.ally-selected canvas { border-color: var(--post-green) !important; }
+        @media (max-width: 720px), (max-height: 500px) {
+            .team-pick-btn { max-width: 122px; font-size: 9.5px; padding: 1px 5px; }
+            #select-title { font-size: 10.5px !important; }
+        }
     </style>
 </head>
 <body>
@@ -2371,7 +2414,10 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
                 <button type="button" data-mode="arcade" class="mode-btn glass border-amber-400 bg-cyan-900/60 rounded-xl px-2.5 py-1.5 text-xs font-black text-amber-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
-                    1 vs 1 模式
+                    🥊 1 vs 1
+                </button>
+                <button type="button" data-mode="team2v2" class="mode-btn glass border-slate-600 bg-slate-900/70 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                    🤝 2 vs 2
                 </button>
                 <button type="button" data-mode="online" class="mode-btn glass border-slate-600 bg-slate-900/70 rounded-xl px-2.5 py-1.5 text-xs font-black text-slate-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                     🌐 雙人連線
@@ -2392,7 +2438,11 @@
         <!-- 13 位跑手橫向選角列 -->
         <div class="max-w-5xl mx-auto w-full shrink-0">
             <div class="flex items-center justify-between gap-2 px-1 mb-1 flex-wrap">
-                <span class="text-[11px] font-black text-cyan-300">選擇出戰角色（12 位可用・1 位 Coming soon）</span>
+                <span id="select-title" class="text-[11px] font-black text-cyan-300">選擇出戰角色（12 位可用・1 位 Coming soon）</span>
+                <span id="team-pick-controls">
+                    <button id="pick-self-btn" type="button" class="team-pick-btn" aria-pressed="true">🔵 自己</button>
+                    <button id="pick-ally-btn" type="button" class="team-pick-btn" aria-pressed="false">🟢 隊友</button>
+                </span>
                 <span id="select-counter" class="font-tech text-[11px] font-bold text-amber-300">1 / 13</span>
             </div>
             <div id="char-roster-scroll" class="no-scrollbar flex items-center gap-2 overflow-x-auto py-1 px-1"></div>
@@ -2463,6 +2513,11 @@
             <div class="flex items-center justify-between gap-2 text-[11px] bg-slate-900/70 border border-slate-700 rounded-xl px-3 py-1.5 shrink-0">
                 <div id="lb-player-info" class="font-bold text-cyan-200">角色暱稱：未設定（首次上榜時鎖定）</div>
                 <div class="font-tech text-[10px] text-amber-300 shrink-0">通關＋血量＋速度</div>
+            </div>
+
+            <div class="flex items-center justify-center gap-2 shrink-0" role="tablist" aria-label="龍虎榜分榜">
+                <button id="btn-lb-tab-1v1" type="button" style="touch-action: manipulation;" class="rounded-xl px-4 py-1.5 text-xs font-black active:scale-95">🥊 單人榜</button>
+                <button id="btn-lb-tab-2v2" type="button" style="touch-action: manipulation;" class="rounded-xl px-4 py-1.5 text-xs font-black active:scale-95">🤝 雙人榜</button>
             </div>
 
             <div id="lb-status-msg" class="text-center text-xs font-bold text-amber-200 py-1 shrink-0">正在讀取龍虎榜資料...</div>
@@ -2807,7 +2862,7 @@
                 hp: 520,
                 speed: 255,
                 atk: 31,
-                specialName: '緊急白車救援（響號回血120HP・期間鎖定對手・鎖定中可攻擊・冷卻18秒）',
+                specialName: '緊急白車救援（回血120HP・鎖最近對手・隊友回60・冷卻18秒）',
                 dashName: '玄鳳高空空技',
                 projType: 'ambulance',
                 projColor: '#ef4444',
@@ -3560,6 +3615,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             mode: 'arcade',   // arcade | vs
             stageIdx: 0,
             selectedIdx: 0,
+            teammateIdx: 1, // v774: 2vs2 AI隊友（玩家揀）
+            selectTarget774: 'self', // v774: 選角列而家揀緊自己定隊友
             arcadeStage: 1,
             arcadeOpponents: [],
             cameraX: 0,
@@ -4985,8 +5042,23 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                         healTicksDone: 0
                     });
 
-                    game.fighters.forEach(target => {
-                        if (target === this || target.team === this.team || target.hp <= 0 || target.stealthTimer > 0) return;
+                    // v770: 白車只鎖最近一個敵人（2vs2唔再鎖全隊）；隊友回60HP，保留救援定位
+                    let ambTarget770 = null, ambBest770 = Infinity;
+                    game.fighters.forEach(cand => {
+                        if (cand === this || cand.team === this.team || cand.hp <= 0 || cand.stealthTimer > 0) return;
+                        const d770 = Math.hypot(cand.x - this.x, (cand.zNorm - this.zNorm) * 400);
+                        if (d770 < ambBest770) { ambBest770 = d770; ambTarget770 = cand; }
+                    });
+                    game.fighters.forEach(mate770 => {
+                        if (mate770 === this || mate770.team !== this.team || mate770.isSummon || mate770.hp <= 0) return;
+                        const healed770 = Math.min(60, mate770.maxHp - mate770.hp);
+                        if (healed770 > 0) {
+                            mate770.hp += healed770;
+                            spawnTextPopup(mate770.x, mate770.y + 98, mate770.zNorm, `🚑 白車救援 +${Math.round(healed770)}HP`, '#86efac');
+                        }
+                    });
+                    [ambTarget770].forEach(target => {
+                        if (!target) return;
                         target.ambulanceLockTimer = 2.5;
                         target.maxAmbulanceLockTimer = 2.5;
                         target.vx = 0;
@@ -6058,7 +6130,43 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         const ROOM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbySzAnJGpEsFAVooY7oEHTF7Lk2Cg6PONi2vY8Bn2m-9q-FHM7lX2fZyjHsm8k82PcVfQ/exec';
         const LB_PLAYER_ID_KEY = 'gpo_fight_player_id_v1';
         const LB_NICKNAME_KEY = 'gpo_fight_nickname_v1';
-        const LB_CACHE_KEY = 'gpo_fight_lb_cache_v1';
+        const LB_CACHE_KEY = 'gpo_fight_lb_cache_v776';
+        // v775：龍虎榜分單人／雙人。後端試算表冇模式欄，唔改後端、唔郁舊紀錄：
+        // 雙人紀錄用 playerId/entryId 加 #2v2 後綴同 charName 加 🤝2vs2 標記編碼，
+        // 後端照舊保存同回傳呢啲欄位，前端按標記分榜；冇標記嘅舊紀錄全部歸單人榜。
+        let lbBoardTab775 = '1v1';
+        let lbAllRows775 = [];
+        function lbRowIs2v2(item) {
+            if (!item) return false;
+            if (item.boardMode === '2v2' || item.mode === 'team2v2' || item.mode === '2v2') return true;
+            if (String(item.playerId || '').indexOf('#2v2') >= 0) return true;
+            if (String(item.entryId || '').indexOf('#2v2') >= 0) return true;
+            if (String(item.charName || '').indexOf('2vs2') >= 0) return true;
+            return false;
+        }
+        function lbBoardRows(rows, board) {
+            return (Array.isArray(rows) ? rows : []).filter(r => board === '2v2' ? lbRowIs2v2(r) : !lbRowIs2v2(r));
+        }
+        function paintLbTabs775() {
+            [['btn-lb-tab-1v1','1v1'],['btn-lb-tab-2v2','2v2']].forEach(([id,board]) => {
+                const b = document.getElementById(id);
+                if (!b) return;
+                const on = lbBoardTab775 === board;
+                b.style.cssText = 'touch-action: manipulation;' + (on
+                    ? 'background: var(--post-green); color: #F2FFF5; border: 2px solid var(--post-green-d);'
+                    : 'background: var(--paper2); color: var(--post-green-d); border: 2px solid var(--post-green);');
+            });
+        }
+        function showLbBoard775(board) {
+            lbBoardTab775 = board === '2v2' ? '2v2' : '1v1';
+            paintLbTabs775();
+            const rows = lbBoardRows(lbAllRows775, lbBoardTab775);
+            renderLeaderboardRows(rows);
+            const statusEl = document.getElementById('lb-status-msg');
+            if (statusEl) statusEl.textContent = rows.length > 0
+                ? `${lbBoardTab775 === '2v2' ? '🤝 雙人榜' : '🥊 單人榜'}共 ${rows.length} 筆紀錄（總分高者優先，同分比耗時）`
+                : (lbBoardTab775 === '2v2' ? '🤝 雙人榜暫時未有紀錄，打場2vs2爭頭位！' : '🥊 單人榜暫時未有紀錄，快啲打爆機爭頭位！');
+        }
 
         function getOrCreatePlayerId() {
             try {
@@ -6211,8 +6319,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages);
 
             game.lastRunSummary = {
+                boardMode: game.mode === 'team2v2' ? '2v2' : '1v1',
                 charId: p1.cfg.id,
-                charName: p1.cfg.name,
+                charName: game.mode === 'team2v2' && game.team2v2Names && game.team2v2Names.ally
+                    ? `${p1.cfg.name} + ${game.team2v2Names.ally} 🤝2vs2` : p1.cfg.name,
                 score: game.totalScore,
                 lastStagePoints: stagePoints,
                 rankGrade,
@@ -6241,8 +6351,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages);
 
             return {
+                boardMode: game.mode === 'team2v2' ? '2v2' : '1v1',
                 charId: p1 ? p1.cfg.id : 'bp',
-                charName: p1 ? p1.cfg.name : '血壓哥阿Sean',
+                charName: game.mode === 'team2v2' && p1 && game.team2v2Names && game.team2v2Names.ally
+                    ? `${p1.cfg.name} + ${game.team2v2Names.ally} 🤝2vs2` : (p1 ? p1.cfg.name : '血壓哥阿Sean'),
                 score: game.totalScore,
                 lastStagePoints: 0,
                 rankGrade,
@@ -6264,11 +6376,16 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
             refreshNicknameHeader();
 
+            const is2v2Board = summary.boardMode === '2v2' || game.mode === 'team2v2';
             const payload = {
                 // 版67：playerId 只放玩家ID本身，局ID只放入 entryId 做去重key，
                 // 避免 playerId 帶 #局ID 令暱稱撞名檢查誤判自己嘅紀錄係他人
-                playerId: getOrCreatePlayerId(),
-                entryId: getOrCreatePlayerId() + '#' + (game.runId || Date.now().toString(36)),
+                // v775：雙人榜 playerId 加 #2v2 後綴，同單人紀錄分開保留最高分，
+                // 撞名檢查認 myId + '#' 前綴，唔會誤判自己雙人紀錄係他人
+                boardMode: is2v2Board ? '2v2' : '1v1',
+                mode: is2v2Board ? 'team2v2' : 'arcade',
+                playerId: getOrCreatePlayerId() + (is2v2Board ? '#2v2' : ''),
+                entryId: getOrCreatePlayerId() + (is2v2Board ? '#2v2' : '') + '#' + (game.runId || Date.now().toString(36)),
                 nickname: finalNick,
                 charId: summary.charId,
                 charName: summary.charName,
@@ -6293,7 +6410,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                         newBest: data.newBest !== false,
                         message: data.newBest === false
                             ? `已記錄（目前保留你更高紀錄）`
-                            : `✅ 已更新龍虎榜（${summary.score} 分・${summary.rankGrade} 級）`
+                            : `✅ 已更新${is2v2Board ? '雙人' : '單人'}龍虎榜（${summary.score} 分・${summary.rankGrade} 級）`
                     };
                 }
                 return { ok: false, message: (data && data.message) || '上傳失敗，請稍後再試' };
@@ -6308,8 +6425,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 try {
                     const cached = JSON.parse(sessionStorage.getItem(LB_CACHE_KEY) || 'null');
                     if (cached && Array.isArray(cached.rows) && Date.now() - cached.ts < 15000) {
-                        renderLeaderboardRows(cached.rows);
-                        if (statusEl) statusEl.textContent = `顯示最新前 ${cached.rows.length} 名（按綜合總分排序）`;
+                        lbAllRows775 = cached.rows;
+                        showLbBoard775(lbBoardTab775);
                         return;
                     }
                 } catch (_) {}
@@ -6317,19 +6434,15 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
 
             if (statusEl) statusEl.textContent = '正從GPO 齊打交龍虎榜讀取... ';
             try {
-                const url = `${LEADERBOARD_ENDPOINT}?t=${Date.now()}`;
+                const url = `${LEADERBOARD_ENDPOINT}?board=all&t=${Date.now()}`;
                 const res = await fetch(url, { method: 'GET' });
                 const data = await res.json();
-                const rows = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+                const rows = [].concat(Array.isArray(data.leaderboard) ? data.leaderboard : [], Array.isArray(data.leaderboard2v2) ? data.leaderboard2v2 : [], Array.isArray(data.leaderboard1v1) ? data.leaderboard1v1 : []);
                 try {
                     sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now() }));
                 } catch (_) {}
-                renderLeaderboardRows(rows);
-                if (statusEl) {
-                    statusEl.textContent = rows.length > 0
-                        ? `共 ${rows.length} 筆紀錄（總分高者優先，同分比耗時）`
-                        : '暫時未有上榜紀錄，快啲打爆機爭頭位！';
-                }
+                lbAllRows775 = rows;
+                showLbBoard775(lbBoardTab775);
             } catch (_) {
                 if (statusEl) statusEl.textContent = '⚠️ 暫時未能讀取龍虎榜，請檢查網絡或稍後再試';
             }
@@ -6575,7 +6688,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 lbModal.classList.remove('hidden');
                 lbModal.classList.add('flex');
             }
-            fetchLeaderboardRows(false);
+            lbBoardTab775 = game.mode === 'team2v2' ? '2v2' : '1v1';
+            paintLbTabs775();
+            fetchLeaderboardRows(true); // v776 開榜強制刷新，唔用舊快取
         }
 
         function closeLeaderboardModal() {
@@ -7066,6 +7181,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
 
             if (!player || player.hp <= 0) return { x: 0, z: 0, dash: false, guard: false };
+            // v770: 2vs2敵AI易玩啲（反應慢啲、出招密率低啲、移動慢啲）；AI隊友同1vs1不變
+            const foe2v2_770 = game.mode === 'team2v2' && ai.team === 1 && !ai.isSummon;
+            const aggro770 = foe2v2_770 ? 0.55 : 1;
             ai.aiThinkTimer -= dt;
             const dx = player.x - ai.x;
             const dz = player.zNorm - ai.zNorm;
@@ -7083,7 +7201,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const stage = (game.mode === 'arcade') ? (game.arcadeStage || 1) : 2;
                 let guardChance = Math.min(0.65, 0.32 + stage * 0.06);
                 if (ai.guardHp < 30) guardChance *= 0.4;
-                if (Math.random() < guardChance) {
+                if (Math.random() < guardChance * (foe2v2_770 ? 0.7 : 1)) {
                     ai.aiGuardDelayTimer = 0.16 + Math.random() * 0.14;
                     ai.aiGuardHoldTimer = 0.55 + Math.random() * 0.45;
                 }
@@ -7102,7 +7220,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             if (ai.aiChokDelayTimer === undefined) ai.aiChokDelayTimer = 1.2 + Math.random() * 1.2;
             if (ai.aiChokDelayTimer > 0) ai.aiChokDelayTimer -= dt;
             if (ai.aiThinkTimer <= 0) {
-                ai.aiThinkTimer = 0.22 + Math.random() * 0.22;
+                ai.aiThinkTimer = foe2v2_770 ? (0.36 + Math.random() * 0.30) : (0.22 + Math.random() * 0.22);
                 const chokRange = {
                     rita: [0, 185, 0.25], lawrence: [45, 150, 0.18], gerald: [80, 430, 0.20],
                     man: [0, 300, 0.34], bp: [95, 430, 0.16], mike: [95, 520, 0.30],
@@ -7110,7 +7228,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     jessie: [70, 310, 0.20], tom: [105, 480, 0.18], crystal: [105, 480, 0.20]
                 }[ai.cfg.id];
                 const aiStage = (game.mode === 'arcade') ? (game.arcadeStage || 1) : 2;
-                const chokChance = Math.min(0.30, 0.14 + aiStage * 0.03) * (player.isGuarding ? 0.45 : 1);
+                const chokChance = Math.min(0.30, 0.14 + aiStage * 0.03) * (player.isGuarding ? 0.45 : 1) * aggro770;
                 const canChok = !!chokRange && !ai.isSummon && ai.aiChokDelayTimer <= 0 &&
                     (!ai.chokCooldowns || ai.chokCooldowns.specific <= 0) &&
                     ai.isGrounded && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' &&
@@ -7127,39 +7245,40 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const canUseDrone = ai.cfg.id === 'mike' && distX < 520;
                 const canUseCardMachine = ai.cfg.id === 'memo' && distX < 520;
                 const canUseProjSpecial = ai.cfg.id !== 'rita' && ai.cfg.id !== 'mike' && ai.cfg.id !== 'man' && ai.cfg.id !== 'memo' && ai.cfg.id !== 'ben' && distX > 180 && distX < 460 && Math.abs(dz) < 0.14;
-                if (ai.state !== 'ATTACK' && (canUseSelfBuff || canUseAmbulance || canUseDrone || canUseCardMachine || canUseProjSpecial) && ai.mp >= 40 && ai.specialCooldown <= 0 && Math.random() < 0.34) {
+                if (ai.state !== 'ATTACK' && (canUseSelfBuff || canUseAmbulance || canUseDrone || canUseCardMachine || canUseProjSpecial) && ai.mp >= 40 && ai.specialCooldown <= 0 && Math.random() < 0.34 * aggro770) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerSpecial();
-                } else if (ai.dashCooldown <= 0 && ai.cfg.id === 'lawrence' && distX > 85 && distX < 320 && Math.abs(dz) < 0.16 && Math.random() < 0.30) {
+                } else if (ai.dashCooldown <= 0 && ai.cfg.id === 'lawrence' && distX > 85 && distX < 320 && Math.abs(dz) < 0.16 && Math.random() < 0.30 * aggro770) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && (ai.cfg.id === 'jessie' || ai.cfg.id === 'yan' || ai.cfg.id === 'man') && distX < 380 && Math.abs(dz) < 0.20 && Math.random() < 0.32) {
+                } else if (ai.dashCooldown <= 0 && (ai.cfg.id === 'jessie' || ai.cfg.id === 'yan' || ai.cfg.id === 'man') && distX < 380 && Math.abs(dz) < 0.20 && Math.random() < 0.32 * aggro770) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && (ai.cfg.id === 'bp' || ai.cfg.id === 'mike' || ai.cfg.id === 'crystal' || ai.cfg.id === 'rita' || ai.cfg.id === 'memo' || ai.cfg.id === 'mangyeh' || ai.cfg.id === 'ben') && distX > 125 && distX < 400 && Math.abs(dz) < 0.16 && Math.random() < 0.28) {
+                } else if (ai.dashCooldown <= 0 && (ai.cfg.id === 'bp' || ai.cfg.id === 'mike' || ai.cfg.id === 'crystal' || ai.cfg.id === 'rita' || ai.cfg.id === 'memo' || ai.cfg.id === 'mangyeh' || ai.cfg.id === 'ben') && distX > 125 && distX < 400 && Math.abs(dz) < 0.16 && Math.random() < 0.28 * aggro770) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && ai.state !== 'ATTACK' && ai.cfg.id === 'gerald' && distX > 110 && distX < 560 && Math.abs(dz) < 0.28 && !game.projectiles.some(pr => pr && pr.type === 'gerald_clone' && pr.owner === ai && pr.life > 0) && Math.random() < 0.30) {
+                } else if (ai.dashCooldown <= 0 && ai.state !== 'ATTACK' && ai.cfg.id === 'gerald' && distX > 110 && distX < 560 && Math.abs(dz) < 0.28 && !game.projectiles.some(pr => pr && pr.type === 'gerald_clone' && pr.owner === ai && pr.life > 0) && Math.random() < 0.30 * aggro770) {
                     // v752: AI謝G副技「祖師爺影分身」；中距離召喚，舊分身未完唔重複出
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && ai.state !== 'ATTACK' && ai.cfg.id === 'tom' && ai.stealthTimer <= 0 && distX > 130 && distX < 540 && Math.abs(dz) < 0.28 && Math.random() < 0.30) {
+                } else if (ai.dashCooldown <= 0 && ai.state !== 'ATTACK' && ai.cfg.id === 'tom' && ai.stealthTimer <= 0 && distX > 130 && distX < 540 && Math.abs(dz) < 0.28 && Math.random() < 0.30 * aggro770) {
                     // v752: AI Tom副技潛行；中距離先隱身接近，已經潛行唔重複出
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (distX < 74 && Math.abs(dz) < 0.13 && Math.random() < 0.65) {
+                } else if (distX < 74 && Math.abs(dz) < 0.13 && Math.random() < 0.65 * (foe2v2_770 ? 0.75 : 1)) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(false);
-                } else if (ai.state !== 'ATTACK' && distX > 260 && Math.random() < 0.18) { // v751 唔好同chok同tick跳起搶招
+                } else if (ai.state !== 'ATTACK' && distX > 260 && Math.random() < 0.18 * aggro770) { // v751 唔好同chok同tick跳起搶招
                     ai.triggerJump();
                 }
             }
 
             let moveX = 0;
             let moveZ = 0;
-            if (distX > 62) moveX = Math.sign(dx) * 0.85;
-            if (Math.abs(dz) > 0.06) moveZ = Math.sign(dz) * 0.85;
-            return { x: moveX, z: moveZ, dash: distX > 320, guard: false };
+            const moveScale770 = foe2v2_770 ? 0.78 : 1;
+            if (distX > 62) moveX = Math.sign(dx) * 0.85 * moveScale770;
+            if (Math.abs(dz) > 0.06) moveZ = Math.sign(dz) * 0.85 * moveScale770;
+            return { x: moveX, z: moveZ, dash: distX > (foe2v2_770 ? 440 : 320), guard: false };
         }
 
         function startMatch() {
@@ -7193,6 +7312,15 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 game.arcadeStage = 1;
                 const pool = FIGHTERS.filter(f => f.id !== p1Cfg.id && !f.locked).sort(() => Math.random() - 0.5);
                 game.arcadeOpponents = pool.slice(0, 5);
+            } else if (game.mode === 'team2v2') {
+                // v774: AI隊友由玩家揀；敵人隨機抽兩個，唔同自己／隊友重複
+                let allyCfg774 = FIGHTERS[game.teammateIdx];
+                if (!allyCfg774 || allyCfg774.locked || allyCfg774.id === p1Cfg.id) {
+                    allyCfg774 = FIGHTERS.find(f => !f.locked && f.id !== p1Cfg.id) || FIGHTERS[1];
+                    game.teammateIdx = FIGHTERS.indexOf(allyCfg774);
+                }
+                const pool = FIGHTERS.filter(f => f.id !== p1Cfg.id && f.id !== allyCfg774.id && !f.locked).sort(() => Math.random() - 0.5);
+                game.arcadeOpponents = [allyCfg774, pool[0], pool[1]]; // [玩家揀嘅AI隊友, AI敵人1, AI敵人2]
             } else {
                 const pool = FIGHTERS.filter(f => f.id !== p1Cfg.id && !f.locked);
                 game.arcadeOpponents = [pool[Math.floor(Math.random() * pool.length)]];
@@ -7211,7 +7339,22 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 p2.hp = p2.maxHp;
             }
 
-            game.fighters = [p1, p2];
+            if (game.mode === 'team2v2') {
+                const allyCfg = game.arcadeOpponents[0] || FIGHTERS[1];
+                const foe1Cfg = game.arcadeOpponents[1] || FIGHTERS[2];
+                const foe2Cfg = game.arcadeOpponents[2] || FIGHTERS[3];
+                const ally = new FighterEntity(allyCfg, false, 900, 0.72, { team: 0 });
+                ally.facing = 1; ally.isAiTeammate = true;
+                const foe1 = new FighterEntity(foe1Cfg, false, 1300, 0.40, { team: 1 });
+                const foe2 = new FighterEntity(foe2Cfg, false, 1440, 0.72, { team: 1 });
+                // v770: 2vs2敵人HP 92%，易玩少少；玩家同AI隊友不變
+                [foe1, foe2].forEach(foe770 => { foe770.maxHp = Math.round(foe770.maxHp * 0.92); foe770.hp = foe770.maxHp; });
+                p1.x = 760; p1.zNorm = 0.40; p1.team = 0;
+                game.fighters = [p1, foe1, ally, foe2];
+                game.team2v2Names = { ally: allyCfg.name, foe1: foe1Cfg.name, foe2: foe2Cfg.name };
+            } else {
+                game.fighters = [p1, p2];
+            }
             game.cheerleaders = [];
             game.projectiles = [];
             game.rings = []; game.groundEffects = [];
@@ -7233,11 +7376,11 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             game.screen = 'FIGHT';
 
             drawFighterPortrait(document.getElementById('hud-p1-face'), p1Cfg);
-            drawFighterPortrait(document.getElementById('hud-p2-face'), oppCfg);
-            document.getElementById('hud-p1-name').textContent = p1Cfg.name;
-            document.getElementById('hud-p2-name').textContent = oppCfg.name;
+            drawFighterPortrait(document.getElementById('hud-p2-face'), game.mode === 'team2v2' ? (game.arcadeOpponents[1] || oppCfg) : oppCfg);
+            document.getElementById('hud-p1-name').textContent = game.mode === 'team2v2' ? `${p1Cfg.name} + ${game.team2v2Names.ally}` : p1Cfg.name;
+            document.getElementById('hud-p2-name').textContent = game.mode === 'team2v2' ? `${game.team2v2Names.foe1} + ${game.team2v2Names.foe2}` : oppCfg.name;
             document.getElementById('hud-stage-label').textContent =
-                game.mode === 'arcade' ? `STAGE ${game.arcadeStage} / 5` : '1v1 友誼賽';
+                game.mode === 'arcade' ? `STAGE ${game.arcadeStage} / 5` : (game.mode === 'team2v2' ? '2v2 AI隊友' : '1v1 友誼賽');
             document.getElementById('hud-combo-label').textContent = STAGES[game.stageIdx].name;
 
             document.getElementById('screen-select').classList.add('hidden');
@@ -8631,7 +8774,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 ctx.restore();
             }
 
-            if (f.isPlayer && f.hp > 0) {
+            if (f.isPlayer && f.hp > 0 && game.mode !== 'team2v2') { // v773: 單人版玩家箭咀改藍色；2vs2用分隊三角錐
                 ctx.save();
                 const hasOverheadBar = isHulk || isLoveBuff || isCaffeine || isStealth || f.stunTimer > 0 || f.ambulanceLockTimer > 0 || f.cardLockTimer > 0 || f.shieldTimer > 0 || f.fairyShieldTimer > 0 || f.cherubWeakenTimer > 0 || f.isGuarding || f.guardHp < f.maxGuardHp || f.guardBreakTimer > 0;
                 const bobY = Math.sin(performance.now() * 0.008) * 2.5;
@@ -8645,13 +8788,13 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 ctx.save();
                 ctx.translate(sx, tipY);
                 ctx.scale(conePulse, conePulse);
-                ctx.shadowColor = 'rgba(239, 68, 68, 0.55)';
+                ctx.shadowColor = 'rgba(59, 130, 246, 0.55)';
                 ctx.shadowBlur = 7;
                 ctx.shadowOffsetY = 2;
                 const coneGrad = ctx.createLinearGradient(0, -triH, 0, 0);
-                coneGrad.addColorStop(0, '#fca5a5');
-                coneGrad.addColorStop(0.35, '#f87171');
-                coneGrad.addColorStop(1, '#dc2626');
+                coneGrad.addColorStop(0, '#93c5fd');
+                coneGrad.addColorStop(0.35, '#60a5fa');
+                coneGrad.addColorStop(1, '#2563eb');
                 ctx.beginPath();
                 ctx.moveTo(0, 0);
                 ctx.quadraticCurveTo(-halfW * 0.55, -triH * 0.55, -halfW, -triH);
@@ -8663,7 +8806,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
                 ctx.lineJoin = 'round';
                 ctx.lineWidth = 1.6;
-                ctx.strokeStyle = 'rgba(69, 10, 10, 0.85)';
+                ctx.strokeStyle = 'rgba(23, 37, 84, 0.85)';
                 ctx.stroke();
                 ctx.beginPath();
                 ctx.ellipse(0, -triH - 0.6, halfW * 0.62, 2.1, 0, 0, Math.PI * 2);
@@ -9853,11 +9996,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const p1 = game.mode === 'online' ? getLocalOnlineFighter() : game.fighters[0];
             const p2 = game.mode === 'online' ? getRemoteOnlineFighter() : game.fighters[1];
             if (!p1 || !p2) return;
-            document.getElementById('hud-p1-hp').style.width = `${(p1.hp / p1.maxHp) * 100}%`;
-            document.getElementById('hud-p1-mp').style.width = `${(p1.mp / p1.maxMp) * 100}%`;
-            document.getElementById('hud-p1-hp-text').textContent = `${Math.ceil(p1.hp)}/${p1.maxHp}`;
-
-            // v759: 冷卻搬去AB掣（LOL式遮罩＋秒數），頂部冷卻文字唔再顯示
+            // v772: 冷卻倒數所有模式（連2vs2）都要更新，唔可以困喺else入面；原v759: 冷卻搬去AB掣（LOL式遮罩＋秒數），頂部冷卻文字唔再顯示
             const cdHud = document.getElementById('hud-p1-cd');
             const dashCdHud = document.getElementById('hud-p1-dash-cd');
             if (cdHud) cdHud.classList.add('hidden');
@@ -9919,6 +10058,22 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 prev759.chok = chokCd759;
             }
 
+            if (game.mode === 'team2v2') {
+                const teamHp768 = team => {
+                    const members = game.fighters.filter(f => f && !f.isSummon && f.team === team);
+                    return { hp: members.reduce((a, f) => a + Math.max(0, f.hp), 0), max: members.reduce((a, f) => a + f.maxHp, 0) || 1 };
+                };
+                const allyHp768 = teamHp768(0), foeHp768 = teamHp768(1);
+                document.getElementById('hud-p1-hp').style.width = `${(allyHp768.hp / allyHp768.max) * 100}%`;
+                document.getElementById('hud-p1-hp-text').textContent = `${Math.ceil(allyHp768.hp)}/${allyHp768.max}`;
+                document.getElementById('hud-p1-mp').style.width = `${(p1.mp / p1.maxMp) * 100}%`; // v772: 2vs2都要更新自己MP
+                document.getElementById('hud-p2-hp').style.width = `${(foeHp768.hp / foeHp768.max) * 100}%`;
+                document.getElementById('hud-p2-hp-text').textContent = `${Math.ceil(foeHp768.hp)}/${foeHp768.max}`;
+            } else {
+            document.getElementById('hud-p1-hp').style.width = `${(p1.hp / p1.maxHp) * 100}%`;
+            document.getElementById('hud-p1-mp').style.width = `${(p1.mp / p1.maxMp) * 100}%`;
+            document.getElementById('hud-p1-hp-text').textContent = `${Math.ceil(p1.hp)}/${p1.maxHp}`;
+
             const p1BuffHud = document.getElementById('hud-p1-buff');
             if (p1BuffHud) {
                 if (p1.loveBuffTimer > 0 && p1.hp > 0) {
@@ -9942,6 +10097,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             document.getElementById('hud-p2-hp').style.width = `${(p2.hp / p2.maxHp) * 100}%`;
             document.getElementById('hud-p2-mp').style.width = `${(p2.mp / p2.maxMp) * 100}%`;
             document.getElementById('hud-p2-hp-text').textContent = `${Math.ceil(p2.hp)}/${p2.maxHp}`;
+            }
         }
 
         /**
@@ -10475,11 +10631,14 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             // 兩部機以同一組場上角色（f0 與 f1）中點計算鏡頭，避免兩機視野各自偏移
             // v756: 戰鬥鏡頭明顯拉闊——近戰最高0.85倍（唔再貼到1倍），
             // 開局距離540約0.73倍，拉遠最低0.48倍，保兩人入鏡之餘距離戰視野大好多
-            const separation745 = Math.abs(p2.x - p1.x);
+            const camFighters768 = game.mode === 'team2v2' ? game.fighters.filter(f => f && f.hp > 0 && !f.isSummon) : [p1, p2];
+            const camMin768 = Math.min(...camFighters768.map(f => f.x));
+            const camMax768 = Math.max(...camFighters768.map(f => f.x));
+            const separation745 = camMax768 - camMin768;
             const targetZoom745 = Math.max(0.48, Math.min(0.85, viewW / (separation745 + 320)));
             game.cameraZoom = (game.cameraZoom || 0.73) + (targetZoom745 - (game.cameraZoom || 0.73)) * Math.min(1, rawDt * 3.5);
             const logicalW745 = viewW / game.cameraZoom;
-            const midX = (p1.x + p2.x) * 0.5 - logicalW745 * 0.5;
+            const midX = (camMin768 + camMax768) * 0.5 - logicalW745 * 0.5;
             const clampedCam = Math.max(0, Math.min(game.worldWidth - logicalW745, midX));
             const followRate = game.mode === 'online' ? 14 : 8;
             game.cameraX += (clampedCam - game.cameraX) * Math.min(1, rawDt * followRate);
@@ -10751,7 +10910,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                                 );
                                 return;
                             }
-                            const isVictory = p1.hp > 0;
+                            const isVictory = game.mode === 'team2v2' ? game.fighters.some(f => f && !f.isSummon && f.team === 0 && f.hp > 0) : p1.hp > 0;
                             const summary = game.lastRunSummary || (isVictory ? (settleStageVictory(p1), game.lastRunSummary) : buildDefeatRunSummary(p1));
                             openEndSummaryModal(summary, isVictory, () => {
                                 game.arcadeStage += 1;
@@ -10799,13 +10958,21 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             for (let j = 0; j < game.fighters.length; j++) {
                                 const cand = game.fighters[j];
                                 if (cand && cand.hp > 0 && cand.team !== f.team && cand.stealthTimer <= 0) {
-                                    const d = Math.hypot(cand.x - f.x, (cand.zNorm - f.zNorm) * 400);
+                                    let d = Math.hypot(cand.x - f.x, (cand.zNorm - f.zNorm) * 400);
+                                    // v770: 唔集火——隊友AI已經鎖緊嘅目標加450距離罰分，兩敵AI會分開打玩家同隊友；
+                                    // 自己上一幀目標減120保持專注，唔會左右搖擺。除非另一目標死/潛行，否則唔會兩隻一齊圍玩家。
+                                    if (game.mode === 'team2v2') {
+                                        const mateTargeting770 = game.fighters.some(m => m && m !== f && m.team === f.team && !m.isSummon && m.hp > 0 && m.aiTargetRef770 === cand);
+                                        if (mateTargeting770) d += 450;
+                                        if (f.aiTargetRef770 === cand) d -= 120;
+                                    }
                                     if (d < bestDist) {
                                         bestDist = d;
                                         target = cand;
                                     }
                                 }
                             }
+                            f.aiTargetRef770 = target;
                             f.update(dt, updateEnemyAI(f, target, dt));
                         }
                     }
@@ -11596,7 +11763,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
 
                     updateSyncedOnlineCamera(dt, w);
 
-                    if (p1 && p2 && (p1.hp <= 0 || p2.hp <= 0) && game.koTimer <= 0) {
+                    const teamWiped768 = game.mode === 'team2v2' && [0, 1].some(team => !game.fighters.some(f => f && !f.isSummon && f.team === team && f.hp > 0));
+                    if (p1 && p2 && (game.mode === 'team2v2' ? teamWiped768 : (p1.hp <= 0 || p2.hp <= 0)) && game.koTimer <= 0) {
                         sfx.ko();
                         game.koTimer = game.koDuration;
                         game.koSettledTime = 0;
@@ -11624,7 +11792,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                                 isRunFinished: false,
                                 onlineResultText: won ? `你擊敗了 ${netPlay.remoteNick}！` : `${netPlay.remoteNick} 獲勝！`
                             };
-                        } else if (p1.hp > 0) {
+                        } else if (game.mode === 'team2v2' ? game.fighters.some(f => f && !f.isSummon && f.team === 0 && f.hp > 0) : p1.hp > 0) {
                             settleStageVictory(p1);
                         } else {
                             game.lastRunSummary = buildDefeatRunSummary(p1);
@@ -11859,6 +12027,59 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             game.combatRobots.forEach(bot => renderQueue.push({ zNorm: bot.zNorm, draw: () => drawCombatRobot(bot, h) }));
             renderQueue.sort((a, b) => a.zNorm - b.zNorm);
             renderQueue.forEach(item => item.draw());
+
+            // v773: 2vs2分隊三角錐——自己藍色、隊友綠色、敵人紅色；錐體形狀跟單人版，只換色；畫喺角色上層唔俾人遮
+            if (game.mode === 'team2v2') {
+                const HEAD_TOP771 = { bp: 150, memo: 161, jessie: 157, man: 178, ahfai: 148, tom: 134, mike: 134, crystal: 163, rita: 157, yan: 124, lawrence: 161, mangyeh: 152, gerald: 134 };
+                game.fighters.forEach(f771 => {
+                    if (!f771 || f771.isSummon || f771.hp <= 0) return;
+                    const isAlly771 = f771.team === 0;
+                    const isSelf771 = !!f771.isPlayer;
+                    if (!isAlly771 && f771.stealthTimer > 0) return; // 敵人潛行唔出錐，唔洩露位置
+                    const hulk771 = f771.cfg.id === 'rita' && (f771.hulkTimer > 0 || (f771.state === 'KNOCKDOWN' && !!f771.hulkMode));
+                    const scale771 = (0.88 + f771.zNorm * 0.28) * (hulk771 ? 1.136 : (f771.hulkTimer > 0 ? 1.42 : 1));
+                    const groundY771 = getScreenYFromZ(f771.zNorm, h);
+                    const drawY771 = Math.round(groundY771 - f771.y * scale771);
+                    const hasBar771 = f771.hulkTimer > 0 || f771.loveBuffTimer > 0 || f771.caffeineTimer > 0 || f771.stealthTimer > 0 || f771.stunTimer > 0 || f771.ambulanceLockTimer > 0 || f771.cardLockTimer > 0 || f771.shieldTimer > 0 || f771.fairyShieldTimer > 0 || f771.cherubWeakenTimer > 0 || f771.isGuarding || f771.guardHp < f771.maxGuardHp || f771.guardBreakTimer > 0;
+                    // v772: 錐體跟返單人版一模一樣（halfW 8、triH 11、暗邊、無白邊、無「你」字），只係顏色分隊
+                    const triBase771 = (HEAD_TOP771[f771.cfg.id] || 124) + (hulk771 ? 45 : 0) + (hasBar771 ? 20 : 0);
+                    const halfW771 = 8;
+                    const triH771 = 11;
+                    const bob771 = Math.sin(performance.now() * 0.008) * 2.5;
+                    const tipY771 = drawY771 - triBase771 * scale771 + bob771;
+                    const sx771 = Math.round(f771.x - game.cameraX);
+                    ctx.save();
+                    if (isAlly771 && f771.stealthTimer > 0) ctx.globalAlpha = 0.5;
+                    ctx.translate(sx771, tipY771);
+                    const pulse771 = 1 + Math.sin(performance.now() * 0.006) * 0.05;
+                    ctx.scale(pulse771, pulse771);
+                    ctx.shadowColor = isSelf771 ? 'rgba(59, 130, 246, 0.55)' : (isAlly771 ? 'rgba(34, 197, 94, 0.55)' : 'rgba(239, 68, 68, 0.55)');
+                    ctx.shadowBlur = 7;
+                    ctx.shadowOffsetY = 2;
+                    const grad771 = ctx.createLinearGradient(0, -triH771, 0, 0);
+                    if (isSelf771) { grad771.addColorStop(0, '#93c5fd'); grad771.addColorStop(0.35, '#60a5fa'); grad771.addColorStop(1, '#2563eb'); }
+                    else if (isAlly771) { grad771.addColorStop(0, '#86efac'); grad771.addColorStop(0.35, '#4ade80'); grad771.addColorStop(1, '#16a34a'); }
+                    else { grad771.addColorStop(0, '#fca5a5'); grad771.addColorStop(0.35, '#f87171'); grad771.addColorStop(1, '#dc2626'); }
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(-halfW771 * 0.55, -triH771 * 0.55, -halfW771, -triH771);
+                    ctx.quadraticCurveTo(0, -triH771 - 2.2, halfW771, -triH771);
+                    ctx.quadraticCurveTo(halfW771 * 0.55, -triH771 * 0.55, 0, 0);
+                    ctx.closePath();
+                    ctx.fillStyle = grad771;
+                    ctx.fill();
+                    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+                    ctx.lineJoin = 'round';
+                    ctx.lineWidth = 1.6;
+                    ctx.strokeStyle = isSelf771 ? 'rgba(23, 37, 84, 0.85)' : (isAlly771 ? 'rgba(5, 46, 22, 0.85)' : 'rgba(69, 10, 10, 0.85)');
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(0, -triH771 - 0.6, halfW771 * 0.62, 2.1, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
 
             // v755: 白雪雪領域薄膜（固定雪地上空，邊框加強，唔遮人）
             game.fighters.forEach(f => {
@@ -12416,25 +12637,76 @@ game.particles.forEach(pt => {
                 rosterEl.appendChild(wrap);
             });
 
-            // Ensure we start on a non-locked character
+            // Ensure we start on a non-locked character（v774: 重建選角列唔好洗走玩家已揀嘅自己／隊友）
             const firstAvailable = FIGHTERS.findIndex(f => !f.locked);
-            selectFighter(firstAvailable >= 0 ? firstAvailable : 0);
+            if (!FIGHTERS[game.selectedIdx] || FIGHTERS[game.selectedIdx].locked) game.selectedIdx = firstAvailable >= 0 ? firstAvailable : 0;
+            ensureTeammate774();
+            const previewIdx774 = game.mode === 'team2v2' && game.selectTarget774 === 'ally' ? game.teammateIdx : game.selectedIdx;
+            selectFighter(previewIdx774, game.mode === 'team2v2' ? game.selectTarget774 : 'self');
         }
 
-        function selectFighter(idx) {
+        function ensureTeammate774() {
+            const ally = FIGHTERS[game.teammateIdx];
+            if (!ally || ally.locked || game.teammateIdx === game.selectedIdx) {
+                const fallback = FIGHTERS.findIndex((f, i) => !f.locked && i !== game.selectedIdx);
+                game.teammateIdx = fallback >= 0 ? fallback : game.selectedIdx;
+            }
+        }
+
+        function updateTeamPickUI774() {
+            ensureTeammate774();
+            const isTeam = game.mode === 'team2v2';
+            const controls = document.getElementById('team-pick-controls');
+            const title = document.getElementById('select-title');
+            const selfBtn = document.getElementById('pick-self-btn');
+            const allyBtn = document.getElementById('pick-ally-btn');
+            if (controls) controls.style.display = isTeam ? 'inline-flex' : 'none';
+            if (title) title.textContent = isTeam
+                ? (game.selectTarget774 === 'ally' ? '2vs2：揀AI隊友' : '2vs2：揀自己')
+                : '選擇出戰角色（12 位可用・1 位 Coming soon）';
+            if (selfBtn) {
+                selfBtn.textContent = `🔵 自己・${FIGHTERS[game.selectedIdx]?.name || ''}`;
+                selfBtn.classList.toggle('active-self', isTeam && game.selectTarget774 === 'self');
+                selfBtn.setAttribute('aria-pressed', String(isTeam && game.selectTarget774 === 'self'));
+            }
+            if (allyBtn) {
+                allyBtn.textContent = `🟢 隊友・${FIGHTERS[game.teammateIdx]?.name || ''}`;
+                allyBtn.classList.toggle('active-ally', isTeam && game.selectTarget774 === 'ally');
+                allyBtn.setAttribute('aria-pressed', String(isTeam && game.selectTarget774 === 'ally'));
+            }
+            document.querySelectorAll('#char-roster-scroll .char-chip').forEach((c, i) => {
+                c.classList.toggle('selected', i === game.selectedIdx);
+                c.classList.toggle('ally-selected', isTeam && i === game.teammateIdx);
+            });
+        }
+
+        function setSelectTarget774(target) {
+            game.selectTarget774 = target === 'ally' ? 'ally' : 'self';
+            const idx = game.selectTarget774 === 'ally' ? game.teammateIdx : game.selectedIdx;
+            selectFighter(idx, game.selectTarget774);
+        }
+
+        function selectFighter(idx, target774) {
             const f = FIGHTERS[idx];
             if (!f || f.locked) return; // 凍結角色不可選擇
 
-            game.selectedIdx = idx;
+            const target = game.mode === 'team2v2' ? (target774 || game.selectTarget774 || 'self') : 'self';
+            game.selectTarget774 = target;
+            ensureTeammate774();
+            if (target === 'ally') {
+                if (idx === game.selectedIdx) game.selectedIdx = game.teammateIdx; // 同自己撞：自己同隊友互換，唔會揀唔到
+                game.teammateIdx = idx;
+            } else {
+                if (game.mode === 'team2v2' && idx === game.teammateIdx) game.teammateIdx = game.selectedIdx; // 同隊友撞：互換
+                game.selectedIdx = idx;
+            }
             if (window.updateCharPostmark) window.updateCharPostmark(idx + 1);
             const dashCd = DASH_COOLDOWN_MAP[f.id] || 4.0;
-            document.querySelectorAll('#char-roster-scroll .char-chip').forEach((c, i) => {
-                c.classList.toggle('selected', i === idx);
-            });
+            updateTeamPickUI774();
             document.getElementById('select-counter').textContent = `${idx + 1} / ${FIGHTERS.length}`;
-            document.getElementById('detail-name').textContent = f.name;
+            document.getElementById('detail-name').textContent = game.mode === 'team2v2' ? `${target === 'ally' ? '🟢 隊友' : '🔵 自己'}・${f.name}` : f.name;
             const detailCard709 = document.querySelector('#screen-select > div:last-child > div:first-child');
-            if (detailCard709) detailCard709.style.setProperty('--detail-title', JSON.stringify(f.name));
+            if (detailCard709) detailCard709.style.setProperty('--detail-title', JSON.stringify(game.mode === 'team2v2' ? `${target === 'ally' ? '隊友' : '自己'}・${f.name}` : f.name));
             const DENOM54 = f.hp >= 580 ? 'HK$5.00' : f.hp >= 550 ? 'HK$3.70' : f.hp >= 520 ? 'HK$2.60' : f.hp >= 500 ? 'HK$2.00' : 'HK$1.70';
             document.getElementById('detail-style').textContent = `${f.style} · HP ${f.hp} · MP 100`;
             const ACC54 = { bp:'#991B1B', mike:'#0E7490', tom:'#047857', crystal:'#C026D3', rita:'#E11D48', memo:'#A16207', jessie:'#65A30D', yan:'#1D4ED8', man:'#0284C7', lawrence:'#EA580C', mangyeh:'#312E81', gerald:'#7E22CE', ben:'#92400E' };
@@ -12474,6 +12746,9 @@ game.particles.forEach(pt => {
             syncLocalCharSelection();
         }
 
+        document.getElementById('pick-self-btn')?.addEventListener('click', () => { sfx.init(); sfx.swing(); setSelectTarget774('self'); });
+        document.getElementById('pick-ally-btn')?.addEventListener('click', () => { sfx.init(); sfx.swing(); setSelectTarget774('ally'); });
+
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const prevMode = game.mode;
@@ -12489,6 +12764,9 @@ game.particles.forEach(pt => {
                     b.classList.toggle('border-slate-600', !active);
                     b.classList.toggle('text-slate-300', !active);
                 });
+                if (game.mode !== 'team2v2') game.selectTarget774 = 'self';
+                ensureTeammate774();
+                selectFighter(game.mode === 'team2v2' && game.selectTarget774 === 'ally' ? game.teammateIdx : game.selectedIdx, game.selectTarget774);
                 updateOnlineRoomUI();
             });
         });
@@ -12606,6 +12884,8 @@ game.particles.forEach(pt => {
         document.getElementById('btn-open-leaderboard').addEventListener('click', openLeaderboardModal);
         document.getElementById('btn-lb-close').addEventListener('click', closeLeaderboardModal);
         document.getElementById('btn-lb-refresh').addEventListener('click', () => fetchLeaderboardRows(true));
+        document.getElementById('btn-lb-tab-1v1').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('1v1'); });
+        document.getElementById('btn-lb-tab-2v2').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('2v2'); });
         document.getElementById('btn-inline-nick-lock').addEventListener('click', () => {
             sfx.init();
             sfx.swing();
