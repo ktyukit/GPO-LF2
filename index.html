@@ -459,6 +459,26 @@
         }
         .arcade-btn.cd-ready-flash, .arcade-btn .btn-cd-badge.cd-ready-flash { animation: cdReadyFlash 0.65s ease-out 2; }
 
+        /* v777: chok技提示牌——A掣上方常駐，唔使記邊個角色邊招 */
+        #chok-hint777 {
+            position: absolute; right: -4px; bottom: calc(100% + 24px); z-index: 7;
+            display: flex; align-items: center; gap: 4px; white-space: nowrap;
+            padding: 4px 9px; border-radius: 9999px; pointer-events: none;
+            background: rgba(2,6,23,0.78); border: 1.5px solid rgba(250,204,21,0.85);
+            color: #fef9c3; font-size: 12px; font-weight: 900; line-height: 1;
+            text-shadow: 0 1px 3px #000; box-shadow: 0 3px 10px rgba(0,0,0,0.55), 0 0 12px rgba(250,204,21,0.35);
+            transition: opacity 0.15s ease, filter 0.15s ease;
+        }
+        #chok-hint777.hidden { display: none; }
+        #chok-hint777.cd777 { opacity: 0.42; filter: grayscale(0.85); box-shadow: 0 3px 10px rgba(0,0,0,0.55); }
+        #chok-hint777 .ck-arrow777 { color: #e2e8f0; font-size: 14px; }
+        #chok-hint777 .ck-arrow777.on777 { color: #4ade80; text-shadow: 0 0 8px rgba(74,222,128,0.95), 0 1px 3px #000; }
+        #chok-hint777 .ck-plusa777 { color: #fda4af; }
+        #chok-hint777.armed777 { border-color: #4ade80; box-shadow: 0 3px 10px rgba(0,0,0,0.55), 0 0 18px rgba(74,222,128,0.9); }
+        #chok-hint777.armed777 .ck-plusa777 { color: #4ade80; animation: ckPulse777 0.35s ease-in-out infinite alternate; }
+        @keyframes ckPulse777 { from { transform: scale(1); } to { transform: scale(1.35); } }
+        #chok-hint777 .ck-name777 { color: #fde68a; font-size: 11px; }
+
         .arcade-btn.pressed {
             transform: translateY(6px);
             box-shadow: 0 3px 0 rgba(2,6,23,0.95), 0 7px 14px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.18), inset 0 -4px 6px rgba(0,0,0,0.7);
@@ -2373,6 +2393,7 @@
                 <span class="btn-sub font-sans font-black">攻擊</span>
                 <span id="btn-a-sub-cd" class="btn-cd-badge cd-left hidden"><b></b><i>副技</i></span>
                 <span id="btn-a-chok-cd" class="btn-cd-badge cd-right hidden"><b></b><i>Chok</i></span>
+                <span id="chok-hint777" class="hidden" aria-hidden="true"></span>
             </button>
         </div>
     </div>
@@ -10026,6 +10047,33 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             setCd759('btn-b-cd', p1.specialCooldown, p1.maxSpecialCooldown || 1);
             setCd759('btn-a-sub-cd', p1.dashCooldown, p1.maxDashCooldown || 1);
             setCd759('btn-a-chok-cd', chokCd759, CHOK_COOLDOWN);
+            // v777: chok提示牌——跟玩家角色自動顯示組合，輸入方向逐步亮燈，冷卻變暗
+            (() => {
+                const hint777 = document.getElementById('chok-hint777');
+                if (!hint777) return;
+                const mv777 = CHOK_MOVES[p1.cfg.id];
+                if (!mv777) { hint777.classList.add('hidden'); return; }
+                const arrow777 = { up: '↑', down: '↓', left: '←', right: '→' };
+                // 計輸入進度：buffer尾段同組合開頭最長吻合（0.6秒內先算）
+                let prog777 = 0;
+                const buf777 = inputState.chokBuffer;
+                if (buf777.length && performance.now() - buf777[buf777.length - 1].t <= 600) {
+                    const dirs777 = buf777.map(b => b.dir);
+                    for (let k = Math.min(mv777.seq.length, dirs777.length); k > 0; k--) {
+                        if (mv777.seq.slice(0, k).every((d, i) => dirs777[dirs777.length - k + i] === d)) { prog777 = k; break; }
+                    }
+                }
+                const hulkBlock777 = p1.cfg.id === 'rita' && p1.hulkTimer > 0;
+                const cd777 = chokCd759 > 0 || hulkBlock777;
+                const key777 = p1.cfg.id + '|' + prog777 + '|' + (cd777 ? 1 : 0) + '|' + (hulkBlock777 ? 1 : 0);
+                if (window.__chokHintKey777 === key777 && !hint777.classList.contains('hidden')) return;
+                window.__chokHintKey777 = key777;
+                hint777.classList.remove('hidden');
+                hint777.classList.toggle('cd777', cd777);
+                hint777.classList.toggle('armed777', !cd777 && prog777 >= mv777.seq.length);
+                hint777.innerHTML = '🕹️' + mv777.seq.map((d, i) => '<span class="ck-arrow777' + (i < prog777 ? ' on777' : '') + '">' + arrow777[d] + '</span>').join('')
+                    + '<span class="ck-plusa777">+A</span><span class="ck-name777">' + (hulkBlock777 ? '變身不可Chok' : mv777.name) + '</span>';
+            })();
             // v759: 冷卻一完即閃掣（B大技閃B掣；A副技/Chok閃返各自徽章，徽章已收起就閃A掣）
             if (!window.__cdPrev759 || window.__cdPrev759.fighter !== p1) {
                 window.__cdPrev759 = { fighter: p1, special: p1.specialCooldown, dash: p1.dashCooldown, chok: chokCd759 };
