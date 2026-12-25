@@ -2284,6 +2284,11 @@
             background: var(--post-green) !important; color: #F2FFF5 !important;
             border: 2px solid var(--post-green-d) !important;
         }
+        /* v784：登入畫面忘記密碼（管理員核實後發一次性密碼，唔開自動重置後門） */
+        #btn-entry-forgot-password { color: var(--post-green-d) !important; background: transparent !important; border: 0 !important; }
+        #entry-forgot-password-panel { color: var(--ink) !important; background: var(--paper2) !important; border-color: var(--post-green) !important; max-height: 42vh; overflow-y: auto; }
+        #entry-forgot-password-panel .text-amber-200, #entry-forgot-password-status { color: var(--post-green-d) !important; }
+        #btn-contact-admin-password-reset { background: var(--post-green) !important; color: #F2FFF5 !important; border: 2px solid var(--post-green-d) !important; }
     </style>
 </head>
 <body>
@@ -2319,6 +2324,19 @@
             <button id="btn-entry-nick-confirm" type="button" style="touch-action: manipulation;" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg active:scale-95">
                 進入遊戲選單
             </button>
+            <button id="btn-entry-forgot-password" type="button" aria-expanded="false" aria-controls="entry-forgot-password-panel" style="touch-action: manipulation;" class="self-center text-[11px] font-black underline underline-offset-2 active:scale-95">忘記密碼？</button>
+            <div id="entry-forgot-password-panel" class="hidden text-left text-[11px] leading-relaxed rounded-2xl border border-amber-400/50 bg-slate-950/70 p-3">
+                <div class="font-black text-amber-200">🔑 忘記密碼點算？</div>
+                <p class="mt-1">遊戲冇登記電郵／電話，所以冇得自動寄重置碼，咁先唔會俾人冒認攞走你個名。</p>
+                <ol class="mt-1 list-decimal pl-4 space-y-0.5">
+                    <li>私下搵遊戲管理員：Memo哥阿Kit，講明你龍虎榜暱稱，等佢核實係你本人。</li>
+                    <li>管理員會私下俾你一組一次性密碼；唔好貼喺公開群組。</li>
+                    <li>返嚟入暱稱＋一次性密碼登入，入到選單即刻撳「改密碼（一次性密碼）」改做自己新密碼。</li>
+                </ol>
+                <p class="mt-1">如果另一部機仲登入緊，可以喺嗰部機撳「更改密碼」直接改，唔使搵管理員。密碼連續入錯5次會鎖10分鐘，唔好亂試。</p>
+                <button id="btn-contact-admin-password-reset" type="button" style="touch-action: manipulation;" class="mt-2 w-full py-2 rounded-xl font-black active:scale-95">搵Memo哥阿Kit攞一次性密碼</button>
+                <div id="entry-forgot-password-status" class="mt-1 min-h-[1rem] font-bold text-amber-200"></div>
+            </div>
         </div>
     </div>
 
@@ -6186,7 +6204,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         function getAuthToken778() { try { return localStorage.getItem(LB_AUTH_TOKEN_KEY) || ''; } catch (_) { return ''; } }
         function passwordUiText779(t) { return String(t || '').replaceAll('認領碼', '密碼').replaceAll('一次性碼', '一次性密碼').replaceAll('認領', '登入').replaceAll('PIN', '密碼'); }
         // v780：舊暱稱未設密碼，第一次由玩家自己設定密碼攞返個名（後台 authVersion 3）；舊後台回 legacy_no_pin 時唔好嚇親玩家
-        function authErrorText780(data) { if (data && data.code === 'legacy_no_pin') return '⏳ 後台更新緊，請稍後再試：舊暱稱第一次入嚟可以自己設定密碼攞返個名'; return passwordUiText779((data && data.message) || '⚠️ 登入失敗，請重試'); }
+        function authErrorText780(data) { if (data && data.code === 'legacy_no_pin') return '⏳ 後台更新緊，請稍後再試：舊暱稱第一次入嚟可以自己設定密碼攞返個名'; const text784 = passwordUiText779((data && data.message) || '⚠️ 登入失敗，請重試'); if (data && (data.code === 'bad_pin' || data.code === 'pin_locked')) return text784 + '；唔記得就撳下面「忘記密碼？」'; return text784; }
             function isPinSet778() { try { return localStorage.getItem(LB_PIN_SET_KEY) === '1'; } catch (_) { return false; } }
         function mustChangePin778() { try { return localStorage.getItem(LB_MUST_CHANGE_PIN_KEY) === '1'; } catch (_) { return false; } }
         async function postNicknameAuth778(payload) {
@@ -6681,7 +6699,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
             if (badgeEl) {
                 badgeEl.textContent = nick
-                    ? `暱稱：${nick} ⏻`
+                    ? `暱稱：${nick}（登出）`
                     : '暱稱：未設定';
                 badgeEl.title = nick ? '撳暱稱登出／切換帳戶' : '未登入';
                 badgeEl.classList.remove('border-rose-400', 'text-rose-300');
@@ -6696,16 +6714,21 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
             const pinBox = document.getElementById('pin-box');
             const pinToggle = document.getElementById('btn-pin-box-toggle');
+            // v783：已設定密碼而且本機已登入（有 auth token），粒掣變「更改密碼」俾玩家改密碼；
+            // 未設密碼顯示「設定密碼」，已設但未登入顯示「用密碼登入」，一次性密碼顯示「改密碼（一次性密碼）」。
+            const loggedIn783 = Boolean(nick && isPinSet778() && getAuthToken778() && !mustChangePin778());
             if (pinBox) pinBox.classList.toggle('hidden', !nick);
             if (pinToggle) {
                 pinToggle.textContent = mustChangePin778() ? '🔑 改密碼（一次性密碼）'
                     : (!isPinSet778() ? '🔑 設定密碼'
-                    : (!getAuthToken778() ? '🔑 用密碼登入' : '🔑 密碼登入／換機'));
+                    : (!getAuthToken778() ? '🔑 用密碼登入' : '🔑 更改密碼'));
+                pinToggle.title = loggedIn783 ? '入現有密碼同新密碼更改' : '';
             }
+            const needCurrent783 = mustChangePin778() || loggedIn783;
             const pinCurrent = document.getElementById('pin-box-current');
-            if (pinCurrent) pinCurrent.classList.toggle('hidden', !mustChangePin778());
+            if (pinCurrent) pinCurrent.classList.toggle('hidden', !needCurrent783);
             const pinInput = document.getElementById('pin-box-input');
-            if (pinInput) pinInput.placeholder = mustChangePin778() ? '新6位密碼' : '6位密碼';
+            if (pinInput) pinInput.placeholder = needCurrent783 ? '新6位密碼' : '6位密碼';
         }
 
         // v781：撳暱稱登出／切換帳戶。只清本機登入狀態，龍虎榜紀錄同密碼保留；
@@ -6762,9 +6785,12 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             setMsg('處理中...', true);
             try {
                 let data;
-                if (mustChangePin778()) {
+                // v783：一次性密碼同已登入更改密碼，都要入現有密碼先改到（後台 setPin 驗 currentPin）
+                const changingPassword783 = mustChangePin778() || (isPinSet778() && Boolean(getAuthToken778()));
+                if (changingPassword783) {
                     const cur = curEl ? String(curEl.value || '').trim() : '';
-                    if (!/^\d{6}$/.test(cur)) { setMsg('請輸入現有一次性密碼', false); return; }
+                    if (!/^\d{6}$/.test(cur)) { setMsg(mustChangePin778() ? '請輸入現有一次性密碼' : '請輸入現有密碼', false); return; }
+                    if (cur === pin) { setMsg('新密碼唔可以同現有密碼一樣', false); return; }
                     data = await postNicknameAuth778({ action: 'setPin', nickname: nick, currentPin: cur, newPin: pin });
                 } else if (isPinSet778()) {
                     data = await postNicknameAuth778({ action: 'nicknameAuth', nickname: nick, pin });
@@ -6775,8 +6801,11 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     if (data.nickname) saveLockedNickname(data.nickname);
                     if (pinEl) pinEl.value = '';
                     if (curEl) curEl.value = '';
-                    setMsg(mustChangePin778() ? '✅ 已改密碼，請記住新密碼' : (data.auth === 'legacy_first_claim' ? '✅ 已用你設定嘅密碼攞返舊暱稱，請記住密碼' : '✅ 密碼已生效'), true);
-                    refreshNicknameHeader();
+                    setMsg(changingPassword783 ? '✅ 已更改密碼，請記住新密碼' : (data.auth === 'legacy_first_claim' ? '✅ 已用你設定嘅密碼攞返舊暱稱，請記住密碼' : '✅ 密碼已生效'), true);
+                    // v783：成功訊息俾玩家睇1.2秒，收起輸入欄；粒掣保留「更改密碼」
+                    const pinFieldsDone783 = document.getElementById('pin-box-fields');
+                    if (pinFieldsDone783) pinFieldsDone783.classList.add('hidden');
+                    setTimeout(refreshNicknameHeader, 1200);
                 } else if (data && data.code === 'pin_already_set') {
                     try { localStorage.setItem(LB_PIN_SET_KEY, '1'); } catch (_) {}
                     setMsg('已設定過，請入現有密碼登入', false);
@@ -13274,7 +13303,28 @@ game.particles.forEach(pt => {
                     enterGameMenuFromEntry();
                 });
             }
-
+            // v785：忘記密碼顯示搵遊戲管理員 Memo哥阿Kit 重置指引，唔會自動重置，保留防冒認
+            const forgotBtn784 = document.getElementById('btn-entry-forgot-password');
+            const forgotPanel784 = document.getElementById('entry-forgot-password-panel');
+            if (forgotBtn784 && forgotPanel784 && !forgotBtn784.dataset.bound784) {
+                forgotBtn784.dataset.bound784 = '1';
+                forgotBtn784.addEventListener('click', () => {
+                    const opening = forgotPanel784.classList.contains('hidden');
+                    forgotPanel784.classList.toggle('hidden', !opening);
+                    forgotBtn784.setAttribute('aria-expanded', opening ? 'true' : 'false');
+                    forgotBtn784.textContent = opening ? '收起忘記密碼說明' : '忘記密碼？';
+                    if (opening) forgotPanel784.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                });
+            }
+            // v786：粒掣直接提示私下搵 Memo哥阿Kit 攞一次性密碼
+            const contactAdminBtn786 = document.getElementById('btn-contact-admin-password-reset');
+            if (contactAdminBtn786 && !contactAdminBtn786.dataset.bound786) {
+                contactAdminBtn786.dataset.bound786 = '1';
+                contactAdminBtn786.addEventListener('click', () => {
+                    const statusEl = document.getElementById('entry-forgot-password-status');
+                    if (statusEl) statusEl.textContent = '請私下搵遊戲管理員 Memo哥阿Kit，講明你龍虎榜暱稱，核實身份後攞一次性密碼；唔好貼喺公開群組。';
+                });
+            }
             if (saved) {
                 const entryEl = document.getElementById('screen-entry');
                 const selectEl = document.getElementById('screen-select');
