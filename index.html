@@ -2604,7 +2604,7 @@
             bp: 4.5,
             mike: 3.5,
             tom: 5.5,
-            crystal: 4.0,
+            crystal: 6.0, // v766: 閃現自動普攻＋仙氣護盾，冷卻4→6秒平衡
             rita: 5.0,
             memo: 7.0,
             jessie: 6.5,
@@ -2708,7 +2708,7 @@
                 speed: 250,
                 atk: 33,
                 specialName: '巨型平安包保齡（巨型滾動平安包・冷卻6.5秒）',
-                dashName: '煩膠閃現',
+                dashName: '煩膠閃現・自動普攻＋仙氣護盾',
                 dashShout: '我無處不在！',
                 projType: 'giant_bao',
                 projColor: '#fef08a',
@@ -2857,7 +2857,7 @@
             {
                 id: 'gerald',
                 name: '祖師爺謝G',
-                style: '跑界宗師全能型',
+                style: 'Board game宗師型',
                 skin: '#e2a778',
                 shirt: '#7e22ce',
                 shorts: '#0f172a',
@@ -3612,6 +3612,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 this.activeSummon = null;
                 this.shieldTimer = 0;
                 this.maxShieldTimer = 3.0;
+                this.fairyShieldTimer = 0; // v766: Crystal仙氣護盾2.5秒吸收35點
+                this.maxFairyShieldTimer = 2.5;
+                this.fairyShieldHp = 0;
+                this.maxFairyShieldHp = 35;
                 this.guardHp = 140;
                 this.maxGuardHp = 140;
                 this.isGuarding = false;
@@ -3846,16 +3850,31 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                                 this.x = Math.max(58, Math.min(game.worldWidth - 58, this.x + this.facing * 240));
                             }
 
-                            this.vx = 0;
                             this.vz = 0;
                             this.runTime = 0;
                             this.dashBufferTimer = 0;
                             this.invulnTimer = Math.max(this.invulnTimer, 0.25);
-                            this.state = 'IDLE';
+                            // v766: 閃現後開仙氣護盾（2.5秒吸收35點）；有目標就自動出一下普攻（comboStep1，約30點，背後出招）
+                            this.fairyShieldTimer = 2.5;
+                            this.maxFairyShieldTimer = 2.5;
+                            this.fairyShieldHp = 35;
+                            this.maxFairyShieldHp = 35;
+                            if (target) {
+                                this.state = 'ATTACK';
+                                this.comboStep = 1;
+                                this.comboResetTimer = 0.65;
+                                this.stateTimer = 0.22;
+                                this.hitChecked = false;
+                                this.vx = this.facing * 110;
+                                sfx.swing();
+                            } else {
+                                this.state = 'IDLE';
+                                this.vx = 0;
+                            }
                             sfx.tone(680, 1280, 0.14, 'sine', 0.16);
                             spawnShockwaveRing(this.x, this.y + 42, this.zNorm, '#fef08a', 56, 0.26);
                             spawnHitSparks(this.x, this.y + 42, this.zNorm, '#f472b6', 18);
-                            spawnTextPopup(this.x, this.y + 100, this.zNorm, '🥷 潛行技・煩膠閃現！', '#f9a8d4');
+                            spawnTextPopup(this.x, this.y + 100, this.zNorm, target ? '🥷 煩膠閃現・自動普攻＋仙氣護盾！' : '🥷 煩膠閃現・仙氣護盾！', '#f9a8d4');
                             spawnTextPopup(this.x, this.y + 74, this.zNorm, `「${this.cfg.dashShout || '我無處不在！'}」`, '#fef08a');
                             return;
                         }
@@ -5212,6 +5231,29 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 return attackerTeamWeakened ? Math.max(1, Math.round(damage * 0.75)) : damage;
             }
 
+            absorbFairyShield766(damage) {
+                // v766: 仙氣護盾先扣盾值；打爆花瓣爆開擊退貼身敵人，剩餘傷害先扣血
+                if (!(this.fairyShieldTimer > 0 && this.fairyShieldHp > 0) || damage <= 0) return damage;
+                const absorbed = Math.min(this.fairyShieldHp, damage);
+                this.fairyShieldHp -= absorbed;
+                sfx.tone(920, 1380, 0.09, 'sine', 0.14);
+                spawnHitSparks(this.x, this.y + 52, this.zNorm, '#f9a8d4', 10);
+                spawnHitSparks(this.x, this.y + 52, this.zNorm, '#fde68a', 6);
+                if (this.fairyShieldHp <= 0) {
+                    this.fairyShieldTimer = 0;
+                    spawnShockwaveRing(this.x, this.y + 48, this.zNorm, '#f472b6', 86, 0.32);
+                    spawnTextPopup(this.x, this.y + 96, this.zNorm, '🌸 仙氣護盾爆開！', '#fbcfe8');
+                    if (typeof game !== 'undefined' && game.fighters) game.fighters.forEach(o => {
+                        if (o && o !== this && o.team !== this.team && o.hp > 0 && o.state !== 'KNOCKDOWN' && Math.abs(o.x - this.x) <= 95 && Math.abs(o.zNorm - this.zNorm) <= 0.20) {
+                            o.vx = (Math.sign(o.x - this.x) || this.facing) * 300;
+                        }
+                    });
+                } else {
+                    spawnTextPopup(this.x, this.y + 88, this.zNorm, `🌸 仙氣護盾吸收${absorbed}（剩${this.fairyShieldHp}）`, '#fbcfe8');
+                }
+                return damage - absorbed;
+            }
+
             takeHit(damage, knockVx, knockVy, isHeavy = false) {
                 const originalDamage742 = damage;
                 damage = this.cherubWeakenedDamage(damage);
@@ -5224,6 +5266,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     }
                     return;
                 }
+                damage = this.absorbFairyShield766(damage); // v766
+                if (damage <= 0) return;
                 if (this.shieldTimer > 0) {
                     sfx.tone(780, 1220, 0.09, 'sine', 0.14);
                     spawnHitSparks(this.x, this.y + 42, this.zNorm, '#f472b6', 8);
@@ -5301,6 +5345,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     }
                     return;
                 }
+                if (damage > 0) { damage = this.absorbFairyShield766(damage); if (damage <= 0) return; } // v766: 護盾未爆連定身一齊擋
                 if (this.shieldTimer > 0) {
                     sfx.tone(780, 1220, 0.09, 'sine', 0.14);
                     spawnHitSparks(this.x, this.y + 42, this.zNorm, '#f472b6', 8);
@@ -5386,6 +5431,13 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 if (this.dashBufferTimer > 0) this.dashBufferTimer = Math.max(0, this.dashBufferTimer - dt);
                 if (this.dashCdTipTimer > 0) this.dashCdTipTimer = Math.max(0, this.dashCdTipTimer - dt);
                 if (this.shieldTimer > 0) this.shieldTimer = Math.max(0, this.shieldTimer - dt);
+                if (this.fairyShieldTimer > 0) { // v766
+                    this.fairyShieldTimer = Math.max(0, this.fairyShieldTimer - dt);
+                    if (this.fairyShieldTimer <= 0 && this.fairyShieldHp > 0) {
+                        this.fairyShieldHp = 0;
+                        spawnHitSparks(this.x, this.y + 52, this.zNorm, '#fbcfe8', 12); // 自然到期化花瓣，冇擊退
+                    }
+                }
                 if (this.guardJustTimer > 0) {
                     this.guardJustTimer = Math.max(0, this.guardJustTimer - dt);
                     if (this.guardJustTimer <= 0 && this.guardJustCooldownTimer <= 0) this.guardJustCooldownTimer = 0.65;
@@ -8327,6 +8379,62 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 ctx.restore();
             }
 
+            if (f.fairyShieldTimer > 0 && f.fairyShieldHp > 0 && f.hp > 0) { // v766: 仙氣護盾粉金泡泡＋花瓣星光，唔遮人
+                ctx.save();
+                const t766 = performance.now() * 0.004;
+                const pulse767 = 1 + Math.sin(performance.now() * 0.006) * 0.035; // v767: 護圈呼吸發光
+                const bx766 = sx, by766 = drawY - 62 * scale;
+                const rx766 = 46 * scale * pulse767, ry766 = 66 * scale * pulse767;
+                // v767: 外層粉紅光暈（透光發光，additive 疊加，唔遮人）
+                ctx.globalCompositeOperation = 'lighter';
+                for (let g767 = 3; g767 >= 1; g767--) {
+                    const glow767 = ctx.createRadialGradient(bx766, by766, ry766 * 0.55, bx766, by766, ry766 * (1 + g767 * 0.16));
+                    glow767.addColorStop(0, 'rgba(244,114,182,0)');
+                    glow767.addColorStop(0.78, `rgba(236,72,153,${0.10 + g767 * 0.035})`);
+                    glow767.addColorStop(1, 'rgba(236,72,153,0)');
+                    ctx.fillStyle = glow767;
+                    ctx.beginPath(); ctx.ellipse(bx766, by766, rx766 * (1 + g767 * 0.16), ry766 * (1 + g767 * 0.16), 0, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalCompositeOperation = 'source-over';
+                const grad766 = ctx.createRadialGradient(bx766 - rx766 * 0.35, by766 - ry766 * 0.4, 6 * scale, bx766, by766, ry766);
+                grad766.addColorStop(0, 'rgba(255,255,255,0.22)');
+                grad766.addColorStop(0.45, 'rgba(249,168,212,0.14)');
+                grad766.addColorStop(0.82, 'rgba(244,114,182,0.30)');
+                grad766.addColorStop(1, 'rgba(236,72,153,0.48)');
+                ctx.fillStyle = grad766;
+                ctx.shadowColor = 'rgba(236,72,153,0.95)';
+                ctx.shadowBlur = 22 * scale;
+                ctx.beginPath(); ctx.ellipse(bx766, by766, rx766, ry766, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(251,207,232,0.98)'; ctx.stroke();
+                ctx.shadowBlur = 12 * scale;
+                ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(244,114,182,0.95)';
+                ctx.beginPath(); ctx.ellipse(bx766, by766, rx766 * 0.92, ry766 * 0.94, 0, 0, Math.PI * 2); ctx.stroke();
+                ctx.shadowBlur = 0;
+                // v767: 左上透光高光弧，好似玻璃泡泡反光
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.lineWidth = 4 * scale; ctx.lineCap = 'round';
+                ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+                ctx.beginPath(); ctx.ellipse(bx766, by766, rx766 * 0.86, ry766 * 0.88, 0, Math.PI * 1.08, Math.PI * 1.52); ctx.stroke();
+                ctx.lineWidth = 2 * scale; ctx.strokeStyle = 'rgba(251,207,232,0.55)';
+                ctx.beginPath(); ctx.ellipse(bx766, by766, rx766 * 0.78, ry766 * 0.82, 0, Math.PI * 0.15, Math.PI * 0.42); ctx.stroke();
+                ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'butt';
+                for (let i766 = 0; i766 < 8; i766++) {
+                    const a766 = t766 + i766 * Math.PI / 4;
+                    const px766 = bx766 + Math.cos(a766) * rx766, py766 = by766 + Math.sin(a766) * ry766;
+                    ctx.save(); ctx.translate(px766, py766); ctx.rotate(a766 + Math.PI / 2);
+                    ctx.shadowColor = 'rgba(236,72,153,0.9)'; ctx.shadowBlur = 8 * scale;
+                    ctx.fillStyle = i766 % 2 ? 'rgba(253,230,138,0.95)' : 'rgba(249,168,212,0.95)';
+                    ctx.beginPath(); ctx.ellipse(0, 0, 3.2 * scale, 6 * scale, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                }
+                const barW766 = 64, barY766 = Math.round(drawY - (164 + headLift) * scale);
+                ctx.fillStyle = 'rgba(9,13,22,0.85)'; ctx.fillRect(sx - barW766 / 2 - 1, barY766 - 1, barW766 + 2, 7);
+                ctx.fillStyle = '#f9a8d4'; ctx.fillRect(sx - barW766 / 2, barY766, barW766 * Math.max(0, f.fairyShieldHp / (f.maxFairyShieldHp || 35)), 5);
+                ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#090d16';
+                const label766 = `🌸 仙氣護盾 ${f.fairyShieldHp}・${f.fairyShieldTimer.toFixed(1)}s`;
+                ctx.strokeText(label766, sx, barY766 - 4); ctx.fillStyle = '#fbcfe8'; ctx.fillText(label766, sx, barY766 - 4);
+                ctx.restore();
+            }
+
             if (f.shieldTimer > 0 && f.hp > 0) {
                 ctx.save();
                 const pulse = 1 + Math.sin(performance.now() * 0.015) * 0.04;
@@ -8525,7 +8633,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
 
             if (f.isPlayer && f.hp > 0) {
                 ctx.save();
-                const hasOverheadBar = isHulk || isLoveBuff || isCaffeine || isStealth || f.stunTimer > 0 || f.ambulanceLockTimer > 0 || f.cardLockTimer > 0 || f.shieldTimer > 0 || f.cherubWeakenTimer > 0 || f.isGuarding || f.guardHp < f.maxGuardHp || f.guardBreakTimer > 0;
+                const hasOverheadBar = isHulk || isLoveBuff || isCaffeine || isStealth || f.stunTimer > 0 || f.ambulanceLockTimer > 0 || f.cardLockTimer > 0 || f.shieldTimer > 0 || f.fairyShieldTimer > 0 || f.cherubWeakenTimer > 0 || f.isGuarding || f.guardHp < f.maxGuardHp || f.guardBreakTimer > 0;
                 const bobY = Math.sin(performance.now() * 0.008) * 2.5;
                 const HEAD_TOP = { bp: 150, memo: 161, jessie: 157, man: 178, ahfai: 148, tom: 134, mike: 134, crystal: 163, rita: 157, yan: 124, lawrence: 161, mangyeh: 152, gerald: 134 };
                 const triBase = (HEAD_TOP[f.cfg.id] || 124) + headLift + (hasOverheadBar ? 20 : 0);
@@ -12344,7 +12452,7 @@ game.particles.forEach(pt => {
             setDetailMove727('detail-move2', f.id === 'tom'
                 ? `🥷 潛行技（雙推方向＋A）：${f.dashName}（冷卻${dashCd}秒）・潛行無敵3秒`
                 : (f.id === 'crystal'
-                    ? `🥷 潛行技（雙推方向＋A）：${f.dashName}（冷卻${dashCd}秒）・瞬移至對手背後`
+                    ? `🥷 潛行技（雙推方向＋A）：${f.dashName}（冷卻${dashCd}秒）・瞬移背後自動普攻＋仙氣護盾2.5秒吸35`
                     : (f.id === 'memo'
                         ? `🪄 魔法技（雙推方向＋A）：${f.dashName}（冷卻${dashCd}秒）・飛出四張A4紙擊倒對手`
                         : (f.id === 'jessie'
