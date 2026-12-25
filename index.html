@@ -2271,6 +2271,20 @@
             #select-title { font-size: 10.5px !important; }
         }
     </style>
+    <style>
+        /* v778 暱稱認領碼 PIN */
+        #entry-pin-input, #inline-pin-input, #pin-box input {
+            background: var(--paper2) !important; color: var(--ink) !important;
+            border: 2px solid var(--post-green) !important; letter-spacing: .35em; text-align: center;
+        }
+        /* v781：撳暱稱登出／切換帳戶 */
+        #select-nickname-badge { cursor: pointer; touch-action: manipulation; font-family: inherit; }
+        #select-nickname-badge:active { transform: scale(.96); }
+        #btn-pin-box-toggle, #btn-pin-box-confirm {
+            background: var(--post-green) !important; color: #F2FFF5 !important;
+            border: 2px solid var(--post-green-d) !important;
+        }
+    </style>
 </head>
 <body>
 
@@ -2296,9 +2310,11 @@
             <h2 class="text-xl font-black text-white">歡迎來到 GPO 齊打交</h2>
             <p class="text-xs text-slate-200 leading-relaxed">
                 請輸入你的出戰暱稱進入遊戲選單<br>
-                ⚠️ <span class="text-amber-300 font-black">暱稱一經鎖定便不能更改</span>
+                ⚠️ <span class="text-amber-300 font-black">登入後撳選單入面嘅暱稱牌，就可以登出切換帳戶</span><br>
+                🔑 新暱稱同舊暱稱第一次入嚟，都由你自己設定6位密碼；之後換機／清cache入返同一暱稱＋密碼，就可以攞返自己個名，唔使改名。密碼唔好話俾人知。
             </p>
             <input id="entry-nick-input" type="text" maxlength="16" placeholder="輸入暱稱（最多8個中文字或同等長度英文字）" style="touch-action: auto; user-select: text; -webkit-user-select: text;" class="w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
+            <input id="entry-pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6位密碼" style="touch-action: auto; user-select: text; -webkit-user-select: text;" class="w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
             <div id="entry-nick-error" class="text-[11px] font-bold text-rose-300 min-h-[1rem]"></div>
             <button id="btn-entry-nick-confirm" type="button" style="touch-action: manipulation;" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg active:scale-95">
                 進入遊戲選單
@@ -2408,14 +2424,24 @@
                     <h1 class="text-lg sm:text-2xl font-black text-white leading-tight">GPO 齊打交</h1>
                 </div>
                 <div id="nick-room-row" class="flex items-center gap-1.5 flex-wrap min-w-0">
-                <div id="select-nickname-badge" class="glass border-cyan-400/70 bg-slate-900/80 rounded-xl px-2.5 py-1 text-xs font-black text-cyan-200 whitespace-nowrap shrink-0">
+                <button id="select-nickname-badge" type="button" title="撳暱稱登出／切換帳戶" aria-label="暱稱，撳嚟登出切換帳戶" class="glass border-cyan-400/70 bg-slate-900/80 rounded-xl px-2.5 py-1 text-xs font-black text-cyan-200 whitespace-nowrap shrink-0">
                     👤 暱稱：未設定
-                </div>
+                </button>
                 <div id="inline-nickname-box" class="inline-flex items-center gap-1 shrink-0">
-                    <input id="inline-nick-input" type="text" maxlength="16" placeholder="輸入暱稱（最多8字・鎖定後不可改）" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 154px;" class="rounded-lg px-2 py-1 text-[11px] font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
+                    <input id="inline-nick-input" type="text" maxlength="16" placeholder="輸入暱稱（最多8字・鎖定後不可改）" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 118px;" class="rounded-lg px-2 py-1 text-[11px] font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
+                    <input id="inline-pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6位密碼" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 72px;" class="rounded-lg px-2 py-1 text-[11px] font-bold bg-slate-950 text-white border border-amber-400/70 outline-none" />
                     <button id="btn-inline-nick-lock" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-1 text-[11px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 active:scale-95 transition">
                         鎖定
                     </button>
+                </div>
+                <div id="pin-box" class="hidden inline-flex items-center gap-1 shrink-0 flex-wrap">
+                    <button id="btn-pin-box-toggle" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-1 text-[11px] font-black active:scale-95 transition">🔑 設定密碼</button>
+                    <span id="pin-box-fields" class="hidden inline-flex items-center gap-1">
+                        <input id="pin-box-current" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="現有密碼" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 72px;" class="rounded-lg px-2 py-1 text-[11px] font-bold bg-slate-950 text-white border outline-none" />
+                        <input id="pin-box-input" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6位密碼" style="touch-action: auto; user-select: text; -webkit-user-select: text; width: 72px;" class="rounded-lg px-2 py-1 text-[11px] font-bold bg-slate-950 text-white border outline-none" />
+                        <button id="btn-pin-box-confirm" type="button" style="touch-action: manipulation;" class="rounded-lg px-2 py-1 text-[11px] font-black active:scale-95 transition">確認</button>
+                    </span>
+                    <span id="pin-box-msg" class="text-[10px] font-bold"></span>
                 </div>
                 <div id="online-room-bar" class="hidden inline-flex items-center gap-1.5 bg-slate-900/90 border border-cyan-400/60 rounded-xl px-2 py-0.5 text-[11px]">
                     <span id="online-room-status" class="font-bold text-cyan-200">連線大廳</span>
@@ -6151,7 +6177,35 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         const ROOM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbySzAnJGpEsFAVooY7oEHTF7Lk2Cg6PONi2vY8Bn2m-9q-FHM7lX2fZyjHsm8k82PcVfQ/exec';
         const LB_PLAYER_ID_KEY = 'gpo_fight_player_id_v1';
         const LB_NICKNAME_KEY = 'gpo_fight_nickname_v1';
-        const LB_CACHE_KEY = 'gpo_fight_lb_cache_v776';
+        const LB_CACHE_KEY = 'gpo_fight_lb_cache_v778';
+        // v778：暱稱認領碼 PIN。後台 authVersion>=2 先啟用，舊後台唔會收到 auth 請求（唔會誤寫榜）。
+        const LB_AUTH_TOKEN_KEY = 'gpo_fight_auth_token_v778';
+        const LB_PIN_SET_KEY = 'gpo_fight_pin_set_v778';
+        const LB_MUST_CHANGE_PIN_KEY = 'gpo_fight_must_change_pin_v778';
+        let lbAuthVersion778 = 0;
+        function getAuthToken778() { try { return localStorage.getItem(LB_AUTH_TOKEN_KEY) || ''; } catch (_) { return ''; } }
+        function passwordUiText779(t) { return String(t || '').replaceAll('認領碼', '密碼').replaceAll('一次性碼', '一次性密碼').replaceAll('認領', '登入').replaceAll('PIN', '密碼'); }
+        // v780：舊暱稱未設密碼，第一次由玩家自己設定密碼攞返個名（後台 authVersion 3）；舊後台回 legacy_no_pin 時唔好嚇親玩家
+        function authErrorText780(data) { if (data && data.code === 'legacy_no_pin') return '⏳ 後台更新緊，請稍後再試：舊暱稱第一次入嚟可以自己設定密碼攞返個名'; return passwordUiText779((data && data.message) || '⚠️ 登入失敗，請重試'); }
+            function isPinSet778() { try { return localStorage.getItem(LB_PIN_SET_KEY) === '1'; } catch (_) { return false; } }
+        function mustChangePin778() { try { return localStorage.getItem(LB_MUST_CHANGE_PIN_KEY) === '1'; } catch (_) { return false; } }
+        async function postNicknameAuth778(payload) {
+            const res = await fetch(LEADERBOARD_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ ...payload, playerId: getOrCreatePlayerId() })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (data && data.status === 'ok') {
+                try {
+                    if (data.authToken) localStorage.setItem(LB_AUTH_TOKEN_KEY, data.authToken);
+                    localStorage.setItem(LB_PIN_SET_KEY, '1');
+                    if (data.mustChangePin) localStorage.setItem(LB_MUST_CHANGE_PIN_KEY, '1');
+                    else localStorage.removeItem(LB_MUST_CHANGE_PIN_KEY);
+                } catch (_) {}
+            }
+            return data || {};
+        }
         // v775：龍虎榜分單人／雙人。後端試算表冇模式欄，唔改後端、唔郁舊紀錄：
         // 雙人紀錄用 playerId/entryId 加 #2v2 後綴同 charName 加 🤝2vs2 標記編碼，
         // 後端照舊保存同回傳呢啲欄位，前端按標記分榜；冇標記嘅舊紀錄全部歸單人榜。
@@ -6279,17 +6333,20 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 } finally {
                     if (timer) clearTimeout(timer);
                 }
-                const rows = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+                const rows = [].concat(Array.isArray(data.leaderboard) ? data.leaderboard : [],
+                    Array.isArray(data.leaderboard2v2) ? data.leaderboard2v2 : []);
+                lbAuthVersion778 = Number(data.authVersion || 0);
                 try {
-                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now() }));
+                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now(), authVersion: lbAuthVersion778 }));
                 } catch (_) {}
-                return { checked: true, taken: matchTaken(rows) };
+                return { checked: true, taken: matchTaken(rows), authVersion: lbAuthVersion778 };
             } catch (_) {
                 // 若網絡暫時未能連線，退回檢查本地快取
                 try {
                     const cached = JSON.parse(sessionStorage.getItem(LB_CACHE_KEY) || 'null');
                     if (cached && Array.isArray(cached.rows)) {
-                        return { checked: false, taken: matchTaken(cached.rows) };
+                        lbAuthVersion778 = Number(cached.authVersion || 0);
+                        return { checked: false, taken: matchTaken(cached.rows), authVersion: lbAuthVersion778 };
                     }
                 } catch (_) {}
                 return { checked: false, taken: false };
@@ -6399,6 +6456,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
 
             const is2v2Board = summary.boardMode === '2v2' || game.mode === 'team2v2';
             const payload = {
+                action: 'submitScore',
+                authToken: getAuthToken778(),
                 // 版67：playerId 只放玩家ID本身，局ID只放入 entryId 做去重key，
                 // 避免 playerId 帶 #局ID 令暱稱撞名檢查誤判自己嘅紀錄係他人
                 // v775：雙人榜 playerId 加 #2v2 後綴，同單人紀錄分開保留最高分，
@@ -6459,8 +6518,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const res = await fetch(url, { method: 'GET' });
                 const data = await res.json();
                 const rows = [].concat(Array.isArray(data.leaderboard) ? data.leaderboard : [], Array.isArray(data.leaderboard2v2) ? data.leaderboard2v2 : [], Array.isArray(data.leaderboard1v1) ? data.leaderboard1v1 : []);
+                lbAuthVersion778 = Number(data.authVersion || lbAuthVersion778 || 0);
                 try {
-                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now() }));
+                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now(), authVersion: lbAuthVersion778 }));
                 } catch (_) {}
                 lbAllRows775 = rows;
                 showLbBoard775(lbBoardTab775);
@@ -6621,8 +6681,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
             if (badgeEl) {
                 badgeEl.textContent = nick
-                    ? `暱稱：${nick}`
+                    ? `暱稱：${nick} ⏻`
                     : '暱稱：未設定';
+                badgeEl.title = nick ? '撳暱稱登出／切換帳戶' : '未登入';
                 badgeEl.classList.remove('border-rose-400', 'text-rose-300');
                 badgeEl.classList.add('border-cyan-400/70', 'text-cyan-200');
             }
@@ -6632,6 +6693,101 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             if (input) {
                 input.classList.remove('border-rose-400');
                 input.classList.add('border-amber-400/70');
+            }
+            const pinBox = document.getElementById('pin-box');
+            const pinToggle = document.getElementById('btn-pin-box-toggle');
+            if (pinBox) pinBox.classList.toggle('hidden', !nick);
+            if (pinToggle) {
+                pinToggle.textContent = mustChangePin778() ? '🔑 改密碼（一次性密碼）'
+                    : (!isPinSet778() ? '🔑 設定密碼'
+                    : (!getAuthToken778() ? '🔑 用密碼登入' : '🔑 密碼登入／換機'));
+            }
+            const pinCurrent = document.getElementById('pin-box-current');
+            if (pinCurrent) pinCurrent.classList.toggle('hidden', !mustChangePin778());
+            const pinInput = document.getElementById('pin-box-input');
+            if (pinInput) pinInput.placeholder = mustChangePin778() ? '新6位密碼' : '6位密碼';
+        }
+
+        // v781：撳暱稱登出／切換帳戶。只清本機登入狀態，龍虎榜紀錄同密碼保留；
+        // 換新 playerId，唔好令下一個帳戶同上一個帳戶共用本機身份。
+        function logoutNickname781() {
+            const nick = getSavedNickname();
+            if (!nick) { promptUnsetNickname(); return; }
+            const ok = window.confirm(`登出「${nick}」？\n\n龍虎榜紀錄同密碼會保留，之後入返暱稱＋6位密碼就可以登入返。登出後可以切換其他帳戶。`);
+            if (!ok) return;
+            try {
+                localStorage.removeItem(LB_NICKNAME_KEY);
+                localStorage.removeItem(LB_AUTH_TOKEN_KEY);
+                localStorage.removeItem(LB_PIN_SET_KEY);
+                localStorage.removeItem(LB_MUST_CHANGE_PIN_KEY);
+                localStorage.setItem(LB_PLAYER_ID_KEY, 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36));
+            } catch (_) {}
+            ['entry-nick-input','entry-pin-input','inline-nick-input','inline-pin-input','pin-box-current','pin-box-input'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.value = '';
+            });
+            const pinFields = document.getElementById('pin-box-fields');
+            if (pinFields) pinFields.classList.add('hidden');
+            const pinMsg = document.getElementById('pin-box-msg');
+            if (pinMsg) pinMsg.textContent = '';
+            const errEl = document.getElementById('entry-nick-error');
+            if (errEl) { errEl.className = 'text-[11px] font-bold text-amber-200 min-h-[1rem]'; errEl.textContent = `已登出「${nick}」，請入暱稱＋密碼登入或切換帳戶`; }
+            refreshNicknameHeader();
+            const selectEl = document.getElementById('screen-select');
+            const entryEl = document.getElementById('screen-entry');
+            if (selectEl) selectEl.classList.add('hidden');
+            if (entryEl) { entryEl.classList.remove('hidden'); entryEl.classList.add('flex'); entryEl.style.display = ''; }
+            game.screen = 'SELECT';
+            game.lastTime = performance.now();
+            const inputEl = document.getElementById('entry-nick-input');
+            setTimeout(() => { try { if (inputEl) inputEl.focus(); } catch (_) {} }, 60);
+        }
+
+        let pinBoxChecking778 = false;
+        async function handlePinBox778() {
+            if (pinBoxChecking778) return;
+            const nick = getSavedNickname();
+            const msgEl = document.getElementById('pin-box-msg');
+            const pinEl = document.getElementById('pin-box-input');
+            const curEl = document.getElementById('pin-box-current');
+            const pin = pinEl ? String(pinEl.value || '').trim() : '';
+            const setMsg = (t, ok) => { if (msgEl) { msgEl.textContent = passwordUiText779(t); msgEl.style.color = ok ? '#007A3D' : '#C8102E'; } };
+            if (!nick) return;
+            if (!/^\d{6}$/.test(pin)) { setMsg('請輸入6位數字密碼', false); return; }
+            if (lbAuthVersion778 < 2) {
+                // 未知後台版本時先核對一次，唔好向舊後台送 auth 請求
+                const chk = await checkNicknameTakenOnLeaderboard(nick).catch(() => ({ authVersion: 0 }));
+                if (Number(chk.authVersion || 0) < 2) { setMsg('後台未更新，密碼功能暫未生效', false); return; }
+            }
+            pinBoxChecking778 = true;
+            setMsg('處理中...', true);
+            try {
+                let data;
+                if (mustChangePin778()) {
+                    const cur = curEl ? String(curEl.value || '').trim() : '';
+                    if (!/^\d{6}$/.test(cur)) { setMsg('請輸入現有一次性密碼', false); return; }
+                    data = await postNicknameAuth778({ action: 'setPin', nickname: nick, currentPin: cur, newPin: pin });
+                } else if (isPinSet778()) {
+                    data = await postNicknameAuth778({ action: 'nicknameAuth', nickname: nick, pin });
+                } else {
+                    data = await postNicknameAuth778({ action: 'setPin', nickname: nick, pin });
+                }
+                if (data && data.status === 'ok') {
+                    if (data.nickname) saveLockedNickname(data.nickname);
+                    if (pinEl) pinEl.value = '';
+                    if (curEl) curEl.value = '';
+                    setMsg(mustChangePin778() ? '✅ 已改密碼，請記住新密碼' : (data.auth === 'legacy_first_claim' ? '✅ 已用你設定嘅密碼攞返舊暱稱，請記住密碼' : '✅ 密碼已生效'), true);
+                    refreshNicknameHeader();
+                } else if (data && data.code === 'pin_already_set') {
+                    try { localStorage.setItem(LB_PIN_SET_KEY, '1'); } catch (_) {}
+                    setMsg('已設定過，請入現有密碼登入', false);
+                    refreshNicknameHeader();
+                } else {
+                    setMsg(authErrorText780(data), false);
+                }
+            } catch (_) {
+                setMsg('⚠️ 網絡問題，請重試', false);
+            } finally {
+                pinBoxChecking778 = false;
             }
         }
 
@@ -6663,6 +6819,32 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
 
             const checkRes = await checkNicknameTakenOnLeaderboard(cleanNick);
+            const inlinePinEl = document.getElementById('inline-pin-input');
+            const inlinePin = inlinePinEl ? String(inlinePinEl.value || '').trim() : '';
+
+            // v778：後台已更新就用認領碼登記／認領，唔再一刀切封鎖自己舊名
+            if (checkRes.checked && Number(checkRes.authVersion || 0) >= 2) {
+                let authData = {};
+                try {
+                    authData = await postNicknameAuth778({ action: 'nicknameAuth', nickname: cleanNick, pin: inlinePin });
+                } catch (_) { authData = {}; }
+                inlineNickChecking = false;
+                if (lockBtn) { lockBtn.disabled = false; lockBtn.textContent = '鎖定'; }
+                if (authData && authData.status === 'ok') {
+                    saveLockedNickname(authData.nickname || cleanNick);
+                    if (inlinePinEl) inlinePinEl.value = '';
+                    if (nickPromptTimer) { clearTimeout(nickPromptTimer); nickPromptTimer = null; }
+                    refreshNicknameHeader();
+                    return true;
+                }
+                sfx.tone(180, 120, 0.14, 'square', 0.14);
+                if (badgeEl) {
+                    badgeEl.textContent = authErrorText780(authData);
+                    badgeEl.classList.remove('border-cyan-400/70', 'text-cyan-200');
+                    badgeEl.classList.add('border-rose-400', 'text-rose-300');
+                }
+                return false;
+            }
 
             inlineNickChecking = false;
             if (lockBtn) {
@@ -6794,8 +6976,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     const res = await submitScoreToSheet(runSnapshot, lockedNick);
                     if (!document.body.contains(statusLine)) return;
                     statusLine.textContent = res.ok
-                        ? `${res.message}（暱稱：${lockedNick}）`
-                        : `⚠️ ${res.message}`;
+                        ? `${passwordUiText779(res.message)}（暱稱：${lockedNick}）`
+                        : `⚠️ ${passwordUiText779(res.message)}`;
                     statusLine.className = res.ok
                         ? 'text-[11px] font-bold text-emerald-200'
                         : 'text-[11px] font-bold text-rose-300';
@@ -12934,10 +13116,24 @@ game.particles.forEach(pt => {
         document.getElementById('btn-lb-refresh').addEventListener('click', () => fetchLeaderboardRows(true));
         document.getElementById('btn-lb-tab-1v1').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('1v1'); });
         document.getElementById('btn-lb-tab-2v2').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('2v2'); });
+        document.getElementById('select-nickname-badge').addEventListener('click', () => {
+            sfx.init(); sfx.swing();
+            logoutNickname781();
+        });
         document.getElementById('btn-inline-nick-lock').addEventListener('click', () => {
             sfx.init();
             sfx.swing();
             lockInlineNickname();
+        });
+        document.getElementById('btn-pin-box-toggle').addEventListener('click', () => {
+            sfx.init(); sfx.swing();
+            const fields = document.getElementById('pin-box-fields');
+            if (fields) fields.classList.toggle('hidden');
+            refreshNicknameHeader();
+        });
+        document.getElementById('btn-pin-box-confirm').addEventListener('click', () => {
+            sfx.init(); sfx.swing();
+            handlePinBox778();
         });
         document.getElementById('inline-nick-input').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
@@ -12992,7 +13188,26 @@ game.particles.forEach(pt => {
                     }
                 }
 
-                if (checkRes.taken) {
+                if (checkRes.checked && Number(checkRes.authVersion || 0) >= 2) {
+                    // v780：新名自己設定密碼登記；舊名未設密碼第一次由玩家自己設定密碼攞返（先到先得，Uy 2026-12-25 決定）；已設密碼就必須入啱密碼，錯密碼封鎖
+                    const pinEl = document.getElementById('entry-pin-input');
+                    const pin = pinEl ? String(pinEl.value || '').trim() : '';
+                    let authData = {};
+                    try {
+                        authData = await postNicknameAuth778({ action: 'nicknameAuth', nickname: cleanNick, pin });
+                    } catch (_) { authData = {}; }
+                    if (authData && authData.status === 'ok') {
+                        nick = saveLockedNickname(authData.nickname || cleanNick);
+                        if (pinEl) pinEl.value = '';
+                    } else {
+                        sfx.tone(180, 120, 0.14, 'square', 0.14);
+                        if (errEl) {
+                            errEl.className = 'text-[11px] font-bold text-rose-300 min-h-[1rem]';
+                            errEl.textContent = authErrorText780(authData);
+                        }
+                        return;
+                    }
+                } else if (checkRes.taken) {
                     // 版680：恢復防冒認——龍虎榜已有相同暱稱即封鎖進入，必須改用其他暱稱。
                     sfx.tone(180, 120, 0.14, 'square', 0.14);
                     if (errEl) {
@@ -13014,7 +13229,7 @@ game.particles.forEach(pt => {
                     return;
                 }
 
-                nick = saveLockedNickname(cleanNick);
+                if (!nick) nick = saveLockedNickname(cleanNick);
             }
 
             if (errEl) {
@@ -13041,6 +13256,24 @@ game.particles.forEach(pt => {
             const errEl = document.getElementById('entry-nick-error');
             const confirmBtn = document.getElementById('btn-entry-nick-confirm');
             const saved = getSavedNickname();
+            // v781：入場掣一律先綁定；已登入玩家之後撳暱稱登出返嚟，先可以再登入切換帳戶
+            if (inputEl && !inputEl.dataset.entryBound781) {
+                inputEl.dataset.entryBound781 = '1';
+                inputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        try { sfx.init(); sfx.swing(); } catch (_) {}
+                        enterGameMenuFromEntry();
+                    }
+                });
+            }
+            if (confirmBtn && !confirmBtn.dataset.entryBound781) {
+                confirmBtn.dataset.entryBound781 = '1';
+                confirmBtn.addEventListener('click', () => {
+                    try { sfx.init(); sfx.swing(); } catch (_) {}
+                    enterGameMenuFromEntry();
+                });
+            }
 
             if (saved) {
                 const entryEl = document.getElementById('screen-entry');
@@ -13066,21 +13299,8 @@ game.particles.forEach(pt => {
                 inputEl.disabled = false;
                 if (errEl) errEl.textContent = '';
                 setTimeout(() => { try { inputEl.focus(); } catch (_) {} }, 60);
-                inputEl.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        try { sfx.init(); sfx.swing(); } catch (_) {}
-                        enterGameMenuFromEntry();
-                    }
-                });
             }
 
-            if (confirmBtn) {
-                confirmBtn.addEventListener('click', () => {
-                    try { sfx.init(); sfx.swing(); } catch (_) {}
-                    enterGameMenuFromEntry();
-                });
-            }
         }
 
         initSelectUI();
