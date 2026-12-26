@@ -2848,7 +2848,7 @@
             lawrence: 6.0,
             mangyeh: 6.0,
             gerald: 4.0,
-            ben: 7.0 // v822: Betty太屈收返，交百萬票冷卻6→7秒
+            ben: 7.0 // v822: Betty太屈收返，交千萬票冷卻6→7秒
         };
 
         // v693: chok特別攻擊（Uy批准組合，動作記到；每步0.6秒內接續，冷卻6秒）
@@ -3123,8 +3123,8 @@
                 speed: 235, // v831: 步行205->235，跑步235x1.65=387.75（公式vx=cfg.speed*1.65，無四捨五入）
                 atk: 34, // v810: Betty傷害太低，Atk30->34（唔高過謝G36/Lawrence40/Rita42）
                 specialName: '現金壓頂（闊範圍預警後巨疊HK$1000壓落・冷卻14秒）',
-                dashName: '交百萬票！',
-                dashShout: '交百萬票啦！',
+                dashName: '交千萬票！',
+                dashShout: '交千萬票啦！',
                 projType: 'betty_cash',
                 projColor: '#22c55e',
                 shout: '定點收數，現金壓頂！'
@@ -4598,7 +4598,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             return;
                         }
 
-                        // v806 女掌櫃Betty控場技：交百萬票！飛支票命中100%暈眩3秒（格擋正面可擋）
+                        // v806 女掌櫃Betty控場技：交千萬票！飛支票命中100%暈眩3秒（格擋正面可擋）
                         if (this.cfg.id === 'ben') {
                             this.state = 'ATTACK';
                             this.comboStep = 4;
@@ -4606,7 +4606,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             this.hitChecked = true;
                             this.vx = 0;
                             sfx.swing(); sfx.tone(720, 1180, 0.14, 'triangle', 0.15);
-                            spawnTextPopup(this.x, this.y + 104, this.zNorm, '🧾 交百萬票！', '#4ade80');
+                            spawnTextPopup(this.x, this.y + 104, this.zNorm, '🧾 交千萬票！', '#4ade80');
                             spawnTextPopup(this.x, this.y + 78, this.zNorm, `「${this.cfg.dashShout}」`, '#ffffff');
                             game.projectiles.push({ owner: this, type: 'betty_cheque', color: '#22c55e', x: this.x + this.facing * 58, y: this.y + 76, zNorm: this.zNorm, vx: this.facing * 640, vy: 0, vz: 0, gravity: 0, damage: 24, life: 0.85, delay: 0.16, rot: 0 });
                             return;
@@ -6387,22 +6387,43 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         const LB_MUST_CHANGE_PIN_KEY = 'gpo_fight_must_change_pin_v778';
         let lbAuthVersion778 = 0;
         let pendingLbScore821 = null; // v821 legacy_no_pin 時保留成績，設定密碼後自動補上榜
+        // v837：token 綁住登入嗰陣嘅 playerId；本機 playerId 變咗（清快取／主畫面App／登出後殘留）
+        // 後台會回 player_mismatch。記住綁定 playerId 用返嚟交分，唔吻合就保留成績叫玩家重新登入。
+        const LB_AUTH_PLAYER_ID_KEY = 'gpo_fight_auth_player_id_v837';
+        const LB_PENDING_SCORE_KEY = 'gpo_fight_pending_score_v837';
+        function getBoundPlayerId837() { try { return localStorage.getItem(LB_AUTH_PLAYER_ID_KEY) || ''; } catch (_) { return ''; } }
+        function savePendingLbScore837() {
+            try {
+                if (pendingLbScore821) localStorage.setItem(LB_PENDING_SCORE_KEY, JSON.stringify(pendingLbScore821));
+                else localStorage.removeItem(LB_PENDING_SCORE_KEY);
+            } catch (_) {}
+        }
+        function restorePendingLbScore837() {
+            try {
+                const raw = localStorage.getItem(LB_PENDING_SCORE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.summary && parsed.summary.score > 0 && parsed.nickname) pendingLbScore821 = parsed;
+            } catch (_) {}
+        }
+        restorePendingLbScore837();
         function getAuthToken778() { try { return localStorage.getItem(LB_AUTH_TOKEN_KEY) || ''; } catch (_) { return ''; } }
         function passwordUiText779(t) { return String(t || '').replaceAll('認領碼', '密碼').replaceAll('一次性碼', '一次性密碼').replaceAll('認領', '登入').replaceAll('PIN', '密碼'); }
         // v780：舊暱稱未設密碼，第一次由玩家自己設定密碼攞返個名（後台 authVersion 3）；舊後台回 legacy_no_pin 時唔好嚇親玩家
-        function authErrorText780(data) { if (data && data.code === 'legacy_no_pin') return '⏳ 後台更新緊，請稍後再試：舊暱稱第一次入嚟可以自己設定密碼攞返個名'; const text784 = passwordUiText779((data && data.message) || '⚠️ 登入失敗，請重試'); if (data && (data.code === 'bad_pin' || data.code === 'pin_locked')) return text784 + '；唔記得就撳下面「忘記密碼？」'; return text784; }
+        function authErrorText780(data) { if (data && data.code === 'legacy_no_pin') return '⏳ 後台更新緊，請稍後再試：舊暱稱第一次入嚟可以自己設定密碼攞返個名'; if (data && (data.code === 'player_mismatch' || data.code === 'invalid_token' || data.code === 'owner_mismatch')) return '⚠️ 登入狀態同呢部機唔吻合，請入返6位密碼重新登入'; const rawMsg837 = (data && data.message) || ''; const text784 = passwordUiText779(/^[a-z_]+$/.test(rawMsg837) ? '⚠️ 登入失敗，請重試' : (rawMsg837 || '⚠️ 登入失敗，請重試')); if (data && (data.code === 'bad_pin' || data.code === 'pin_locked')) return text784 + '；唔記得就撳下面「忘記密碼？」'; return text784; }
             function isPinSet778() { try { return localStorage.getItem(LB_PIN_SET_KEY) === '1'; } catch (_) { return false; } }
         function mustChangePin778() { try { return localStorage.getItem(LB_MUST_CHANGE_PIN_KEY) === '1'; } catch (_) { return false; } }
         async function postNicknameAuth778(payload) {
             const res = await fetch(LEADERBOARD_ENDPOINT, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ ...payload, playerId: getOrCreatePlayerId() })
+                body: JSON.stringify({ ...payload, playerId: getBoundPlayerId837() || getOrCreatePlayerId() })
             });
             const data = await res.json().catch(() => ({}));
             if (data && data.status === 'ok') {
                 try {
                     if (data.authToken) localStorage.setItem(LB_AUTH_TOKEN_KEY, data.authToken);
+                    if (data.playerId) localStorage.setItem(LB_AUTH_PLAYER_ID_KEY, data.playerId);
                     localStorage.setItem(LB_PIN_SET_KEY, '1');
                     if (data.mustChangePin) localStorage.setItem(LB_MUST_CHANGE_PIN_KEY, '1');
                     else localStorage.removeItem(LB_MUST_CHANGE_PIN_KEY);
@@ -6570,7 +6591,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             });
         }
 
+        let fallbackPlayerId837 = '';
         function getOrCreatePlayerId() {
+            const bound837 = getBoundPlayerId837();
+            if (bound837) return bound837;
             try {
                 let pid = localStorage.getItem(LB_PLAYER_ID_KEY);
                 if (!pid) {
@@ -6579,7 +6603,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 }
                 return pid;
             } catch (_) {
-                return 'p_guest_' + Date.now().toString(36);
+                if (!fallbackPlayerId837) fallbackPlayerId837 = 'p_guest_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+                return fallbackPlayerId837;
             }
         }
 
@@ -6812,7 +6837,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json().catch(() => ({}));
-                if (data && (data.status === 'ok' || data.status === 'updated' || data.status === 'created' || data.status === 'kept')) { pendingLbScore821 = null;
+                if (data && (data.status === 'ok' || data.status === 'updated' || data.status === 'created' || data.status === 'kept')) { pendingLbScore821 = null; savePendingLbScore837();
                     return {
                         ok: true,
                         newBest: data.newBest !== false,
@@ -6824,9 +6849,24 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const code821 = (data && data.code) || '';
                 if (code821 === 'legacy_no_pin' || code821 === 'owner_mismatch') {
                     pendingLbScore821 = { summary: { ...summary }, nickname: finalNick };
+                    savePendingLbScore837();
                     return { ok: false, code: code821, message: '呢個舊暱稱未設定密碼，成績已保留；撳下面設定6位密碼後會自動補上榜' };
                 }
-                return { ok: false, code: code821, message: (data && data.message) || '上傳失敗，請稍後再試' };
+                if (code821 === 'player_mismatch' || code821 === 'invalid_token') {
+                    // v837：登入狀態同呢部機唔吻合（token 綁舊 playerId）。保留成績，清走失效 token，
+                    // 叫玩家入返6位密碼重新登入，成功後自動補上榜；唔顯示後台原文，唔好唔見成績。
+                    pendingLbScore821 = { summary: { ...summary }, nickname: finalNick };
+                    savePendingLbScore837();
+                    try {
+                        localStorage.removeItem(LB_AUTH_TOKEN_KEY);
+                        localStorage.removeItem(LB_AUTH_PLAYER_ID_KEY);
+                        localStorage.setItem(LB_PIN_SET_KEY, '1');
+                    } catch (_) {}
+                    refreshNicknameHeader();
+                    return { ok: false, code: code821, message: '登入狀態同呢部機唔吻合，成績已保留；撳下面入返6位密碼重新登入，之後會自動補上榜' };
+                }
+                const rawSubmitMsg837 = (data && data.message) || '';
+                return { ok: false, code: code821, message: /^[a-z_]+$/.test(rawSubmitMsg837) ? '上傳失敗，請稍後再試' : (rawSubmitMsg837 || '上傳失敗，請稍後再試') };
             } catch (_) {
                 return { ok: false, message: '網絡逾時或無法連線至龍虎榜伺服器' };
             }
@@ -7058,6 +7098,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             try {
                 localStorage.removeItem(LB_NICKNAME_KEY);
                 localStorage.removeItem(LB_AUTH_TOKEN_KEY);
+                localStorage.removeItem(LB_AUTH_PLAYER_ID_KEY);
                 localStorage.removeItem(LB_PIN_SET_KEY);
                 localStorage.removeItem(LB_MUST_CHANGE_PIN_KEY);
                 localStorage.setItem(LB_PLAYER_ID_KEY, 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36));
@@ -7124,7 +7165,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     if (pinFieldsDone783) pinFieldsDone783.classList.add('hidden');
                     setTimeout(refreshNicknameHeader, 1200);
                     if (pendingLbScore821) {
-                        const pending821 = pendingLbScore821; pendingLbScore821 = null;
+                        const pending821 = pendingLbScore821; pendingLbScore821 = null; savePendingLbScore837();
                         setMsg('✅ 密碼已生效，補上榜緊...', true);
                         const res821 = await submitScoreToSheet(pending821.summary, pending821.nickname);
                         setMsg(res821.ok ? '✅ 已補上榜：' + res821.message : '⚠️ 補上榜失敗：' + res821.message, res821.ok);
@@ -7335,18 +7376,18 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     statusLine.className = res.ok
                         ? 'text-[11px] font-bold text-emerald-200'
                         : 'text-[11px] font-bold text-rose-300';
-                    if (!res.ok && (res.code === 'legacy_no_pin' || res.code === 'owner_mismatch')) {
+                    if (!res.ok && (res.code === 'legacy_no_pin' || res.code === 'owner_mismatch' || res.code === 'player_mismatch' || res.code === 'invalid_token')) {
                         const pinBtn821 = document.createElement('button');
                         pinBtn821.type = 'button'; pinBtn821.style.touchAction = 'manipulation';
                         pinBtn821.className = 'w-full py-2 px-3 rounded-xl bg-emerald-500 text-white font-black text-xs active:scale-95';
-                        pinBtn821.textContent = '🔑 設定密碼後自動補上榜';
+                        pinBtn821.textContent = (res.code === 'player_mismatch' || res.code === 'invalid_token') ? '🔑 入密碼重新登入後自動補上榜' : '🔑 設定密碼後自動補上榜';
                         pinBtn821.onclick = () => {
                             document.getElementById('btn-modal-select').click();
                             const fields821 = document.getElementById('pin-box-fields');
                             if (fields821) fields821.classList.remove('hidden');
                             refreshNicknameHeader();
                             const msg821 = document.getElementById('pin-box-msg');
-                            if (msg821) { msg821.textContent = '設定6位密碼後，剛才成績會自動補上榜'; msg821.style.color = '#007A3D'; }
+                            if (msg821) { msg821.textContent = (res.code === 'player_mismatch' || res.code === 'invalid_token') ? '入返6位密碼重新登入，剛才成績會自動補上榜' : '設定6位密碼後，剛才成績會自動補上榜'; msg821.style.color = '#007A3D'; }
                             setTimeout(() => { const inp821 = document.getElementById('pin-box-input'); if (inp821) inp821.focus(); }, 80);
                         };
                         box.appendChild(pinBtn821);
@@ -7432,7 +7473,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             if (dir === 0) return;
             const now = performance.now();
             // v809: 雙推方向唔再觸發移動衝刺（太易同跑步/chok撞）；衝刺改長按左/右+擋，見getPlayerInputVector。
-            // v819: 但雙推方向+A係副技/魔法技/控場技觸發，v809誤刪令全角色副技失效（Betty交百萬票出唔到）。
+            // v819: 但雙推方向+A係副技/魔法技/控場技觸發，v809誤刪令全角色副技失效（Betty交千萬票出唔到）。
             // 雙推只入副技緩衝(inputState.dash/grace)，唔影響移動速度；chok完成時tryChokAttack會清走緩衝，chok優先不變。
             if (dir === inputState.lastTapDir && now - inputState.lastTapTime < 420) {
                 inputState.dash = true;
@@ -12520,7 +12561,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                                     } else if (pr.type === 'betty_cheque') {
                                         spawnShockwaveRing(target.x, target.y + 44, target.zNorm, '#22c55e', 84, 0.32);
                                         spawnHitSparks(target.x, target.y + 48, target.zNorm, '#facc15', 20);
-                                        target.applyStun(3.0, pr.damage, '🧾 交百萬票・暈眩3秒！', pr.x);
+                                        target.applyStun(3.0, pr.damage, '🧾 交千萬票・暈眩3秒！', pr.x);
                                     } else if (pr.type === 'betty_link') {
                                         const guarded813 = target.isGuarding && target.guardBreakTimer <= 0 && Math.sign(pr.x - target.x) === target.facing;
                                         spawnShockwaveRing(target.x, target.y + 46, target.zNorm, '#a855f7', 82, 0.32);
