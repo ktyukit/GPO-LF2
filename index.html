@@ -1680,6 +1680,12 @@
         #end-lb-box button, button#end-lb-box { padding-top: 6px !important; padding-bottom: 6px !important; min-height: 0 !important; }
         #screen-modal .glass::after { top: 0px !important; }
 
+
+        /* v839：結算紅標題避開右上角郵票＋郵戳，長2vs2名自動縮字折行 */
+        #modal-badge { max-width: calc(100% - 128px) !important; box-sizing: border-box !important; }
+        #modal-title { box-sizing: border-box !important; width: 100% !important; padding: 0 58px !important; text-align: center !important; overflow-wrap: anywhere !important; word-break: break-word !important; }
+        #modal-title.title-long839 { font-size: 14.5px !important; line-height: 1.25 !important; padding: 0 62px !important; }
+
         /* 版124：綜合總分行移上，縮走標題同分數之間嘅空位 */
         #screen-modal .glass { padding-top: 10px !important; gap: 3px !important; }
         #modal-badge { margin-bottom: 0 !important; }
@@ -6706,11 +6712,26 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
         }
 
-        function computeRankGrade(score, stageClears, totalStages) {
+        function computeRankGrade(score, stageClears, totalStages, is2v2) {
+            // v840: 2vs2只有1關，單關最高3400分（過關1000+血量1000+完美500+速度900），
+            // 唔可以用單人5關門檻（B要5000），否則永遠C級。雙人專屬門檻：
+            if (is2v2) {
+                if (stageClears >= totalStages && score >= 2800) return 'S';
+                if (stageClears >= totalStages && score >= 2350) return 'A';
+                if (stageClears >= totalStages && score >= 1850) return 'B';
+                return 'C';
+            }
             if (stageClears >= totalStages && score >= 12000) return 'S';
             if (stageClears >= totalStages && score >= 9000) return 'A';
             if (score >= 5000 || stageClears >= 3) return 'B';
             return 'C';
+        }
+        // v840: 舊雙人紀錄入榜時用舊門檻寫死C級，顯示時按分數重算，唔改後台紀錄
+        function displayRankGrade840(item) {
+            const is2v2 = item && (item.boardMode === '2v2' || item.mode === 'team2v2' || item.mode === '2v2' || lbBoardTab775 === '2v2');
+            if (!is2v2) return item ? item.rankGrade : 'C';
+            const sc = Number(item.score) || 0;
+            return computeRankGrade(sc, sc > 0 ? 1 : 0, 1, true);
         }
 
         function resetRunScoreState() {
@@ -6747,7 +6768,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             game.totalScore += stagePoints;
 
             const avgHpPct = Math.round(game.hpPctSum / Math.max(1, game.stageClears));
-            const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages);
+            const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages, game.mode === 'team2v2');
 
             game.lastRunSummary = {
                 boardMode: game.mode === 'team2v2' ? '2v2' : '1v1',
@@ -6779,7 +6800,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const totalStages = game.mode === 'arcade' ? 5 : 1;
             const finalTime = game.totalCombatTime + game.stageCombatTime;
             const avgHpPct = game.stageClears > 0 ? Math.round(game.hpPctSum / game.stageClears) : 0;
-            const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages);
+            const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages, game.mode === 'team2v2');
 
             return {
                 boardMode: game.mode === 'team2v2' ? '2v2' : '1v1',
@@ -6943,9 +6964,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const isMe = item.playerId ? (item.playerId === myId || String(item.playerId).indexOf(myId + '#') === 0) : Boolean(myNick && item.nickname === myNick);
                 const fighterObj = FIGHTERS.find(f => f.id === item.charId) || FIGHTERS[0];
                 const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
-                const gradeBadgeColor = item.rankGrade === 'S'
+                const dispGrade840 = displayRankGrade840(item);
+                const gradeBadgeColor = dispGrade840 === 'S'
                     ? 'text-amber-200 bg-amber-400/20 border-amber-400/70'
-                    : (item.rankGrade === 'A'
+                    : (dispGrade840 === 'A'
                         ? 'text-emerald-200 bg-emerald-500/20 border-emerald-400/60'
                         : 'text-cyan-200 bg-cyan-900/60 border-cyan-400/50');
 
@@ -7004,7 +7026,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
 
                 const gradeSpan = document.createElement('span');
                 gradeSpan.className = `font-tech text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded-lg border shrink-0 ${gradeBadgeColor}`;
-                gradeSpan.textContent = `${item.rankGrade}級`;
+                gradeSpan.textContent = `${dispGrade840}級`;
 
                 const scoreSpan = document.createElement('div');
                 scoreSpan.className = 'font-tech text-xs sm:text-sm font-black text-amber-300 whitespace-nowrap';
@@ -8017,7 +8039,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const staleLbBox = document.getElementById('end-lb-box');
             if (staleLbBox) staleLbBox.remove();
             document.getElementById('modal-badge').textContent = badge;
-            document.getElementById('modal-title').textContent = title;
+            const titleEl839 = document.getElementById('modal-title');
+            titleEl839.textContent = title;
+            titleEl839.classList.toggle('title-long839', String(title).length > 20);
             document.getElementById('modal-desc').textContent = desc;
             const btnPrimary = document.getElementById('btn-modal-primary');
             btnPrimary.textContent = primaryLabel;
