@@ -1587,11 +1587,9 @@
         #screen-leaderboard #btn-lb-refresh, #screen-leaderboard #btn-lb-close {
             background: var(--paper2) !important;
         }
-        #screen-leaderboard .glass > div:nth-child(2) {
             background: #FFFDF2 !important; border: 2px solid var(--post-green) !important;
         }
         #lb-player-info { color: var(--ink) !important; }
-        #screen-leaderboard .glass > div:nth-child(2) .font-tech { color: #8A6D1F !important; }
         #lb-status-msg { color: #8A6D1F !important; }
 
         /* 版57複查修正：glass卡片規則權重(1,1,0)高過單ID掣規則，版56只改到背景，
@@ -1711,6 +1709,36 @@
         #lb-list-container, #lb-list-container * { touch-action: pan-x pan-y !important; }
         #lb-list-container { min-height: 0 !important; -webkit-overflow-scrolling: touch; }
     
+
+        /* v832 角色高手榜：一個畫面左右分（左玩家總分40%／右角色王60%），唔切換畫面 */
+        #lb-char-container { display: none; flex: 1; min-height: 0; gap: 8px; }
+        #lb-char-container.on { display: flex; }
+        #lb-char-left { flex: 0 0 40%; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+        #lb-char-right { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+        .lb-char-head { font-size: 11px; font-weight: 900; color: var(--post-green-d); padding: 1px 2px 3px; white-space: nowrap; overflow: hidden; }
+        #lb-char-players { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+        #lb-char-champs { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; align-content: start; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+        .lb-char-row { flex-shrink: 0; border: 1px solid rgba(0,122,61,.35); background: rgba(255,255,255,.55); border-radius: 8px; padding: 2px 6px; color: var(--ink); font-size: 10px; line-height: 1.25; min-width: 0; }
+        .lb-char-row.me { border-color: #d97706; background: rgba(253,224,71,.35); }
+        .lb-char-cell { border: 1px solid rgba(0,122,61,.35); background: rgba(255,255,255,.55); border-radius: 8px; padding: 2px 5px; color: var(--ink); font-size: 9.5px; line-height: 1.2; min-width: 0; }
+        .lb-char-cell.empty { opacity: .55; border-style: dashed; }
+        .lb-char-name { font-weight: 900; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lb-char-sub { overflow-wrap: anywhere; min-width: 0; }
+        .lb-char-score { font-weight: 900; color: #8A6D1F; white-space: nowrap; }
+        /* v836：角色高手榜同單人／雙人榜一樣手指轆上下，唔用三角形掣。
+           全域 * touch-action:none，所以成個容器連子元素（行/格/迷你頭像）
+           同單人榜一樣放返 pan-x pan-y，手指撳喺任何一行開始拖都捲得郁。 */
+        #lb-char-container, #lb-char-container * { touch-action: pan-x pan-y !important; }
+        #lb-char-players, #lb-char-champs { overscroll-behavior: contain; scrollbar-width: thin; }
+        .lb-char-head { display: flex; align-items: center; gap: 4px; }
+        .lb-char-head > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        /* v835：三榜移除榜底帳號行，高度俾返名單；帳號功能喺選角畫面 */
+        /* v835：保留收窄彈窗 gap/padding，名單更高 */
+        body #screen-leaderboard > .glass { gap: 5px !important; padding: 10px 12px !important; }
+        /* v834：角色王迷你頭像（重用現有 drawFighterPortrait，零新素材） */
+        .lb-char-cell { display: flex; align-items: center; gap: 5px; }
+        .lb-char-mini834 { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 6px; border: 1px solid rgba(0,122,61,.45); background: #0b1224; }
+        .lb-char-text834 { flex: 1; min-width: 0; }
         /* v701：Rita Chok技介紹顯示完整（唔截字），配合360px高 */
         #detail-move3 { color: #7C3AED !important; font-size: 10px !important; line-height: 1.25 !important; height: 26px !important; overflow: visible !important; white-space: pre-line !important; text-overflow: clip !important; word-break: break-word !important; }
         #detail-move1, #detail-move2 { height: 22px !important; line-height: 1.15 !important; }
@@ -2655,20 +2683,27 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 text-[11px] bg-slate-900/70 border border-slate-700 rounded-xl px-3 py-1.5 shrink-0">
-                <div id="lb-player-info" class="font-bold text-cyan-200">角色暱稱：未設定（首次上榜時鎖定）</div>
-                <div class="font-tech text-[10px] text-amber-300 shrink-0">通關＋血量＋速度</div>
-            </div>
-
             <div class="flex items-center justify-center gap-2 shrink-0" role="tablist" aria-label="龍虎榜分榜">
                 <button id="btn-lb-tab-1v1" type="button" style="touch-action: manipulation;" class="rounded-xl px-4 py-1.5 text-xs font-black active:scale-95">🥊 單人榜</button>
                 <button id="btn-lb-tab-2v2" type="button" style="touch-action: manipulation;" class="rounded-xl px-4 py-1.5 text-xs font-black active:scale-95">🤝 雙人榜</button>
+                <button id="btn-lb-tab-char" type="button" style="touch-action: manipulation;" class="rounded-xl px-4 py-1.5 text-xs font-black active:scale-95">🏅 角色高手榜</button>
             </div>
 
             <div id="lb-status-msg" class="text-center text-xs font-bold text-amber-200 py-1 shrink-0">正在讀取龍虎榜資料...</div>
 
             <div id="lb-list-container" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-1"></div>
-        </div>
+
+            <div id="lb-char-container">
+                <div id="lb-char-left">
+                    <div class="lb-char-head"><span>👑 玩家總分（每角色最高分累積）</span></div>
+                    <div id="lb-char-players"></div>
+                </div>
+                <div id="lb-char-right">
+                    <div class="lb-char-head"><span>🏅 角色王（每角色最高分玩家）</span></div>
+                    <div id="lb-char-champs"></div>
+                </div>
+            </div>
+</div>
     </div>
 
     </div>
@@ -6378,8 +6413,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         // v775：龍虎榜分單人／雙人。後端試算表冇模式欄，唔改後端、唔郁舊紀錄：
         // 雙人紀錄用 playerId/entryId 加 #2v2 後綴同 charName 加 🤝2vs2 標記編碼，
         // 後端照舊保存同回傳呢啲欄位，前端按標記分榜；冇標記嘅舊紀錄全部歸單人榜。
-        let lbBoardTab775 = '1v1';
+        let lbBoardTab775 = 'char'; // v833 預設開角色高手榜
         let lbAllRows775 = [];
+        let lbCharBoard832 = null; // v832 後台 characterBoard（全表計）；未部署時用頭50+雙人榜即場計
         function lbRowIs2v2(item) {
             if (!item) return false;
             if (item.boardMode === '2v2' || item.mode === 'team2v2' || item.mode === '2v2') return true;
@@ -6392,7 +6428,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             return (Array.isArray(rows) ? rows : []).filter(r => board === '2v2' ? lbRowIs2v2(r) : !lbRowIs2v2(r));
         }
         function paintLbTabs775() {
-            [['btn-lb-tab-1v1','1v1'],['btn-lb-tab-2v2','2v2']].forEach(([id,board]) => {
+            [['btn-lb-tab-1v1','1v1'],['btn-lb-tab-2v2','2v2'],['btn-lb-tab-char','char']].forEach(([id,board]) => {
                 const b = document.getElementById(id);
                 if (!b) return;
                 const on = lbBoardTab775 === board;
@@ -6402,14 +6438,136 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             });
         }
         function showLbBoard775(board) {
-            lbBoardTab775 = board === '2v2' ? '2v2' : '1v1';
+            lbBoardTab775 = (board === '2v2' || board === 'char') ? board : '1v1';
             paintLbTabs775();
+            const isChar832 = lbBoardTab775 === 'char';
+            const listEl832 = document.getElementById('lb-list-container');
+            const charEl832 = document.getElementById('lb-char-container');
+            if (listEl832) listEl832.style.display = isChar832 ? 'none' : '';
+            if (charEl832) charEl832.classList.toggle('on', isChar832);
+            const statusEl = document.getElementById('lb-status-msg');
+            if (isChar832) {
+                const total832 = FIGHTERS.filter(f => !f.locked).length;
+                renderCharBoard832();
+                if (statusEl) statusEl.textContent = lbCharBoard832
+                    ? `🏅 角色高手榜：每位角色只計個人最高分一次，玩齊 ${total832} 位角色爭總分第一；單人同雙人（自己揀嘅角色）都計`
+                    : '🏅 角色高手榜（後台更新緊，暫以現有頭50名紀錄計算，稍後會齊全）';
+                return;
+            }
             const rows = lbBoardRows(lbAllRows775, lbBoardTab775);
             renderLeaderboardRows(rows);
-            const statusEl = document.getElementById('lb-status-msg');
             if (statusEl) statusEl.textContent = rows.length > 0
                 ? `${lbBoardTab775 === '2v2' ? '🤝 雙人榜' : '🥊 單人榜'}共 ${rows.length} 筆紀錄（總分高者優先，同分比耗時）`
                 : (lbBoardTab775 === '2v2' ? '🤝 雙人榜暫時未有紀錄，打場2vs2爭頭位！' : '🥊 單人榜暫時未有紀錄，快啲打爆機爭頭位！');
+        }
+
+        // v832 角色高手榜計分：每位玩家×每位角色只計個人最高分一次（刷同一角色唔疊加）；
+        // 單人同2vs2都計玩家自己揀嘅角色（charId），隊友唔計。後台有 characterBoard 就用全表結果，
+        // 未部署新後台時用已讀取嘅頭50單人＋雙人紀錄即場計（可能漏低分角色，狀態行有註明）。
+        function computeCharBoard832(rows) {
+            const playableIds832 = new Set(FIGHTERS.filter(f => !f.locked).map(f => f.id));
+            const best832 = new Map();
+            (Array.isArray(rows) ? rows : []).forEach(r => {
+                if (!r || !r.nickname || !playableIds832.has(r.charId)) return;
+                const score832 = Number(r.score) || 0;
+                if (score832 <= 0) return;
+                const key832 = String(r.nickname).trim().toLowerCase() + '|' + r.charId;
+                const prev832 = best832.get(key832);
+                if (!prev832 || score832 > prev832.score) {
+                    best832.set(key832, { nickname: String(r.nickname), charId: r.charId, score: score832, updatedAt: r.updatedAt || '' });
+                }
+            });
+            const players832 = new Map();
+            const champions832 = new Map();
+            best832.forEach(b => {
+                const pk832 = b.nickname.trim().toLowerCase();
+                if (!players832.has(pk832)) players832.set(pk832, { nickname: b.nickname, total: 0, chars: 0 });
+                const p832 = players832.get(pk832);
+                p832.total += b.score; p832.chars += 1;
+                const c832 = champions832.get(b.charId);
+                if (!c832 || b.score > c832.score) champions832.set(b.charId, b);
+            });
+            return {
+                players: Array.from(players832.values()).sort((a, b) => b.total - a.total || b.chars - a.chars),
+                champions: Array.from(champions832.values())
+            };
+        }
+
+        function renderCharBoard832() {
+            const playersEl832 = document.getElementById('lb-char-players');
+            const champsEl832 = document.getElementById('lb-char-champs');
+            if (!playersEl832 || !champsEl832) return;
+            const playable832 = FIGHTERS.filter(f => !f.locked);
+            const board832 = (lbCharBoard832 && Array.isArray(lbCharBoard832.players))
+                ? lbCharBoard832 : computeCharBoard832(lbAllRows775);
+            const myNick832 = getSavedNickname().trim().toLowerCase();
+            playersEl832.innerHTML = '';
+            if (!board832.players.length) {
+                const empty832 = document.createElement('div');
+                empty832.className = 'lb-char-row';
+                empty832.textContent = '暫未有紀錄，快啲用唔同角色上榜！';
+                playersEl832.appendChild(empty832);
+            }
+            board832.players.forEach((p, idx) => {
+                const row832 = document.createElement('div');
+                row832.className = 'lb-char-row' + (myNick832 && String(p.nickname).trim().toLowerCase() === myNick832 ? ' me' : '');
+                const medal832 = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '#' + (idx + 1)));
+                const line1_832 = document.createElement('div');
+                line1_832.className = 'lb-char-sub';
+                const name832 = document.createElement('span');
+                name832.style.fontWeight = '900';
+                name832.textContent = medal832 + ' ' + p.nickname;
+                line1_832.appendChild(name832);
+                const line2_832 = document.createElement('div');
+                line2_832.className = 'lb-char-sub';
+                const score832 = document.createElement('span');
+                score832.className = 'lb-char-score';
+                score832.textContent = (Number(p.total) || 0).toLocaleString() + '分';
+                line2_832.appendChild(score832);
+                line2_832.appendChild(document.createTextNode(' ・ 已挑戰 ' + (Number(p.chars) || 0) + '／' + playable832.length + '位角色'));
+                row832.appendChild(line1_832);
+                row832.appendChild(line2_832);
+                playersEl832.appendChild(row832);
+            });
+            const champByChar832 = new Map((Array.isArray(board832.champions) ? board832.champions : []).map(c => [c.charId, c]));
+            champsEl832.innerHTML = '';
+            playable832.forEach(f => {
+                const cell832 = document.createElement('div');
+                const champ832 = champByChar832.get(f.id);
+                cell832.className = 'lb-char-cell' + (champ832 ? '' : ' empty');
+                // v834 迷你頭像：重用現有頭像繪製（同選角/HUD/單人榜同一張），零新素材；畫唔到就留空格唔爛版
+                const mini834 = document.createElement('canvas');
+                mini834.width = 96; mini834.height = 96;
+                mini834.className = 'lb-char-mini834';
+                mini834.setAttribute('aria-hidden', 'true');
+                try { drawFighterPortrait(mini834, f); } catch (_) {}
+                cell832.appendChild(mini834);
+                const text834 = document.createElement('div');
+                text834.className = 'lb-char-text834';
+                cell832.appendChild(text834);
+                const nameEl832 = document.createElement('div');
+                nameEl832.className = 'lb-char-name';
+                nameEl832.textContent = f.name;
+                nameEl832.title = f.name;
+                text834.appendChild(nameEl832);
+                const sub832 = document.createElement('div');
+                sub832.className = 'lb-char-sub';
+                if (champ832) {
+                    const date832 = champ832.updatedAt ? new Date(champ832.updatedAt) : null;
+                    const dateText832 = (date832 && !isNaN(date832.getTime()))
+                        ? ' ・ ' + date832.toLocaleDateString('zh-HK', { timeZone: 'Asia/Hong_Kong', month: '2-digit', day: '2-digit' }) : '';
+                    sub832.appendChild(document.createTextNode(champ832.nickname + ' '));
+                    const sc832 = document.createElement('span');
+                    sc832.className = 'lb-char-score';
+                    sc832.textContent = (Number(champ832.score) || 0).toLocaleString() + '分';
+                    sub832.appendChild(sc832);
+                    sub832.appendChild(document.createTextNode(dateText832));
+                } else {
+                    sub832.textContent = '未有人上榜';
+                }
+                text834.appendChild(sub832);
+                champsEl832.appendChild(cell832);
+            });
         }
 
         function getOrCreatePlayerId() {
@@ -6506,7 +6664,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     Array.isArray(data.leaderboard2v2) ? data.leaderboard2v2 : []);
                 lbAuthVersion778 = Number(data.authVersion || 0);
                 try {
-                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now(), authVersion: lbAuthVersion778 }));
+                    if (data.characterBoard) lbCharBoard832 = data.characterBoard;
+                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now(), authVersion: lbAuthVersion778, characterBoard: lbCharBoard832 }));
                 } catch (_) {}
                 return { checked: true, taken: matchTaken(rows), authVersion: lbAuthVersion778 };
             } catch (_) {
@@ -6680,6 +6839,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     const cached = JSON.parse(sessionStorage.getItem(LB_CACHE_KEY) || 'null');
                     if (cached && Array.isArray(cached.rows) && Date.now() - cached.ts < 15000) {
                         lbAllRows775 = cached.rows;
+                        if (cached.characterBoard) lbCharBoard832 = cached.characterBoard;
                         showLbBoard775(lbBoardTab775);
                         return;
                     }
@@ -6693,8 +6853,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const data = await res.json();
                 const rows = [].concat(Array.isArray(data.leaderboard) ? data.leaderboard : [], Array.isArray(data.leaderboard2v2) ? data.leaderboard2v2 : [], Array.isArray(data.leaderboard1v1) ? data.leaderboard1v1 : []);
                 lbAuthVersion778 = Number(data.authVersion || lbAuthVersion778 || 0);
+                if (data.characterBoard) lbCharBoard832 = data.characterBoard;
                 try {
-                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now(), authVersion: lbAuthVersion778 }));
+                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now(), authVersion: lbAuthVersion778, characterBoard: lbCharBoard832 }));
                 } catch (_) {}
                 lbAllRows775 = rows;
                 showLbBoard775(lbBoardTab775);
@@ -7083,8 +7244,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 lbModal.classList.remove('hidden');
                 lbModal.classList.add('flex');
             }
-            lbBoardTab775 = game.mode === 'team2v2' ? '2v2' : '1v1';
-            paintLbTabs775();
+            refreshNicknameHeader();
+            // v833：一開龍虎榜預設角色高手榜（唔再跟模式跳單人/雙人），先畫榜再讀資料
+            showLbBoard775('char');
             fetchLeaderboardRows(true); // v776 開榜強制刷新，唔用舊快取
         }
 
@@ -13631,6 +13793,7 @@ game.particles.forEach(pt => {
         document.getElementById('btn-lb-refresh').addEventListener('click', () => fetchLeaderboardRows(true));
         document.getElementById('btn-lb-tab-1v1').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('1v1'); });
         document.getElementById('btn-lb-tab-2v2').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('2v2'); });
+        document.getElementById('btn-lb-tab-char').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('char'); });
         document.getElementById('select-nickname-badge').addEventListener('click', () => {
             sfx.init(); sfx.swing();
             logoutNickname781();
