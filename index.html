@@ -3210,7 +3210,7 @@
             }
         ];
 
-        // v843：郵筒巨人只係Boss關卡／闖關第5關對手，唔係可玩角色；故意放喺FIGHTERS以外，
+        // v913：郵筒巨人只係直入Boss關卡對手，闖關唔會遇到；唔係可玩角色，故意放喺FIGHTERS以外，
         // 避免入選角、AI隊友、連線角色池同角色高手榜可玩角色總數。
         const MAILBOX_BOSS_CFG843 = {
             id: 'mailboxboss',
@@ -7376,7 +7376,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             (function autoSubmitStageScore() {
                 try {
                     var nick = getSavedNickname();
-                    if (!nick || !game.lastRunSummary || game.lastRunSummary.score <= 0) return; // v904 直入Boss入Boss關卡榜；闖關第5關照入單人榜，唔重複
+                    if (!nick || !game.lastRunSummary || game.lastRunSummary.score <= 0) return; // v913 直入Boss入Boss關卡榜；闖關5關照入單人榜
                     submitScoreToSheet({ ...game.lastRunSummary }, nick).then(function (res) {
                         if (res && res.ok) { try { sessionStorage.removeItem(LB_CACHE_KEY); } catch (_) {} }
                     }).catch(function () {});
@@ -7981,7 +7981,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const oldBox = document.getElementById('end-lb-box');
             if (oldBox) oldBox.remove();
 
-            if (summary.score > 0 && summary.isRunFinished && (game.mode !== 'boss' || isVictory)) { // v904 直入Boss打贏入Boss關卡榜；闖關第5關照計入單人5關成績，唔重複入Boss榜
+            if (summary.score > 0 && summary.isRunFinished && (game.mode !== 'boss' || isVictory)) { // v913 直入Boss打贏入Boss關卡榜；闖關照計入單人5關成績
                 const box = document.createElement('div');
                 box.id = 'end-lb-box';
                 box.className = 'rounded-2xl p-2.5 bg-slate-900/85 border border-cyan-400/40 flex flex-col gap-2 text-left';
@@ -8505,7 +8505,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const playerWasAttacking = ai.aiPrevPlayerState === 'ATTACK' || ai.aiPrevPlayerState === 'SPECIAL';
             ai.aiPrevPlayerState = player.state;
             if (playerAttacking && !playerWasAttacking && distX < 170 && Math.abs(dz) < 0.20 && ai.isGrounded) {
-                const stage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2); // v843 Boss用最終關反應
+                const stage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2); // v913 Boss用第5關難度反應（第一Boss）
                 let guardChance = Math.min(0.65, 0.32 + stage * 0.06);
                 if (ai.guardHp < 30) guardChance *= 0.4;
                 if (Math.random() < guardChance * (foe2v2_770 ? 0.7 : 1)) {
@@ -8534,7 +8534,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     mangyeh: [120, 620, 0.28], memo: [55, 230, 0.20], yan: [85, 430, 0.22],
                     jessie: [70, 310, 0.20], tom: [105, 480, 0.18], crystal: [105, 480, 0.20], mailboxboss: [140, 620, 0.22] // v902 中距離同lane先直接拍紅印
                 }[ai.cfg.id];
-                const aiStage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2); // v843 Boss用最終關出招頻率
+                const aiStage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2); // v913 Boss用第5關難度出招頻率（第一Boss）
                 const chokChance = Math.min(0.30, 0.14 + aiStage * 0.03) * (player.isGuarding ? 0.45 : 1) * aggro770;
                 const canChok = !!chokRange && !ai.isSummon && ai.aiChokDelayTimer <= 0 &&
                     (!ai.chokCooldowns || ai.chokCooldowns.specific <= 0) &&
@@ -8627,11 +8627,11 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             resetRunScoreState();
             if (game.mode === 'arcade') {
                 game.arcadeStage = 1;
-                const pool = FIGHTERS.filter(f => f.id !== p1Cfg.id && !f.locked).sort(() => Math.random() - 0.5);
-                // v843：闖關第5關固定郵筒巨人Boss；前面4關仍然隨機正常角色
-                game.arcadeOpponents = pool.slice(0, 4).concat([MAILBOX_BOSS_CFG843]);
+                const pool = FIGHTERS.filter(f => f.id !== p1Cfg.id && !f.locked && !f.bossOnly).sort(() => Math.random() - 0.5);
+                // v913：闖關5關全部隨機正常可玩角色，唔會遇到郵筒巨人或任何Boss
+                game.arcadeOpponents = pool.slice(0, 5);
             } else if (game.mode === 'boss') {
-                // v843：直入Boss關卡；arcadeStage用5代表最終Boss，spawn時拎arcadeOpponents[0]
+                // v913：直入Boss關卡；arcadeStage用5代表Boss難度，spawn時拎arcadeOpponents[0]
                 game.arcadeStage = 5;
                 game.arcadeOpponents = [bossEntry908(game.selectedBossId908).cfg]; // v908 直入用玩家揀嘅Boss
             } else if (game.mode === 'team2v2') {
@@ -8656,12 +8656,12 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
 
             const p1 = new FighterEntity(p1Cfg, true, 820, 0.55);
             const p2 = new FighterEntity(oppCfg, false, 1380, 0.55);
-            if (game.mode === 'arcade' && oppCfg.id !== 'mailboxboss') {
+            if (game.mode === 'arcade') {
                 p2.maxHp = Math.round(oppCfg.hp * (0.85 + game.arcadeStage * 0.08));
                 p2.hp = p2.maxHp;
             }
-            if (oppCfg.id === 'mailboxboss') {
-                // v843：Boss HP固定1200，唔俾闖關第5關1.25倍縮放推到1500
+            if (game.mode === 'boss' && oppCfg.id === 'mailboxboss') {
+                // v913：直入Boss HP固定1200；闖關唔會遇到Boss
                 p2.maxHp = MAILBOX_BOSS_CFG843.hp;
                 p2.hp = p2.maxHp;
             }
@@ -8693,7 +8693,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             game.parrots = [];
             game.particles = [];
             game.popups = [];
-            game.cameraX = 672; game.cameraZoom = oppCfg.id === 'mailboxboss' ? 0.68 : 0.73; // v843 Boss開局再拉闊少少，唔好俾HUD遮頭
+            game.cameraX = 672; game.cameraZoom = (game.mode === 'boss' && oppCfg.id === 'mailboxboss') ? 0.68 : 0.73; // v913 直入Boss開局再拉闊少少，唔好俾HUD遮頭
             game.countdownTimer = 3.0;
             game.countdownLastSec = 4;
             game.fightBannerTimer = 0;
@@ -8707,8 +8707,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             document.getElementById('hud-p1-name').textContent = game.mode === 'team2v2' ? `${p1Cfg.name} + ${game.team2v2Names.ally}` : p1Cfg.name;
             document.getElementById('hud-p2-name').textContent = game.mode === 'team2v2' ? `${game.team2v2Names.foe1} + ${game.team2v2Names.foe2}` : oppCfg.name;
             document.getElementById('hud-stage-label').textContent =
-                game.mode === 'boss' ? 'BOSS關卡' : (game.mode === 'arcade' ? `STAGE ${game.arcadeStage} / 5${oppCfg.id === 'mailboxboss' ? '・BOSS' : ''}` : (game.mode === 'team2v2' ? '2v2 AI隊友' : '1v1 友誼賽'));
-            document.getElementById('hud-combo-label').textContent = oppCfg.id === 'mailboxboss' ? '郵筒巨人・最後截郵時間' : STAGES[game.stageIdx].name;
+                game.mode === 'boss' ? 'BOSS關卡' : (game.mode === 'arcade' ? `STAGE ${game.arcadeStage} / 5` : (game.mode === 'team2v2' ? '2v2 AI隊友' : '1v1 友誼賽'));
+            document.getElementById('hud-combo-label').textContent = (game.mode === 'boss' && oppCfg.id === 'mailboxboss') ? '郵筒巨人・截郵時間到' : STAGES[game.stageIdx].name;
 
             document.getElementById('screen-select').classList.add('hidden');
             document.getElementById('screen-modal').classList.add('hidden');
@@ -14475,7 +14475,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 ctx.fillRect(0, 0, w, h);
 
                 // 像素關卡準備標題
-                const stageTitle = game.mode === 'boss' ? 'FINAL BOSS - READY' : (game.mode === 'arcade' ? `STAGE ${game.arcadeStage}${game.arcadeStage >= 5 ? ' BOSS' : ''} - READY` : 'READY');
+                const stageTitle = game.mode === 'boss' ? 'BOSS - READY' : (game.mode === 'arcade' ? `STAGE ${game.arcadeStage} - READY` : 'READY'); // v913 闖關第5關唔係Boss
                 drawPixelBannerText(ctx, stageTitle, cx, cy - numUnit * 5.2, titleUnit, {
                     top: '#ffffff',
                     upper: '#e0f2fe',
