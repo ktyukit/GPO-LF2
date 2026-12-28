@@ -6714,7 +6714,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const isRitaDive = attacker.comboStep === 4 && attacker.cfg.id === 'rita';
             const isLawrenceDumbbell = attacker.comboStep === 4 && attacker.cfg.id === 'lawrence';
             const isHeavy = (attacker.comboStep >= 3 && !(attacker.cfg.id === 'ben' && attacker.comboStep === 21)) || isHulk;
-            const reachX = (attacker.cfg.id === 'ben' && attacker.comboStep === 21 ? 132 : (isRitaDive ? 104 : (isLawrenceDumbbell ? 102 : (attacker.comboStep >= 3 ? 96 : 68)))) * (isHulk ? 1.25 : 1) + (attacker.cfg.id === 'mailboxboss' ? 54 : 0) + ((attacker.bossCounterReach919 || 0) > 0 ? 54 : 0); // v843 Boss身闊補返近戰距離；v919反擊踏步判定補償至176px覆蓋175觸發
+            const reachX = (attacker.cfg.id === 'ben' && attacker.comboStep === 21 ? 132 : (isRitaDive ? 104 : (isLawrenceDumbbell ? 102 : (attacker.comboStep >= 3 ? 96 : 68)))) * (isHulk ? 1.25 : 1) + (attacker.cfg.id === 'mailboxboss' ? (attacker.comboStep < 3 ? 72 : 54) : 0) + ((attacker.bossCounterReach919 || 0) > 0 ? 36 : 0); // v920 Boss近拳判定68+72=140px對齊觸發，封123-139px交易位；反擊補償36，總判定68+72+36=176px不變，唔疊加
             if ((attacker.bossCounterReach919 || 0) > 0) attacker.bossCounterReach919 = 0; // v919 反擊判定補償只用一次
             const reachZ = isRitaDive ? 0.20 : (isLawrenceDumbbell ? 0.19 : (attacker.comboStep === 4 && attacker.cfg.id === 'tom' ? 0.25 : (isHulk ? 0.20 : 0.16)));
             const atkMult = (isHulk ? 1.6 : (attacker.caffeineTimer > 0 ? 1.25 : 1)) * (attacker.loveBuffTimer > 0 ? 1.5 : 1);
