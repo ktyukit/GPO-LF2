@@ -2746,6 +2746,11 @@
                 <button id="btn-lb-tab-boss" type="button" style="touch-action: manipulation;" class="rounded-xl px-2.5 py-1.5 text-[11px] font-black active:scale-95 whitespace-nowrap inline-flex items-center gap-1"><canvas id="boss-lb-icon-canvas" width="128" height="128" aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;border-radius:4px;background:#120917;border:1px solid rgba(15,23,42,.45);image-rendering:pixelated"></canvas><span>Boss關卡榜</span></button>
             </div>
 
+            <div id="lb-boss-subtabs918" class="hidden items-center justify-center gap-1.5 shrink-0 flex-nowrap" role="tablist" aria-label="Boss分榜">
+                <button id="btn-lb-boss-mailbox918" type="button" style="touch-action: manipulation;" class="rounded-xl px-3 py-1 text-[11px] font-black active:scale-95 whitespace-nowrap">📮 郵筒巨人</button>
+                <button id="btn-lb-boss-mangshen918" type="button" style="touch-action: manipulation;" class="rounded-xl px-3 py-1 text-[11px] font-black active:scale-95 whitespace-nowrap">🔒 魔化猛神・敬請期待</button>
+            </div>
+
             <div id="lb-status-msg" class="text-center text-xs font-bold text-amber-200 py-1 shrink-0">正在讀取龍虎榜資料...</div>
 
             <div id="lb-list-container" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-1"></div>
@@ -7057,6 +7062,30 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         let lbCharBoard832 = null; // v832 後台 characterBoard（全表計）；未部署時用頭50+雙人榜即場計
         let lbBossRows904 = []; // v904 Boss關卡榜（後台 leaderboardBoss，最快擊殺時間優先）
         let lbBossBoardVersion904 = 0; // 後台未部署v904時唔送Boss紀錄入舊榜，成績保留待補交
+        let lbBossSubTab918 = 'mailbox'; // v918 Boss分榜：mailbox郵筒巨人／mangshen魔化猛神（未推出）
+        function lbRowBossId918(item) {
+            if (!item) return 'mailbox';
+            if (item.bossId === 'mangshen' || item.bossId === 'mailbox') return item.bossId;
+            const tag918 = String(item.playerId || '') + '|' + String(item.entryId || '') + '|' + String(item.charName || '');
+            if (tag918.indexOf('mangshen') >= 0 || tag918.indexOf('魔化猛神') >= 0) return 'mangshen';
+            return 'mailbox'; // 舊紀錄冇bossId一律當郵筒巨人
+        }
+        function paintLbBossSubTabs918() {
+            const wrap918 = document.getElementById('lb-boss-subtabs918');
+            if (wrap918) {
+                const show918 = lbBoardTab775 === 'boss';
+                wrap918.classList.toggle('hidden', !show918);
+                wrap918.classList.toggle('flex', show918);
+            }
+            [['btn-lb-boss-mailbox918','mailbox'],['btn-lb-boss-mangshen918','mangshen']].forEach(([id,bossId]) => {
+                const b = document.getElementById(id);
+                if (!b) return;
+                const on = lbBossSubTab918 === bossId;
+                b.style.cssText = 'touch-action: manipulation;' + (on
+                    ? 'background: var(--post-red); color: #FFF6E5; border: 2px solid var(--post-red-d);'
+                    : 'background: var(--paper2); color: var(--post-green-d); border: 2px solid var(--post-green); opacity: ' + (bossId === 'mangshen' ? '0.75' : '1') + ';');
+            });
+        }
         function lbRowIs2v2(item) {
             if (!item) return false;
             if (item.boardMode === '2v2' || item.mode === 'team2v2' || item.mode === '2v2') return true;
@@ -7082,7 +7111,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         }
         function lbBoardRows(rows, board) {
             const all = Array.isArray(rows) ? rows : [];
-            if (board === 'boss') return (lbBossRows904.length ? lbBossRows904.slice() : all.filter(lbRowIsBoss904)).sort(lbBossSort904);
+            if (board === 'boss') return (lbBossRows904.length ? lbBossRows904.slice() : all.filter(lbRowIsBoss904)).filter(r => lbRowBossId918(r) === lbBossSubTab918).sort(lbBossSort904);
             if (board === '2v2') return all.filter(r => lbRowIs2v2(r) && !lbRowIsBoss904(r));
             return all.filter(r => !lbRowIs2v2(r) && !lbRowIsBoss904(r));
         }
@@ -7099,6 +7128,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         function showLbBoard775(board) {
             lbBoardTab775 = (board === '2v2' || board === 'char' || board === 'boss') ? board : '1v1';
             paintLbTabs775();
+            paintLbBossSubTabs918();
             const isChar832 = lbBoardTab775 === 'char';
             const listEl832 = document.getElementById('lb-list-container');
             const charEl832 = document.getElementById('lb-char-container');
@@ -7115,10 +7145,16 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
             const rows = lbBoardRows(lbAllRows775, lbBoardTab775);
             renderLeaderboardRows(rows);
+            if (lbBoardTab775 === 'boss' && lbBossSubTab918 === 'mangshen' && rows.length === 0) {
+                const list918 = document.getElementById('lb-list-container');
+                if (list918) list918.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-xs text-slate-300">🔒 魔化猛神敬請期待<br><span style="opacity:.75">第二個Boss未推出，推出後呢度會係佢嘅專屬擊殺時間榜</span></div>';
+            }
             if (statusEl) statusEl.textContent = lbBoardTab775 === 'boss'
-                ? (rows.length > 0
-                    ? `📮 Boss關卡榜共 ${rows.length} 筆紀錄（最快擊殺郵筒巨人優先，同時間比剩餘HP）`
-                    : (lbBossBoardVersion904 >= 1 ? '📮 Boss關卡榜暫時未有紀錄，直入Boss關打贏郵筒巨人爭頭位！' : '📮 Boss關卡榜後台更新緊；打贏紀錄會保留，更新後自動補上榜'))
+                ? (lbBossSubTab918 === 'mangshen'
+                    ? (rows.length > 0 ? `🔒 魔化猛神榜共 ${rows.length} 筆紀錄（最快擊殺優先，同時間比剩餘HP）` : '🔒 魔化猛神未推出，敬請期待')
+                    : (rows.length > 0
+                        ? `📮 郵筒巨人榜共 ${rows.length} 筆紀錄（最快擊殺優先，同時間比剩餘HP）`
+                        : (lbBossBoardVersion904 >= 1 ? '📮 郵筒巨人榜暫時未有紀錄，直入Boss關打贏郵筒巨人爭頭位！' : '📮 Boss關卡榜後台更新緊；打贏紀錄會保留，更新後自動補上榜')))
                 : (rows.length > 0
                     ? `${lbBoardTab775 === '2v2' ? '🤝 雙人榜' : '🥊 單人榜'}共 ${rows.length} 筆紀錄（總分高者優先，同分比耗時）`
                     : (lbBoardTab775 === '2v2' ? '🤝 雙人榜暫時未有紀錄，打場2vs2爭頭位！' : '🥊 單人榜暫時未有紀錄，快啲打爆機爭頭位！'));
@@ -7430,6 +7466,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 stageCleared: `${game.stageClears}/${totalStages}`,
                 totalTime: Number(game.totalCombatTime.toFixed(1)),
                 bossClearTime: game.mode === 'boss' ? Number(game.totalCombatTime.toFixed(1)) : null,
+                bossId: game.mode === 'boss' ? 'mailbox' : null, // v918 第二Boss推出時改'mangshen'
                 remainingHpPct: game.mode === 'boss' ? hpPct : null,
                 avgHpPct: `${avgHpPct}%`,
                 isRunFinished: isFinalClear
@@ -7503,6 +7540,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 // v775：雙人榜 playerId 加 #2v2 後綴，同單人紀錄分開保留最高分，
                 // 撞名檢查認 myId + '#' 前綴，唔會誤判自己雙人紀錄係他人
                 boardMode: isBossBoard904 ? 'boss' : (is2v2Board ? '2v2' : '1v1'),
+                bossId: isBossBoard904 ? (summary.bossId || 'mailbox') : null, // v918 Boss分榜
                 mode: isBossBoard904 ? 'boss' : (is2v2Board ? 'team2v2' : 'arcade'),
                 playerId: getOrCreatePlayerId() + (isBossBoard904 ? '#boss' : (is2v2Board ? '#2v2' : '')),
                 entryId: getOrCreatePlayerId() + (isBossBoard904 ? '#boss' : (is2v2Board ? '#2v2' : '')) + '#' + (game.runId || Date.now().toString(36)),
@@ -15097,6 +15135,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         document.getElementById('btn-lb-refresh').addEventListener('click', () => fetchLeaderboardRows(true));
         document.getElementById('btn-lb-tab-1v1').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('1v1'); });
         document.getElementById('btn-lb-tab-boss').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('boss'); });
+        document.getElementById('btn-lb-boss-mailbox918').addEventListener('click', () => { sfx.init(); sfx.swing(); lbBossSubTab918 = 'mailbox'; showLbBoard775('boss'); });
+        document.getElementById('btn-lb-boss-mangshen918').addEventListener('click', () => { sfx.init(); sfx.swing(); lbBossSubTab918 = 'mangshen'; showLbBoard775('boss'); });
         document.getElementById('btn-lb-tab-2v2').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('2v2'); });
         document.getElementById('btn-lb-tab-char').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('char'); });
         document.getElementById('select-nickname-badge').addEventListener('click', () => {
