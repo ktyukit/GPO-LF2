@@ -7360,8 +7360,19 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             if (score >= 5000 || stageClears >= 3) return 'B';
             return 'C';
         }
-        // v840: 舊雙人紀錄入榜時用舊門檻寫死C級，顯示時按分數重算，唔改後台紀錄
+        // v916: Boss專屬評級只跟擊殺時間（S≤45秒、A≤60秒、B≤90秒、其餘C），唔再借用2vs2分數門檻
+        function computeBossGrade916(clearTime) {
+            const t = Number(clearTime);
+            if (!Number.isFinite(t) || t <= 0) return 'C';
+            if (t <= 45) return 'S';
+            if (t <= 60) return 'A';
+            if (t <= 90) return 'B';
+            return 'C';
+        }
+        // v840/v916: 舊雙人/Boss紀錄顯示時按新門檻重算，唔改後台紀錄
         function displayRankGrade840(item) {
+            const isBoss = item && (item.boardMode === 'boss' || item.mode === 'boss' || lbBoardTab775 === 'boss');
+            if (isBoss) return computeBossGrade916(item.totalTime);
             const is2v2 = item && (item.boardMode === '2v2' || item.mode === 'team2v2' || item.mode === '2v2' || lbBoardTab775 === '2v2');
             if (!is2v2) return item ? item.rankGrade : 'C';
             const sc = Number(item.score) || 0;
@@ -7402,7 +7413,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             game.totalScore += stagePoints;
 
             const avgHpPct = Math.round(game.hpPctSum / Math.max(1, game.stageClears));
-            const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages, game.mode === 'team2v2' || game.mode === 'boss');
+            const rankGrade = game.mode === 'boss' ? computeBossGrade916(game.totalCombatTime) : computeRankGrade(game.totalScore, game.stageClears, totalStages, game.mode === 'team2v2');
 
             game.lastRunSummary = {
                 boardMode: game.mode === 'team2v2' ? '2v2' : (game.mode === 'boss' ? 'boss' : '1v1'),
@@ -7436,7 +7447,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const totalStages = game.mode === 'arcade' ? 5 : 1;
             const finalTime = game.totalCombatTime + game.stageCombatTime;
             const avgHpPct = game.stageClears > 0 ? Math.round(game.hpPctSum / game.stageClears) : 0;
-            const rankGrade = computeRankGrade(game.totalScore, game.stageClears, totalStages, game.mode === 'team2v2' || game.mode === 'boss');
+            const rankGrade = game.mode === 'boss' ? 'C' : computeRankGrade(game.totalScore, game.stageClears, totalStages, game.mode === 'team2v2');
 
             return {
                 boardMode: game.mode === 'team2v2' ? '2v2' : (game.mode === 'boss' ? 'boss' : '1v1'),
