@@ -3215,11 +3215,11 @@
         const MAILBOX_BOSS_CFG843 = {
             id: 'mailboxboss',
             name: '郵筒巨人',
-            style: 'Boss關卡專用對手（步行跑步＋近普攻拳擊＋遠普攻PP7＋重擊查無此人錘＋格擋反擊＋受傷企穩＋倒地轉紫盾格擋＋必殺退件洪流信柱加粗空郵信＋命中暈眩3秒＋步行手臂蒸氣＋必殺黑煙＋跑步蒸氣加密＋魔法技召喚信鴿補血）',
+            style: 'Boss關卡專用對手（步行跑步＋近普攻拳擊＋遠普攻PP7＋重擊查無此人錘＋格擋反擊＋受傷企穩＋倒地轉紫盾格擋＋必殺退件洪流信柱加粗空郵信＋命中暈眩2秒＋步行手臂蒸氣＋必殺黑煙＋跑步蒸氣加密＋魔法技召喚信鴿補血上限180）',
             skin: '#dc2626', shirt: '#b91c1c', shorts: '#111827', shoes: '#991b1b', hair: '#111827', hatType: 'none',
             hp: 1200, speed: 180, atk: 42,
-            specialName: '退件洪流（命中暈眩3秒・冷卻16秒）',
-            dashName: '召喚信鴿（補失血50%・冷卻30秒）',
+            specialName: '退件洪流（命中暈眩2秒・冷卻16秒）',
+            dashName: '召喚信鴿（補失血50%・上限180・冷卻30秒）',
             dashShout: '信鴿到，補給！',
             projType: 'giant_pdd', projColor: '#f59e0b',
             shout: '截郵時間到，信件洪流！',
@@ -4067,7 +4067,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 this.bossPoiseArmor876 = 0; this.bossArmorTip876 = 0;
                 this.bossPoiseBreak876 = false; this.bossPoiseCounter876 = 0;
                 this.bossDownGuard877 = 0; this.bossDownGuardPose877 = 0; // v877 倒地轉紫盾格擋
-                this.bossPigeons891 = null; // v891 魔法技召喚信鴿：3隻盤旋3秒補失血50%
+                this.bossPigeons891 = null; // v914 魔法技召喚信鴿：3隻盤旋3秒補失血50%，每次上限180
                 this.reverseControls901 = 0; // v902 地址不詳紅印命中：左右移動反轉3秒（上下/掣唔反）
                 this.returnStamp902 = 0; this.bossStampPending902 = null; // v902 紅色退件印章直接拍玩家身上，唔再飛貼紙
             }
@@ -4757,12 +4757,12 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             return;
                         }
 
-                        // v891 郵筒巨人魔法技：召喚信鴿。施法格左右真重畫；3隻code信鴿盤旋3秒，補返施法時失血量50%。
+                        // v914 郵筒巨人魔法技：召喚信鴿。施法格左右真重畫；3隻信鴿盤旋3秒，補返施法時失血量50%，每次上限180。
                         if (this.cfg.id === 'mailboxboss') {
                             this.state = 'ATTACK'; this.comboStep = 7; this.stateTimer = 0.90;
                             this.hitChecked = true; this.vx = 0; this.vz = 0;
                             const lost891 = Math.max(0, this.maxHp - this.hp);
-                            this.bossPigeons891 = { timer: 3.0, total: lost891 * 0.5, healed: 0, sparkAcc: 0, phase: Math.random() * Math.PI * 2 };
+                            this.bossPigeons891 = { timer: 3.0, total: Math.min(180, lost891 * 0.5), healed: 0, sparkAcc: 0, phase: Math.random() * Math.PI * 2 };
                             sfx.swing(); sfx.tone(660, 990, 0.18, 'triangle', 0.15);
                             spawnTextPopup(this.x, this.y + 150, this.zNorm, '🕊️ 魔法技・召喚信鴿！', '#86efac');
                             spawnTextPopup(this.x, this.y + 118, this.zNorm, '「信鴿到，補給！」', '#fef08a', { isShout: true, life: 1.45 });
@@ -5022,7 +5022,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     if (this.isPlayer) spawnTextPopup(this.x, this.y + 88, this.zNorm, `⏳ chok技冷卻 (${this.chokCooldowns[cdKey].toFixed(1)}s)`, '#fcd34d');
                     return true;
                 }
-                this.chokCooldowns[cdKey] = (kind === 'ben' ? 3.0 : (kind === 'mailboxboss' ? 12.0 : CHOK_COOLDOWN)); // v901 Boss chok冷卻12秒；v813 Betty 3秒，其他6秒
+                this.chokCooldowns[cdKey] = (kind === 'ben' ? 3.0 : (kind === 'mailboxboss' ? 16.0 : CHOK_COOLDOWN)); // v914 Boss chok冷卻16秒；v813 Betty 3秒，其他6秒
                 this.isGuarding = false;
                 this.state = 'ATTACK';
                 this.comboStep = 6;
@@ -6053,7 +6053,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     }
                     if ((this.bossDownGuardPose877 || 0) > 0) this.bossDownGuardPose877 = Math.max(0, this.bossDownGuardPose877 - dt);
                     if (this.hp > 0 && this.state === 'KNOCKDOWN' && this.y <= 0 && !this.bossPoiseBreak876) this.enterBossDownGuard877(); // v877 任何來源倒地一律轉格擋（KO除外）
-                    if (this.bossPigeons891) { // v891 信鴿盤旋補血：總量固定為施法時失血50%，3秒平均補；破勢先中斷剩餘
+                    if (this.bossPigeons891) { // v914 信鴿盤旋補血：總量為施法時失血50%、上限180，3秒平均補；破勢先中斷剩餘
                         const pg891 = this.bossPigeons891;
                         if (this.hp <= 0) this.bossPigeons891 = null;
                         else {
@@ -6353,7 +6353,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                                     const lowEnough878 = target.y <= (final878 ? 55 : 28); // 跳起／換lane可避
                                     if (dx878 >= 55 && dx878 <= 650 && inLane878 && lowEnough878) {
                                         if (final878) spawnTextPopup(target.x, target.y + 112, target.zNorm, '📬 退件洪流・最後擊飛！', '#fde68a');
-                                        // v887: 第一下冇格擋命中暈3.0秒；正面格擋成功唔暈。同一招同一目標之後tick照扣血但唔刷新／延長暈眩。
+                                        // v914: 第一下冇格擋命中暈2.0秒；正面格擋成功唔暈。同一招同一目標之後tick照扣血但唔刷新／延長暈眩。
                                         const knockVx887 = this.facing * (final878 ? 620 : 520);
                                         const guarded887 = target.isGuarding && target.guardBreakTimer <= 0 && Math.sign(knockVx887) === -target.facing;
                                         const hpBefore887 = target.hp;
@@ -6362,10 +6362,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                                             if (!sp878.stunned887) sp878.stunned887 = new Set();
                                             sp878.stunned887.add(target);
                                             if (target.state === 'KNOCKDOWN') {
-                                                target.pendingStunAfterKnockdown = Math.max(target.pendingStunAfterKnockdown || 0, 3.0); // 最後一下先命中：擊飛照舊，起身先暈3秒
-                                                spawnTextPopup(target.x, target.y + 112, target.zNorm, '💫 退件洪流・起身暈眩3秒！', '#fde047');
+                                                target.pendingStunAfterKnockdown = Math.max(target.pendingStunAfterKnockdown || 0, 2.0); // 最後一下先命中：擊飛照舊，起身先暈2秒
+                                                spawnTextPopup(target.x, target.y + 112, target.zNorm, '💫 退件洪流・起身暈眩2秒！', '#fde047');
                                             } else {
-                                                target.applyStun(3.0, 0, '💫 退件洪流・暈眩3秒！', this.x);
+                                                target.applyStun(2.0, 0, '💫 退件洪流・暈眩2秒！', this.x);
                                             }
                                         }
                                     }
@@ -6995,7 +6995,55 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     else localStorage.removeItem(LB_MUST_CHANGE_PIN_KEY);
                 } catch (_) {}
             }
+            if (data && data.status === 'ok' && (payload.action === 'nicknameAuth' || payload.action === 'setPin')) {
+                // v915：成功登入／設定密碼後非阻塞更新最後上線時間；失敗完全唔影響入場。
+                setTimeout(() => { try { pingLastSeen915(true, data.nickname || payload.nickname || ''); } catch (_) {} }, 0);
+            }
             return data || {};
+        }
+        // v915：最後上線時間。只追蹤已有暱稱、綁定 playerId 同有效 token 嘅帳戶；
+        // 每部機每帳戶最多10分鐘 ping 一次，唔阻塞遊戲，舊後台失敗亦靜默。
+        // 後台只寫入 Players 分頁 lastSeenAt，唔會喺公開龍虎榜 JSON 或遊戲 UI 公開名單。
+        const LB_LAST_SEEN_PING_KEY915 = 'gpo_fight_last_seen_ping_v915';
+        let lbLastSeenPingInFlight915 = false;
+        function pingLastSeen915(force = false, nicknameOverride = '') {
+            try {
+                if (lbLastSeenPingInFlight915) return;
+                const nickname915 = String(nicknameOverride || getSavedNickname() || '').trim();
+                const playerId915 = getBoundPlayerId837();
+                const authToken915 = getAuthToken778();
+                if (!nickname915 || !playerId915 || !authToken915 || !isPinSet778()) return;
+                const identity915 = nickname915.toLowerCase() + '|' + playerId915;
+                const now915 = Date.now();
+                if (!force) {
+                    try {
+                        const saved915 = JSON.parse(localStorage.getItem(LB_LAST_SEEN_PING_KEY915) || 'null');
+                        if (saved915 && saved915.identity === identity915 && now915 - Number(saved915.ts || 0) < 10 * 60 * 1000) return;
+                    } catch (_) {}
+                }
+                // 先記低嘗試時間：舊後台未部署／網絡失敗都唔會每次開 game 重複打擾。
+                try { localStorage.setItem(LB_LAST_SEEN_PING_KEY915, JSON.stringify({ identity: identity915, ts: now915 })); } catch (_) {}
+                lbLastSeenPingInFlight915 = true;
+                const ctrl915 = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                const timer915 = ctrl915 ? setTimeout(() => { try { ctrl915.abort(); } catch (_) {} }, 4000) : null;
+                fetch(LEADERBOARD_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'lastSeen',
+                        nickname: nickname915,
+                        playerId: playerId915,
+                        authToken: authToken915
+                    }),
+                    signal: ctrl915 ? ctrl915.signal : undefined,
+                    keepalive: true
+                }).catch(() => {}).finally(() => {
+                    if (timer915) clearTimeout(timer915);
+                    lbLastSeenPingInFlight915 = false;
+                });
+            } catch (_) {
+                lbLastSeenPingInFlight915 = false;
+            }
         }
         // v775：龍虎榜分單人／雙人。後端試算表冇模式欄，唔改後端、唔郁舊紀錄：
         // 雙人紀錄用 playerId/entryId 加 #2v2 後綴同 charName 加 🤝2vs2 標記編碼，
@@ -15247,6 +15295,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         initSelectUI();
         refreshNicknameHeader();
         initEntryGate();
+        // v915：已登入帳戶開 game 後延遲 ping 最後上線時間，唔阻入場／選角。
+        setTimeout(() => { try { pingLastSeen915(false); } catch (_) {} }, 1200);
         ['entry-nick-input', 'inline-nick-input'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
