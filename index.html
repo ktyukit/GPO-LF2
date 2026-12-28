@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="color-scheme" content="light only">
-    <title>GPO 齊打交 版903 郵筒巨人必殺鎖定唔俾其他技能打斷</title>
+    <title>GPO 齊打交 版909 Boss選擇畫面層級修正</title>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
     <style>
@@ -2403,6 +2403,39 @@
         @media (max-width: 720px), (max-height: 500px) {
             #detail-move1, #detail-move2, #detail-move3 { padding-right: 0 !important; }
         }
+
+        /* v908 Boss選擇畫面：高度跟旋轉容器100%，唔用dvh/vh；624x360橫屏三卡並排 */
+        /* v909 root fix: z-[35] is not defined by the built-in utility CSS, so the
+           overlay had z-index:auto and #screen-select (z-index:30) covered it.
+           Give the Boss dialog its own explicit stacking/position rules. */
+        #screen-boss-select {
+            position: fixed;
+            inset: 0;
+            z-index: 35;
+            height: 100%;
+            background: rgba(2, 6, 23, 0.92);
+            pointer-events: auto;
+        }
+        /* v912: yellow subtitle removed; reclaimed space goes to cards, title vertically centred with back button */
+        #screen-boss-select .boss908-wrap { height: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 10px; box-sizing: border-box; }
+        #screen-boss-select .boss908-head { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; min-height: 34px; }
+        #btn-boss908-back { touch-action: manipulation; flex: 0 0 auto; padding: 8px 14px; border-radius: 10px; border: 2px solid var(--post-green); background: var(--paper2); color: var(--post-green-d); font-size: 13px; font-weight: 900; cursor: pointer; }
+        #screen-boss-select .boss908-title { font-size: 20px; font-weight: 900; color: #fff; line-height: 1.1; white-space: nowrap; }
+        #boss908-grid { flex: 1 1 auto; min-height: 0; display: flex; gap: 10px; align-items: stretch; justify-content: center; }
+        .boss908-card { touch-action: manipulation; flex: 1 1 0; max-width: 196px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 9px; border-radius: 16px; border: 3px solid var(--post-green); background: linear-gradient(180deg,#fff8e6,#f3e5c3); color: #1f2937; cursor: pointer; box-sizing: border-box; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+        .boss908-card:active { transform: scale(.98); }
+        .boss908-card.selected908 { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.45), 0 6px 18px rgba(0,0,0,.35); }
+        /* v910: portrait background matches the cream card (no black side bars); locked cards paint their own dark checker in-canvas */
+        .boss908-portrait { width: 100%; flex: 1 1 auto; min-height: 0; border-radius: 12px; background: linear-gradient(180deg,#fff8e6,#f3e5c3); border: 2px solid rgba(0,122,61,.55); object-fit: contain; object-position: center bottom; } /* v911: bottom-flush, no background strip below Boss */
+        .boss908-name { font-size: 17px; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+        .boss908-info { font-size: 11px; font-weight: 800; line-height: 1.25; color: #475569; white-space: nowrap; }
+        .boss908-cta { margin-top: 2px; padding: 5px 16px; border-radius: 999px; background: var(--post-green); color: #fff; font-size: 13px; font-weight: 900; white-space: nowrap; }
+        .boss908-card.locked908 { border-color: #64748b; background: linear-gradient(180deg,#e2e8f0,#cbd5e1); color: #64748b; cursor: not-allowed; } /* v911: same as 14th slot lockOnly — no grayscale, lock emoji keeps its colour */
+        .boss908-card.locked908 .boss908-portrait { background: #0b1224; border-color: rgba(100,116,139,.65); }
+        .boss908-card.locked908 .boss908-cta { background: #64748b; }
+        .boss908-card.shake908 { animation: boss908shake .32s ease-in-out; }
+        @keyframes boss908shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 55%{transform:translateX(5px)} 80%{transform:translateX(-3px)} }
+        #boss908-msg { flex: 0 0 auto; min-height: 16px; text-align: center; font-size: 11px; font-weight: 900; color: #fde68a; line-height: 1.2; }
 </style>
 </head>
 <body>
@@ -2647,6 +2680,19 @@
             </div>
 
             <button id="btn-fight-start" type="button" class="col-span-4 flex items-center justify-center text-center" aria-label="FIGHT 開戰"><span class="fight-label">FIGHT</span></button>
+        </div>
+    </div>
+
+
+    <!-- v908 Boss選擇畫面：撳Boss關卡先揀Boss；未推出Boss好似第14格咁大鎖＋Coming soon -->
+    <div id="screen-boss-select" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-md" role="dialog" aria-label="選擇Boss關卡">
+        <div class="boss908-wrap">
+            <div class="boss908-head">
+                <button id="btn-boss908-back" type="button">← 返回</button>
+                <div class="boss908-title">選擇Boss關卡</div>
+            </div>
+            <div id="boss908-grid"></div>
+            <div id="boss908-msg" aria-live="polite"></div>
         </div>
     </div>
 
@@ -3179,6 +3225,19 @@
             shout: '截郵時間到，信件洪流！',
             bossOnly: true
         };
+
+        // v908 Boss registry：之後加新Boss只需喺度加一項（cfg＋頭像裁剪），入口／選擇畫面唔使重寫。
+        // locked:true = 好似第14格咁大鎖＋Coming soon，唔可選、唔入任何對手池。
+        const BOSS_REGISTRY908 = [
+            { id: 'mailboxboss', cfg: MAILBOX_BOSS_CFG843, name: '郵筒巨人', type: '坦克型', hp: 1200,
+              special: '必殺「退件洪流」', locked: false,
+              portraitCrop908: { frame: 0, x: 0, y: 0, w: 437, h: 405 } /* v911: full width, both hands complete; taller crop fills portrait box so bottom sits flush, no background strip */ },
+            { id: 'boss-coming-soon-2', name: 'Coming soon', locked: true },
+            { id: 'boss-coming-soon-3', name: 'Coming soon', locked: true }
+        ];
+        function bossEntry908(id) {
+            return BOSS_REGISTRY908.find(b => b.id === id && !b.locked && b.cfg) || BOSS_REGISTRY908[0];
+        }
 
         const AH_FAI_CFG = {
             id: 'ahfai',
@@ -8574,7 +8633,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             } else if (game.mode === 'boss') {
                 // v843：直入Boss關卡；arcadeStage用5代表最終Boss，spawn時拎arcadeOpponents[0]
                 game.arcadeStage = 5;
-                game.arcadeOpponents = [MAILBOX_BOSS_CFG843];
+                game.arcadeOpponents = [bossEntry908(game.selectedBossId908).cfg]; // v908 直入用玩家揀嘅Boss
             } else if (game.mode === 'team2v2') {
                 // v774: AI隊友由玩家揀；敵人隨機抽兩個，唔同自己／隊友重複
                 let allyCfg774 = FIGHTERS[game.teammateIdx];
@@ -14729,6 +14788,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             btn.addEventListener('click', () => {
                 const prevMode = game.mode;
                 game.mode = btn.dataset.mode;
+                if (game.mode === 'boss') game.bossSelectPrevMode908 = (prevMode === 'boss' ? 'arcade' : prevMode); // v908 返回時還原
                 if (prevMode === 'online' && game.mode !== 'online') {
                     cleanupOnlineConnection(true);
                 }
@@ -14745,8 +14805,119 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 ensureTeammate774();
                 selectFighter(game.mode === 'team2v2' && game.selectTarget774 === 'ally' ? game.teammateIdx : game.selectedIdx, game.selectTarget774);
                 updateOnlineRoomUI();
+                // v910: 撳Boss關卡只係揀Boss模式，唔即開選擇畫面；撳紅色FIGHT圓掣先入Boss選擇
+                const selTitle910 = document.getElementById('select-title');
+                if (selTitle910) selTitle910.textContent = game.mode === 'boss' ? 'Boss關卡（揀角色再撳紅色FIGHT揀Boss）' : '選擇出戰角色（13 位可用・1 位 Coming soon）';
             });
         });
+
+        // ===== v908 Boss選擇畫面 =====
+        function drawBossPortrait908(canvasEl, entry) {
+            const c = canvasEl.getContext('2d');
+            const W = canvasEl.width, H = canvasEl.height;
+            c.clearRect(0, 0, W, H);
+            if (entry.locked) {
+                // v911: exactly the 14th character slot (lockOnly) drawing, scaled:
+                // 256x256 canvas, 16x16 checker #111b33/#0b1224, lock emoji 900 128px at (128,132)
+                c.imageSmoothingEnabled = false;
+                c.fillStyle = '#0b1224'; c.fillRect(0, 0, W, H);
+                const cell = W / 16;
+                for (let gy = 0; gy < Math.ceil(H / cell); gy++) for (let gx = 0; gx < 16; gx++) {
+                    c.fillStyle = (gx + gy) % 2 === 0 ? '#111b33' : '#0b1224';
+                    c.fillRect(gx * cell, gy * cell, cell, cell);
+                }
+                c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.font = '900 ' + Math.round(W * 0.5) + 'px sans-serif';
+                c.fillText('🔒', W / 2, H / 2 + W * 4 / 256);
+                return;
+            }
+            // v910 郵筒巨人頭像：完整F0 contain＋四邊留白，左右手/拳完整入鏡、完整頭頂，
+            // 黑眼槽黃光、LETTER信件/318正字唔鏡像；透明位露出卡片奶油色底，冇黑色左右邊
+            const frames = (typeof HD_ANIM_SRC !== 'undefined' && HD_ANIM_SRC[entry.id]) || [];
+            const crop = entry.portraitCrop908 || { frame: 0, x: 0, y: 0, w: 437, h: 480 };
+            const img = new Image();
+            img.onload = () => {
+                c.clearRect(0, 0, W, H);
+                c.imageSmoothingEnabled = true;
+                // v911: side padding only, bottom flush with canvas bottom — no background strip below Boss
+                const padX911 = 12;
+                const scale911 = Math.min((W - padX911 * 2) / crop.w, H / crop.h);
+                const dw911 = crop.w * scale911, dh911 = crop.h * scale911;
+                c.drawImage(img, crop.x, crop.y, crop.w, crop.h, (W - dw911) / 2, H - dh911, dw911, dh911);
+            };
+            if (frames[crop.frame]) img.src = frames[crop.frame];
+        }
+        function renderBossSelect908() {
+            const grid = document.getElementById('boss908-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            BOSS_REGISTRY908.forEach(entry => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'boss908-card' + (entry.locked ? ' locked908' : '') + (!entry.locked && game.selectedBossId908 === entry.id ? ' selected908' : '');
+                card.setAttribute('aria-label', entry.locked ? 'Coming soon' : ('挑戰' + entry.name));
+                if (entry.locked) card.setAttribute('aria-disabled', 'true');
+                const face = document.createElement('canvas');
+                face.width = 480; face.height = 445; face.className = 'boss908-portrait'; /* v911: canvas ratio matches 624x360 portrait box, bottom-flush */
+                drawBossPortrait908(face, entry);
+                card.appendChild(face);
+                const name = document.createElement('div'); name.className = 'boss908-name';
+                name.textContent = entry.locked ? 'Coming soon' : entry.name; card.appendChild(name);
+                const info = document.createElement('div'); info.className = 'boss908-info';
+                info.textContent = entry.locked ? '新Boss籌備中' : (entry.type + '・HP' + entry.hp); card.appendChild(info);
+                const info2 = document.createElement('div'); info2.className = 'boss908-info';
+                info2.textContent = entry.locked ? '敬請期待' : entry.special; card.appendChild(info2);
+                const cta = document.createElement('div'); cta.className = 'boss908-cta';
+                cta.textContent = entry.locked ? 'Coming soon' : '挑戰'; /* v911: one lock only, same as 14th slot */ card.appendChild(cta);
+                card.addEventListener('click', () => {
+                    const msg = document.getElementById('boss908-msg');
+                    if (entry.locked) {
+                        card.classList.remove('shake908'); void card.offsetWidth; card.classList.add('shake908');
+                        if (msg) msg.textContent = 'Coming soon，新Boss敬請期待！';
+                        return;
+                    }
+                    if (game.bossStartGuard910) return; // v910 防連撳重複開局
+                    game.bossStartGuard910 = true;
+                    game.selectedBossId908 = entry.id;
+                    if (msg) msg.textContent = '';
+                    closeBossSelect908();
+                    // v910: 角色同Boss模式已揀好，揀完Boss直接開打，唔使再撳FIGHT
+                    startMatch();
+                });
+                grid.appendChild(card);
+            });
+        }
+        function openBossSelect908() {
+            game.bossStartGuard910 = false;
+            if (!game.selectedBossId908) game.selectedBossId908 = 'mailboxboss';
+            renderBossSelect908();
+            const msg = document.getElementById('boss908-msg'); if (msg) msg.textContent = '';
+            const bossSelectEl909 = document.getElementById('screen-boss-select');
+            if (bossSelectEl909) { bossSelectEl909.classList.remove('hidden'); bossSelectEl909.setAttribute('aria-hidden', 'false'); }
+        }
+        function closeBossSelect908() {
+            const bossSelectEl909 = document.getElementById('screen-boss-select');
+            if (bossSelectEl909) { bossSelectEl909.classList.add('hidden'); bossSelectEl909.setAttribute('aria-hidden', 'true'); }
+        }
+        document.getElementById('btn-boss908-back')?.addEventListener('click', () => {
+            // v910: 返回選角畫面，保留已揀角色同Boss模式
+            game.bossStartGuard910 = false;
+            closeBossSelect908();
+        });
+        // v910: 紅色FIGHT圓掣流程——Boss模式先開Boss選擇，其他模式照舊直接開打
+        function handleFightPress910() {
+            if (game.mode === 'boss') {
+                sfx.init();
+                if (!getSavedNickname()) {
+                    sfx.tone(180, 120, 0.12, 'square', 0.12);
+                    promptUnsetNickname();
+                    return;
+                }
+                openBossSelect908();
+                return;
+            }
+            startMatch();
+        }
 
         document.getElementById('btn-online-create').addEventListener('click', () => {
             sfx.init();
@@ -14764,7 +14935,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             cleanupOnlineConnection(true);
         });
 
-        document.getElementById('btn-fight-start').addEventListener('click', startMatch);
+        document.getElementById('btn-fight-start').addEventListener('click', handleFightPress910); // v910 Boss模式經Boss選擇先開打
         (function setupFightPressEffect() {
             const fightBtn = document.getElementById('btn-fight-start');
             if (!fightBtn) return;
