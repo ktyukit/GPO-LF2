@@ -2789,7 +2789,7 @@
         <div class="notice923-card">
             <div class="notice923-head">🎉 更新通知</div>
             <div class="notice923-body">
-                <div class="notice923-row"><span class="notice923-icon">🐆</span><span class="notice923-text">猛爺因搬PDD太攰而魔化……</span></div>
+                <div class="notice923-row"><span class="notice923-icon">🐆</span><span class="notice923-text" id="notice-mang1003">猛爺除夕搬太多PDD，元旦日正式魔化……</span></div>
                 <div class="notice923-row"><span class="notice923-icon">🔓</span><span class="notice923-text">全新解鎖模式：開局只可用阿Kit＋Mike，打贏邊個，解鎖邊個！</span></div>
             </div>
             <div class="notice923-foot"><button id="btn-notice923-close" type="button">知道啦</button></div>
@@ -3342,7 +3342,61 @@
         // 舊龍虎榜紀錄唔郁、照顯示，只係未解鎖返之前揀唔到。進度跟暱稱存本機，登入時同訪客進度合併；
         // 後台同步 action 'unlockSync' 未部署時靜默失敗，本地進度照行（patch另備，唔好當已部署）。
         const UNLOCK_TEST_ALL1000 = false; // 測試版改true：全13位+魔化形態解鎖
-        const MANGSHEN_BOSS_LOCKED1002 = !UNLOCK_TEST_ALL1000; // v1002 正式版暫時鎖起魔化猛神Boss關（敬請期待）；測試版照開。只鎖Boss關，魔化形態資格/紀錄保留，唔郁後台
+        // v1003 魔化猛神Boss關元旦自動開放：用後台伺服器時間判斷（GET回傳serverTimeMs），
+        // 唔用手機日期，改機鐘偷唔到步。開放時刻=2027-01-01 00:00香港時間。
+        // 攞唔到伺服器時間（離線／舊後台冇serverTimeMs）就保持鎖住，唔fallback手機時間。
+        const MANGSHEN_OPEN_AT1003 = 1798732800000; // 2027-01-01T00:00:00+08:00 epoch ms
+        let mangServerBase1003 = null; // {serverMs, perfMs} 攞到伺服器時間嗰刻嘅基準
+        let mangOpen1003 = UNLOCK_TEST_ALL1000; // 測試版照開；正式版等伺服器時間確認
+        let mangFetchAt1003 = 0;
+        function mangServerNow1003(){
+            if (!mangServerBase1003) return null;
+            // 用performance.now()單調時鐘推算，之後改手機日期都影響唔到
+            return mangServerBase1003.serverMs + (performance.now() - mangServerBase1003.perfMs);
+        }
+        function mangBossLocked1003(){
+            if (UNLOCK_TEST_ALL1000) return false;
+            const now1003 = mangServerNow1003();
+            if (now1003 !== null && now1003 >= MANGSHEN_OPEN_AT1003) mangOpen1003 = true;
+            return !mangOpen1003;
+        }
+        function updateMangNotice1003(){
+            if (UNLOCK_TEST_ALL1000) return; // 測試版通知照舊
+            const el1003 = document.getElementById('notice-mang1003');
+            if (!el1003) return;
+            el1003.textContent = mangBossLocked1003()
+                ? '猛爺除夕搬太多PDD，元旦日正式魔化……'
+                : '猛爺已經魔化！魔化猛神Boss關正式開放，單挑打贏佢，解鎖魔化形態！';
+        }
+        function noteServerTime1003(serverMs){
+            const ms1003 = Number(serverMs);
+            if (!Number.isFinite(ms1003) || ms1003 <= 0) return;
+            const wasLocked1003 = mangBossLocked1003();
+            mangServerBase1003 = { serverMs: ms1003, perfMs: performance.now() };
+            if (ms1003 >= MANGSHEN_OPEN_AT1003) mangOpen1003 = true;
+            updateMangNotice1003();
+            if (wasLocked1003 && !mangBossLocked1003()) {
+                // 啱啱跨過元旦開放：Boss選單開住就即刻重畫解鎖卡
+                const scr1003 = document.getElementById('screen-boss-select');
+                if (scr1003 && !scr1003.classList.contains('hidden') && typeof renderBossSelect908 === 'function') {
+                    try { renderBossSelect908(); } catch (_) {}
+                    const msg1003 = document.getElementById('boss908-msg');
+                    if (msg1003) msg1003.textContent = '先揀Boss，之後揀角色；魔化猛神可2打1';
+                }
+            }
+        }
+        function fetchServerTime1003(){
+            if (UNLOCK_TEST_ALL1000) return;
+            const t1003 = performance.now();
+            if (mangServerBase1003 && t1003 - mangFetchAt1003 < 10000) { updateMangNotice1003(); return; } // 10秒內唔重覆攞，offset推算夠用
+            mangFetchAt1003 = t1003;
+            try {
+                fetch(LEADERBOARD_ENDPOINT + '?board=all&t=' + Date.now(), { method: 'GET' })
+                    .then(r => r.json()).then(d => { if (d) noteServerTime1003(d.serverTimeMs); })
+                    .catch(() => {}); // 攞唔到就保持鎖住
+            } catch (_) {}
+        }
+        window.__mangNotice1003 = function(){ fetchServerTime1003(); updateMangNotice1003(); };
         const UNLOCK_STARTERS1000 = ['memo', 'mike'];
         const UNLOCK_LADDER1000 = ['tom', 'bp', 'man', 'crystal', 'yan', 'lawrence', 'gerald', 'mangyeh', 'rita', 'jessie', 'ben'];
         const UNLOCK_SHORT1000 = { memo:'阿Kit', mike:'Mike', tom:'阿Tom', bp:'阿Sean', man:'阿文', crystal:'Crystal', yan:'呀昕', lawrence:'Lawrence', gerald:'謝G', mangyeh:'猛爺', rita:'Rita', jessie:'Jessie', ben:'Betty' };
@@ -3455,10 +3509,12 @@
             { id: 'mailboxboss', cfg: MAILBOX_BOSS_CFG843, name: '郵筒巨人', type: '坦克型', hp: 1320,
               special: '必殺「退件洪流」', locked: false,
               portraitCrop908: { frame: 0, x: 0, y: 0, w: 437, h: 405 } /* v911: full width, both hands complete; taller crop fills portrait box so bottom sits flush, no background strip */ },
-            { id: 'mangshen', cfg: MANGSHEN_BOSS_CFG926, name: '魔化猛神', type: '魔攻型', hp: 1000, special: '召喚魔豹', locked: MANGSHEN_BOSS_LOCKED1002, teaser921: true, portraitSrc921: MANGSHEN_PORTRAIT921 }, // v1002 正式版暫時鎖起，敬請期待；測試版照開
+            { id: 'mangshen', cfg: MANGSHEN_BOSS_CFG926, name: '魔化猛神', type: '魔攻型', hp: 1000, special: '召喚魔豹', locked: true, teaser921: true /* v1003 locked跟伺服器時間，render/open時重算 */, portraitSrc921: MANGSHEN_PORTRAIT921 }, // v1002 正式版暫時鎖起，敬請期待；測試版照開
             { id: 'boss-coming-soon-3', name: 'Coming soon', locked: true }
         ];
         function bossEntry908(id) {
+            const mangEntry1003 = BOSS_REGISTRY908.find(b => b.id === 'mangshen');
+            if (mangEntry1003) mangEntry1003.locked = mangBossLocked1003(); // v1003 跟伺服器時間
             return BOSS_REGISTRY908.find(b => b.id === id && !b.locked && b.cfg) || BOSS_REGISTRY908[0];
         }
 
@@ -7866,7 +7922,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 try {
                     const probe904 = await fetch(`${LEADERBOARD_ENDPOINT}?board=all&t=${Date.now()}`, { method: 'GET' });
                     const probeData904 = await probe904.json().catch(() => ({}));
-                    lbBossBoardVersion904 = Number(probeData904.bossBoardVersion || 0);
+                    lbBossBoardVersion904 = Number(probeData904.bossBoardVersion || 0); noteServerTime1003(probeData904.serverTimeMs); // v1003
                     if (Array.isArray(probeData904.leaderboardBoss)) lbBossRows904 = probeData904.leaderboardBoss;
                 } catch (_) {}
                 if (lbBossBoardVersion904 < 1) {
@@ -7917,6 +7973,11 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     };
                 }
                 const code821 = backendErrorCode971(data);
+                if (code821 === 'boss_not_open') {
+                    // v1003 後台伺服器時間未到元旦：保留成績唔好唔見，唔好retry loop；開放後開龍虎榜自動補上榜
+                    retainPendingLbScore971(summary, finalNick);
+                    return { ok: false, code: code821, message: '魔化猛神元旦先開放，成績已保留；元旦開放後開龍虎榜會自動補上榜' };
+                }
                 if (code821 === 'legacy_no_pin' || code821 === 'owner_mismatch') {
                     retainPendingLbScore971(summary, finalNick);
                     return { ok: false, code: code821, message: '呢個舊暱稱未設定密碼，成績已保留；撳下面設定6位密碼後會自動補上榜' };
@@ -7963,7 +8024,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const res = await fetch(url, { method: 'GET' });
                 const data = await res.json();
                 const rows = [].concat(Array.isArray(data.leaderboard) ? data.leaderboard : [], Array.isArray(data.leaderboard2v2) ? data.leaderboard2v2 : [], Array.isArray(data.leaderboard1v1) ? data.leaderboard1v1 : []);
-                lbAuthVersion778 = Number(data.authVersion || lbAuthVersion778 || 0);
+                lbAuthVersion778 = Number(data.authVersion || lbAuthVersion778 || 0); noteServerTime1003(data.serverTimeMs); // v1003
                 if (data.characterBoard) lbCharBoard832 = data.characterBoard;
                 lbBossRows904 = Array.isArray(data.leaderboardBoss) ? data.leaderboardBoss : [];
                 lbBossBoardVersion904 = Number(data.bossBoardVersion || 0);
@@ -9081,7 +9142,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         }
 
         function startMatch() {
-            if (game.mode === 'boss' && MANGSHEN_BOSS_LOCKED1002 && game.selectedBossId908 === 'mangshen') { // v1002 直接改state都開唔到鎖起嘅猛神Boss
+            if (game.mode === 'boss' && mangBossLocked1003() && game.selectedBossId908 === 'mangshen') { // v1002 直接改state都開唔到鎖起嘅猛神Boss
                 game.selectedBossId908 = 'mailboxboss'; game.bossChosen965 = false; game.boss2v1_962 = false;
                 try { openBossSelect908(); } catch (_) {}
                 return;
@@ -16227,12 +16288,14 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         function renderBossSelect908() {
             const grid = document.getElementById('boss908-grid');
             if (!grid) return;
+            const mangEntry1003 = BOSS_REGISTRY908.find(b => b.id === 'mangshen');
+            if (mangEntry1003) mangEntry1003.locked = mangBossLocked1003(); // v1003 跟伺服器時間重算鎖卡
             grid.innerHTML = '';
             BOSS_REGISTRY908.forEach(entry => {
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.className = 'boss908-card' + (entry.locked ? ' locked908' : '') + (entry.teaser921 ? ' teaser921' : '') + (entry.id === 'mailboxboss' ? ' mailbox922' : '') + (!entry.locked && game.selectedBossId908 === entry.id ? ' selected908' : '');
-                card.setAttribute('aria-label', entry.locked ? (entry.id === 'mangshen' ? '魔化猛神敬請期待，未開放挑戰' : 'Coming soon') : ('挑戰' + entry.name)); // v1002 猛神Boss暫時鎖起
+                card.setAttribute('aria-label', entry.locked ? (entry.id === 'mangshen' ? '魔化猛神元旦開放，未開放挑戰' : 'Coming soon') : ('挑戰' + entry.name)); // v1002 猛神Boss暫時鎖起
                 if (entry.locked) card.setAttribute('aria-disabled', 'true');
                 const face = document.createElement('canvas');
                 face.width = 480; face.height = 445; face.className = 'boss908-portrait'; /* v911: canvas ratio matches 624x360 portrait box, bottom-flush */
@@ -16241,16 +16304,16 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const name = document.createElement('div'); name.className = 'boss908-name';
                 name.textContent = entry.teaser921 ? entry.name : entry.locked ? 'Coming soon' : entry.name; card.appendChild(name);
                 const info = document.createElement('div'); info.className = 'boss908-info';
-                info.textContent = entry.id==='mangshen' ? (entry.locked ? '敬請期待' : '魔豹・追蹤・PDD空投') : entry.teaser921 ? '敬請期待' : entry.locked ? '新Boss籌備中' : '318・退件洪流'; /* v1002 */ card.appendChild(info);
+                info.textContent = entry.id==='mangshen' ? (entry.locked ? '元旦開放' : '魔豹・追蹤・PDD空投') : entry.teaser921 ? '敬請期待' : entry.locked ? '新Boss籌備中' : '318・退件洪流'; /* v1002 */ card.appendChild(info);
                 const info2 = document.createElement('div'); info2.className = 'boss908-info';
                 info2.textContent = entry.id==='mangshen' ? (entry.locked ? '暫時鎖起' : '魔攻型・HP1000') : entry.teaser921 ? 'Coming soon' : entry.locked ? '敬請期待' : (entry.type + '・HP' + entry.hp); /* v1002 */ card.appendChild(info2);
                 const cta = document.createElement('div'); cta.className = 'boss908-cta';
-                cta.textContent = entry.locked ? (entry.id === 'mangshen' ? '🔒 敬請期待' : 'Coming soon') : '挑戰'; /* v1002 猛神鎖起顯示敬請期待 */ card.appendChild(cta);
+                cta.textContent = entry.locked ? (entry.id === 'mangshen' ? '🔒 元旦開放' : 'Coming soon') : '挑戰'; /* v1002 猛神鎖起顯示敬請期待 */ card.appendChild(cta);
                 card.addEventListener('click', () => {
                     const msg = document.getElementById('boss908-msg');
                     if (entry.locked) {
                         card.classList.remove('shake908'); void card.offsetWidth; card.classList.add('shake908');
-                        if (msg) msg.textContent = entry.teaser921 ? '魔化猛神敬請期待，未開放挑戰！' : 'Coming soon，新Boss敬請期待！';
+                        if (msg) msg.textContent = entry.teaser921 ? '猛爺除夕搬太多PDD，元旦日正式魔化！' : 'Coming soon，新Boss敬請期待！';
                         return;
                     }
                     if (game.bossStartGuard910) return; // v965 防連撳
@@ -16279,10 +16342,11 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             });
         }
         function openBossSelect908() {
+            fetchServerTime1003(); // v1003 開Boss選單重新確認伺服器時間（跨元旦即開）
             game.bossStartGuard910 = false;
-            if (!game.selectedBossId908 || (MANGSHEN_BOSS_LOCKED1002 && game.selectedBossId908 === 'mangshen')) { game.selectedBossId908 = 'mailboxboss'; if (MANGSHEN_BOSS_LOCKED1002) { game.bossChosen965 = false; game.boss2v1_962 = false; } } // v1002 鎖起期間唔俾殘留揀咗猛神
+            if (!game.selectedBossId908 || (mangBossLocked1003() && game.selectedBossId908 === 'mangshen')) { game.selectedBossId908 = 'mailboxboss'; if (mangBossLocked1003()) { game.bossChosen965 = false; game.boss2v1_962 = false; } } // v1002 鎖起期間唔俾殘留揀咗猛神
             renderBossSelect908();
-            const msg = document.getElementById('boss908-msg'); if (msg) msg.textContent = MANGSHEN_BOSS_LOCKED1002 ? '先揀Boss，之後揀角色；魔化猛神敬請期待' : '先揀Boss，之後揀角色；魔化猛神可2打1'; // v1002
+            const msg = document.getElementById('boss908-msg'); if (msg) msg.textContent = mangBossLocked1003() ? '先揀Boss，之後揀角色；魔化猛神元旦開放' : '先揀Boss，之後揀角色；魔化猛神可2打1'; // v1002
             const bossSelectEl909 = document.getElementById('screen-boss-select');
             if (bossSelectEl909) { bossSelectEl909.classList.remove('hidden'); bossSelectEl909.setAttribute('aria-hidden', 'false'); }
         }
@@ -16301,9 +16365,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         });
         // v965: Boss流程——撳Boss關卡揀Boss→揀角色／隊友→撳FIGHT開打
         function handleFightPress910() {
+            fetchServerTime1003(); // v1003 撳FIGHT前再確認伺服器時間
             if (game.challengeArmed1000 && game.challengeArmed1000 === nextLadderId1000()) { startUnlockChallenge1000(); return; } // v1000
             game.challengeArmed1000 = null;
-            if (game.mode === 'boss' && MANGSHEN_BOSS_LOCKED1002 && game.selectedBossId908 === 'mangshen') { // v1002 鎖起期間任何路徑都唔開到猛神Boss
+            if (game.mode === 'boss' && mangBossLocked1003() && game.selectedBossId908 === 'mangshen') { // v1002 鎖起期間任何路徑都唔開到猛神Boss
                 game.selectedBossId908 = 'mailboxboss'; game.bossChosen965 = false; game.boss2v1_962 = false;
                 sfx.init(); openBossSelect908(); return;
             }
@@ -16669,6 +16734,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         initEntryGate();
         // v915：已登入帳戶開 game 後延遲 ping 最後上線時間，唔阻入場／選角。
         setTimeout(() => { try { pingLastSeen915(false); } catch (_) {} }, 1200);
+        fetchServerTime1003(); // v1003 開game攞伺服器時間決定猛神Boss鎖唔鎖
         ['entry-nick-input', 'inline-nick-input'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
@@ -16764,6 +16830,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         }
         if (shownThisOpen968) return;
         if (!select968.classList.contains('hidden')) {
+            if (window.__mangNotice1003) window.__mangNotice1003(); // v1003 彈通知前跟伺服器時間更新文案
             shownThisOpen968 = true;
             notice968.classList.add('show923');
         }
