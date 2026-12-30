@@ -3483,8 +3483,7 @@
             if (rebuild && typeof initSelectUI === 'function' && document.getElementById('char-roster-scroll')) initSelectUI();
             else if (typeof updateTeamPickUI774 === 'function') updateTeamPickUI774();
         }
-        function challengeStage1000(ladderIdx){ return 1 + Math.round(ladderIdx * 4 / 10); } // Tom/Sean=1 … Jessie/Betty=5，驅動AI格擋/chok機率
-        function challengeHpScale1000(ladderIdx){ return 0.85 + ladderIdx * 0.03; } // Tom 0.85 … Betty 1.15
+        // v1004：解鎖挑戰AI唔調弱，跟正常1vs1一樣（stage=2、HP 100%），唔再跟梯級縮放
         function startUnlockChallenge1000(){
             const targetId = nextLadderId1000();
             if (!targetId) return false;
@@ -9048,7 +9047,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const playerWasAttacking = ai.aiPrevPlayerState === 'ATTACK' || ai.aiPrevPlayerState === 'SPECIAL';
             ai.aiPrevPlayerState = player.state;
             if (playerAttacking && !playerWasAttacking && distX < 170 && Math.abs(dz) < 0.20 && ai.isGrounded) {
-                const stage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : (((game.mode === 'arcade' || game.mode === 'challenge')) ? (game.arcadeStage || 1) : 2) /* v1000 挑戰用梯難度stage */; // v913 Boss用第5關難度反應（第一Boss）
+                const stage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2) /* v1000 挑戰用梯難度stage */; // v913 Boss用第5關難度反應（第一Boss）
                 let guardChance = Math.min(0.65, 0.32 + stage * 0.06);
                 if (ai.guardHp < 30) guardChance *= 0.4;
                 if (Math.random() < guardChance * (foe2v2_770 ? 0.7 : 1)) {
@@ -9077,7 +9076,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     mangyeh: [120, 620, 0.28], memo: [55, 230, 0.20], yan: [85, 430, 0.22],
                     jessie: [70, 310, 0.20], tom: [105, 480, 0.18], crystal: [105, 480, 0.20], mailboxboss: [140, 620, 0.22] // v902 中距離同lane先直接拍紅印
                 }[ai.cfg.id];
-                const aiStage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : (((game.mode === 'arcade' || game.mode === 'challenge')) ? (game.arcadeStage || 1) : 2) /* v1000 挑戰用梯難度stage */; // v913 Boss用第5關難度出招頻率（第一Boss）
+                const aiStage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2) /* v1000 挑戰用梯難度stage */; // v913 Boss用第5關難度出招頻率（第一Boss）
                 const chokChance = Math.min(0.30, 0.14 + aiStage * 0.03) * (player.isGuarding ? 0.45 : 1) * aggro770;
                 const canChok = !!chokRange && !ai.isSummon && ai.aiChokDelayTimer <= 0 &&
                     (!ai.chokCooldowns || ai.chokCooldowns.specific <= 0) &&
@@ -9178,7 +9177,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const target1000 = FIGHTERS.find(f => f.id === (game.challenge1000 && game.challenge1000.targetId)) || FIGHTERS.find(f => f.id === nextLadderId1000());
                 if (!target1000) { game.mode = 'arcade'; returnToMainMenu(); return; }
                 game.challenge1000 = { targetId: target1000.id, ladderIdx: UNLOCK_LADDER1000.indexOf(target1000.id) };
-                game.arcadeStage = challengeStage1000(game.challenge1000.ladderIdx); // AI難度梯
+                game.arcadeStage = 2; // v1004 挑戰AI跟正常1vs1（stage=2），唔跟梯級調弱
                 game.arcadeOpponents = [target1000];
             } else if (game.mode === 'arcade') {
                 game.arcadeStage = 1;
@@ -9215,10 +9214,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 p2.maxHp = Math.round(oppCfg.hp * (0.85 + game.arcadeStage * 0.08));
                 p2.hp = p2.maxHp;
             }
-            if (game.mode === 'challenge' && game.challenge1000) {
-                p2.maxHp = Math.round(oppCfg.hp * challengeHpScale1000(game.challenge1000.ladderIdx)); // v1000 Tom0.85→Betty1.15
-                p2.hp = p2.maxHp;
-            }
+            // v1004：挑戰對手HP跟正常1vs1一樣100%（oppCfg.hp），唔再0.85→1.15縮放
             if (game.mode === 'boss' && oppCfg.id === 'mangshenboss') { p2.maxHp=game.boss2v1_962?2000:1000; p2.hp=p2.maxHp; p2.facing=-1; game.entrance926={start:performance.now()}; game.mangPanther926=null; game.mangParcels969=[]; p2.mangLuck989=null; p2.mangLuck989Rolled=false; } // v969 必殺包裹重置；v989 幸運回血每局重置
             if (game.mode === 'boss' && oppCfg.id === 'mailboxboss') {
                 // v972：直入Boss HP固定1320；闖關唔會遇到Boss
