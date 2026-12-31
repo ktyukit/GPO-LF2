@@ -2290,6 +2290,27 @@
         }
         .team-pick-btn.active-self { background: #2563EB !important; border-color: #1E40AF !important; color: #fff !important; }
         .team-pick-btn.active-ally { background: var(--post-green) !important; border-color: var(--post-green-d) !important; color: #F2FFF5 !important; }
+
+        /* v1010 AI難度選擇：新手/中等/修羅（選角列標題行，624x360唔撐高頂欄） */
+        /* v1013 難度掣（v1012搬去暱稱/密碼行最右（Uy）：margin-left:auto推到行尾，⚔️icon+分難度上榜 */
+        #diff1010 { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; margin-left: auto; }
+        .diff1010-icon { font-size: 11px; line-height: 1; flex-shrink: 0; }
+        #nick-room-row:has(#online-room-bar:not(.hidden)) #diff1010 { display: none !important; }
+        #nick-room-row:has(#pin-box-fields:not(.hidden)) #select-nickname-badge { max-width: 92px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+        .diff1010-label { font-size: 10px; font-weight: 900; color: var(--post-green-d); white-space: nowrap; }
+        .diff1010-btn { height: 24px; min-height: 24px; padding: 2px 8px; letter-spacing: .5px; box-sizing: border-box; border: 2px solid #B9AE94; border-radius: 999px; background: #FFFDF2; color: var(--ink); font-size: 11.5px; font-weight: 900; line-height: 1; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+        .diff1010-btn.active[data-diff="easy"] { background: var(--post-green) !important; border-color: var(--post-green-d) !important; color: #fff !important; }
+        .diff1010-btn.active[data-diff="normal"] { background: #2563EB !important; border-color: #1E40AF !important; color: #fff !important; }
+        .diff1010-btn.active[data-diff="shura"] { background: var(--post-red) !important; border-color: var(--post-red-d) !important; color: #fff !important; }
+        .diff1010-btn:disabled { opacity: .45; cursor: default; }
+        @media (max-width: 720px), (max-height: 500px) { .diff1010-btn { height: 24px; min-height: 24px; padding: 2px 7px; font-size: 11.5px; letter-spacing: .5px; } #diff1010 { gap: 4px; } .diff1010-label { display: none; } }
+        /* v1014 龍虎榜難度篩選掣 */
+        #lb-diff-subtabs1014 { display:flex; align-items:center; justify-content:center; gap:6px; flex-shrink:0; flex-wrap:nowrap; }
+        #lb-diff-subtabs1014.hidden1014 { display:none !important; }
+        .lb-diff1014-btn { height:22px; padding:1px 10px; box-sizing:border-box; border:2px solid #B9AE94; border-radius:999px; background:#FFFDF2; color:var(--ink); font-size:11px; font-weight:900; line-height:1; white-space:nowrap; cursor:pointer; touch-action:manipulation; }
+        .lb-diff1014-btn.active[data-lbdiff="easy"] { background:var(--post-green) !important; border-color:var(--post-green-d) !important; color:#fff !important; }
+        .lb-diff1014-btn.active[data-lbdiff="normal"] { background:#2563EB !important; border-color:#1E40AF !important; color:#fff !important; }
+        .lb-diff1014-btn.active[data-lbdiff="shura"] { background:var(--post-red) !important; border-color:var(--post-red-d) !important; color:#fff !important; }
         #char-roster-scroll .char-chip.ally-selected {
             background-image:
                 radial-gradient(circle 6.25px at 6px 6px, transparent 5.75px, #E9F7EC 6.25px),
@@ -2521,6 +2542,27 @@
         .boss908-card.shake908 { animation: boss908shake .32s ease-in-out; }
         @keyframes boss908shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 55%{transform:translateX(5px)} 80%{transform:translateX(-3px)} }
         #boss908-msg { flex: 0 0 auto; min-height: 16px; text-align: center; font-size: 11px; font-weight: 900; color: #fde68a; line-height: 1.2; }
+
+        /* v1020 可讀性（Uy更正：唔加大唔加粗）：HUD難度只加深底藥丸改對比 */
+        #hud-diff1018 {
+            display: block; width: fit-content; margin: 3px auto 1px;
+            color: #FFF7D6 !important; background: #26221A !important;
+            border: 1px solid #C8102E !important; border-radius: 999px !important;
+            padding: 1px 7px !important; letter-spacing: .04em !important;
+            text-shadow: none !important; box-shadow: 0 1px 0 rgba(38,34,26,.35) !important;
+        }
+        /* v1020 可讀性：暫停/結算訊息字體大小粗幼不變，只闊行距字距同內距、加深字色 */
+        #screen-modal .glass { gap: 7px !important; padding: 15px 18px 13px !important; }
+        #modal-badge { letter-spacing: .22em !important; padding: 2px 9px !important; }
+        #modal-title { line-height: 1.35 !important; letter-spacing: .03em !important; }
+        .title-long839 { line-height: 1.4 !important; }
+        #modal-desc {
+            line-height: 1.65 !important; letter-spacing: .04em !important;
+            color: #26221A !important; padding: 0 8px !important; margin: 3px 0 5px !important;
+        }
+        #hud-diff1018[data-diff="easy"] { background: var(--post-green) !important; border-color: var(--post-green-d) !important; color: #fff !important; }
+        #hud-diff1018[data-diff="normal"] { background: #2563EB !important; border-color: #1E40AF !important; color: #fff !important; }
+        #hud-diff1018[data-diff="shura"] { background: var(--post-red) !important; border-color: var(--post-red-d) !important; color: #fff !important; }
 </style>
 </head>
 <body>
@@ -2607,6 +2649,7 @@
                 <div class="glass rounded-xl px-2.5 py-1 text-center border-amber-400/60">
                     <div id="hud-stage-label" class="font-tech text-[10px] sm:text-xs font-black text-amber-300">STAGE 1 / 5</div>
                     <div id="hud-combo-label" class="font-tech text-[10px] font-bold text-cyan-200">GPO 1/F大堂</div>
+                    <div id="hud-diff1018" data-diff="normal" class="font-tech text-[11px] sm:text-xs font-black text-amber-200 leading-tight">⚔️ 中等</div>
                 </div>
                 <button id="btn-pause" type="button" style="touch-action: manipulation;" class="pointer-events-auto glass rounded-xl px-3.5 py-1.5 text-xs font-black text-amber-200 border-amber-400/70 shadow-md active:scale-95 transition">
                     ⏸ 暫停
@@ -2707,6 +2750,7 @@
                         離房
                     </button>
                 </div>
+                <span id="diff1010" role="group" aria-label="AI難度"><span class="diff1010-label">難度</span><button type="button" class="diff1010-btn" data-diff="easy" aria-pressed="false">🌱新手</button><button type="button" class="diff1010-btn active" data-diff="normal" aria-pressed="true">⚔️中等</button><button type="button" class="diff1010-btn" data-diff="shura" aria-pressed="false">👹修羅</button></span>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0 flex-nowrap">
@@ -2736,6 +2780,7 @@
         <div class="max-w-5xl mx-auto w-full shrink-0">
             <div class="flex items-center justify-between gap-2 px-1 mb-1 flex-wrap">
                 <span id="select-title" class="text-[11px] font-black text-cyan-300">選擇出戰角色（13 位可用・1 位 Coming soon）</span>
+                
                 <span id="team-pick-controls">
                     <button id="boss-2v1-btn962" type="button" class="team-pick-btn" aria-pressed="false" style="display:none">🤝 2打1：關</button>
                     <button id="mang-form-btn983" type="button" class="team-pick-btn" aria-pressed="false" style="display:none">🔒 魔化</button>
@@ -2791,6 +2836,7 @@
             <div class="notice923-body">
                 <div class="notice923-row"><span class="notice923-icon">🐆</span><span class="notice923-text" id="notice-mang1003">猛爺除夕搬太多PDD，元旦日正式魔化……</span></div>
                 <div class="notice923-row"><span class="notice923-icon">🔓</span><span class="notice923-text">全新解鎖模式：開局只可用阿Kit＋Mike，打贏邊個，解鎖邊個！</span></div>
+                <div class="notice923-row"><span class="notice923-icon">⚔️</span><span class="notice923-text">AI難度：🌱新手／⚔️中等／👹修羅（1vs1、2vs2可揀，解鎖挑戰可揀新手／中等）；龍虎榜分難度上榜（🌱新手／⚔️中等／👹修羅各有各榜，預設顯示修羅）！</span></div>
             </div>
             <div class="notice923-foot"><button id="btn-notice923-close" type="button">知道啦</button></div>
         </div>
@@ -2845,6 +2891,11 @@
             <div id="lb-boss-subtabs918" class="hidden items-center justify-center gap-1.5 shrink-0 flex-nowrap" role="tablist" aria-label="Boss分榜">
                 <button id="btn-lb-boss-mailbox918" type="button" style="touch-action: manipulation;" class="rounded-xl px-3 py-1 text-[11px] font-black active:scale-95 whitespace-nowrap">📮 郵筒巨人</button>
                 <button id="btn-lb-boss-mangshen918" type="button" style="touch-action: manipulation;" class="rounded-xl px-3 py-1 text-[11px] font-black active:scale-95 whitespace-nowrap">🐆 魔化猛神</button>
+            </div>
+            <div id="lb-diff-subtabs1014" role="tablist" aria-label="龍虎榜難度分榜">
+                <button type="button" class="lb-diff1014-btn" data-lbdiff="easy" aria-pressed="false">🌱 新手榜</button>
+                <button type="button" class="lb-diff1014-btn" data-lbdiff="normal" aria-pressed="false">⚔️ 中等榜</button>
+                <button type="button" class="lb-diff1014-btn active" data-lbdiff="shura" aria-pressed="true">👹 修羅榜</button>
             </div>
 
             <div id="lb-status-msg" class="text-center text-xs font-bold text-amber-200 py-1 shrink-0">正在讀取龍虎榜資料...</div>
@@ -3342,6 +3393,60 @@
         // 舊龍虎榜紀錄唔郁、照顯示，只係未解鎖返之前揀唔到。進度跟暱稱存本機，登入時同訪客進度合併；
         // 後台同步 action 'unlockSync' 未部署時靜默失敗，本地進度照行（patch另備，唔好當已部署）。
         const UNLOCK_TEST_ALL1000 = false; // 測試版改true：全13位+魔化形態解鎖
+
+        // ===== v1010 AI難度：新手/中等/修羅（Uy設計）=====
+        // v1013 解鎖挑戰可揀新手/中等，修羅唔開放俾挑戰；1vs1/2vs2三檔可揀；Boss唔分難度。
+        // v1014 分難度龍虎榜（Uy）：三檔都上榜，紀錄標明難度，龍虎榜分難度篩選預設修羅，防新手刷爆榜；舊紀錄冇難度一律當新手（Uy拍板，中等/修羅榜由零開始）。
+        // 中等 = v1009 AI原封不動（block=null即跟返stage公式）；新手/修羅只改AI行為參數，HP/傷害不變。
+        // 2vs2敵人跟所選難度，AI隊友固定中等，修羅唔靠隊友carry。
+        const DIFF1010_TABLE = { // v1014 分難度龍虎榜
+            easy:   { label:'新手', block:0.35, think:1.60, react:1.50, punish:0.45, antiair:0.40, wake:0.50, skill:0.55, normal:0.75, follow:0.65, turtle:1.20, approach:0.70 },
+            normal: { label:'中等', block:null, think:1.00, react:1.00, punish:0.82, antiair:0.78, wake:1.00, skill:1.00, normal:1.00, follow:0.90, turtle:1.55, approach:1.00 },
+            shura:  { label:'修羅', block:0.75, think:0.70, react:0.65, punish:0.93, antiair:0.92, wake:1.60, skill:1.30, normal:1.00, follow:0.96, turtle:1.85, approach:1.25 }
+        };
+        let diff1010 = 'normal';
+        try { const saved1010 = localStorage.getItem('gpo_diff1010'); if (DIFF1010_TABLE[saved1010]) diff1010 = saved1010; } catch (_) {}
+        let challengeDiff1013 = 'normal'; // v1013 挑戰專用難度選擇（新手/中等），同1vs1選擇分開記
+        try { const savedCh1013 = localStorage.getItem('gpo_challenge_diff1013'); if (savedCh1013 === 'easy' || savedCh1013 === 'normal') challengeDiff1013 = savedCh1013; } catch (_) {}
+        function diffParamsForAI1010(ai){
+            // v1013 挑戰用挑戰專用難度（新手/中等）；Boss/連線一律中等；2vs2隊友固定中等
+            if (game.mode === 'challenge') return DIFF1010_TABLE[challengeDiff1013] || DIFF1010_TABLE.normal;
+            if (!ai || game.mode === 'boss' || game.mode === 'online') return DIFF1010_TABLE.normal;
+            if (game.mode === 'team2v2' && ai.team === 0) return DIFF1010_TABLE.normal;
+            return DIFF1010_TABLE[diff1010] || DIFF1010_TABLE.normal;
+        }
+        function diffForSummary1010(){
+            if (game.mode === 'challenge') return challengeDiff1013; // v1013
+            if (game.mode === 'boss') return 'boss';
+            return diff1010;
+        }
+        function refreshHudDiff1018(){
+            const el = document.getElementById('hud-diff1018'); if (!el) return;
+            // v1018 戰鬥HUD中央標示難度icon（Uy）：Boss/連線唔分難度，隱藏
+            if (game.mode === 'boss' || game.mode === 'online') { el.style.display = 'none'; return; }
+            const d = game.mode === 'challenge' ? challengeDiff1013 : diff1010;
+            const label = d === 'easy' ? '🌱 新手' : d === 'shura' ? '👹 修羅' : '⚔️ 中等';
+            if (el.textContent !== label) el.textContent = label;
+            if (el.dataset.diff !== d) el.dataset.diff = d; // v1020 難度分色
+            el.style.display = '';
+        }
+        function refreshDiffUI1010(){
+            const wrap = document.getElementById('diff1010'); if (!wrap) return;
+            // v1011 Boss關卡直頭唔顯示難度（Uy）：成組隱藏，唔灰顯、唔出提示字；切返1vs1/2vs2恢復記住嘅選擇
+            if (game.mode === 'boss') { wrap.style.display = 'none'; return; }
+            wrap.style.display = '';
+            const armed = !!game.challengeArmed1000;
+            const inChallenge = armed || game.mode === 'challenge';
+            const locked = game.mode === 'online';
+            wrap.querySelectorAll('.diff1010-btn').forEach(b => {
+                // v1013 挑戰：新手/中等可揀，修羅灰掣唔開放；一般模式跟diff1010
+                const on = inChallenge ? b.dataset.diff === challengeDiff1013 : b.dataset.diff === diff1010;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', String(on));
+                b.disabled = locked || (inChallenge && b.dataset.diff === 'shura');
+            });
+            // v1018 移除難度掣旁提示字（Uy）
+        }
         // v1003 魔化猛神Boss關元旦自動開放：用後台伺服器時間判斷（GET回傳serverTimeMs），
         // 唔用手機日期，改機鐘偷唔到步。開放時刻=2027-01-01 00:00香港時間。
         // 攞唔到伺服器時間（離線／舊後台冇serverTimeMs）就保持鎖住，唔fallback手機時間。
@@ -7428,7 +7533,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         let lbCharBoard832 = null; // v832 後台 characterBoard（全表計）；未部署時用頭50+雙人榜即場計
         let lbBossRows904 = []; // v904 Boss關卡榜（後台 leaderboardBoss，最快擊殺時間優先）
         let lbBossBoardVersion904 = 0; // 後台未部署v904時唔送Boss紀錄入舊榜，成績保留待補交
-        let lbBossSubTab918 = 'mailbox'; // v918 Boss分榜：mailbox郵筒巨人／mangshen魔化猛神（未推出）
+        let lbBossSubTab918 = 'mailbox';
+        let lbDiffTab1014 = 'shura'; // v1014 龍虎榜難度篩選，預設修羅
+        let lbCharBoardByDiff1014 = null; // v1014 後台分難度角色榜（未部署時null，前端用rows即場計） // v918 Boss分榜：mailbox郵筒巨人／mangshen魔化猛神（未推出）
         // v983 解鎖推斷：唔加backend欄位、唔郁現有紀錄——Boss榜有該暱稱魔化猛神單挑紀錄（唔係2打1）即已解鎖，換機登入自動恢復；
         // 本機再加永久旗標，涵蓋成績待補上榜／離線情況。未登入（冇暱稱或未設密碼）唔可以用。
         function mangRowIs2v1_983(item){ const tag=String((item&&item.playerId)||'')+'|'+String((item&&item.entryId)||'')+'|'+String((item&&item.charName)||''); return tag.indexOf('Boss2打1')>=0||tag.indexOf('#boss2v1')>=0||tag.indexOf('#2v1')>=0; }
@@ -7483,11 +7590,27 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const hb = parseFloat(String((b && b.avgHpPct) || '0').replace('%','')) || 0;
             return ta - tb || hb - ha || String(a.updatedAt || '').localeCompare(String(b.updatedAt || ''));
         }
+        // v1014 分難度龍虎榜：難度代碼 easy=🌱新手 / normal=⚔️中等 / shura=👹修羅；舊紀錄冇難度欄一律當新手
+        function lbRowDiff1014(item) {
+            const d = item && (item.difficulty || item.diff1010 || item.diff);
+            return (d === 'normal' || d === 'shura') ? d : 'easy'; // v1016 舊紀錄冇難度一律當新手
+        }
+        function lbDiffIcon1014(d) { return d === 'easy' ? '🌱' : (d === 'shura' ? '👹' : '⚔️'); }
+        function lbDiffLabel1014(d) { return d === 'easy' ? '🌱新手' : (d === 'shura' ? '👹修羅' : '⚔️中等'); }
+        function paintLbDiffTabs1014() {
+            const wrap = document.getElementById('lb-diff-subtabs1014');
+            if (wrap) wrap.classList.toggle('hidden1014', lbBoardTab775 === 'boss'); // Boss唔分難度，成組隱藏
+            document.querySelectorAll('.lb-diff1014-btn').forEach(b => {
+                const on = b.dataset.lbdiff === lbDiffTab1014;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', String(on));
+            });
+        }
         function lbBoardRows(rows, board) {
             const all = Array.isArray(rows) ? rows : [];
             if (board === 'boss') return (lbBossRows904.length ? lbBossRows904.slice() : all.filter(lbRowIsBoss904)).filter(r => lbRowBossId918(r) === lbBossSubTab918).sort(lbBossSort904);
-            if (board === '2v2') return all.filter(r => lbRowIs2v2(r) && !lbRowIsBoss904(r));
-            return all.filter(r => !lbRowIs2v2(r) && !lbRowIsBoss904(r));
+            if (board === '2v2') return all.filter(r => lbRowIs2v2(r) && !lbRowIsBoss904(r) && lbRowDiff1014(r) === lbDiffTab1014);
+            return all.filter(r => !lbRowIs2v2(r) && !lbRowIsBoss904(r) && lbRowDiff1014(r) === lbDiffTab1014);
         }
         function paintLbTabs775() {
             [['btn-lb-tab-char','char'],['btn-lb-tab-1v1','1v1'],['btn-lb-tab-boss','boss'],['btn-lb-tab-2v2','2v2']].forEach(([id,board]) => {
@@ -7503,6 +7626,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             lbBoardTab775 = (board === '2v2' || board === 'char' || board === 'boss') ? board : '1v1';
             paintLbTabs775();
             paintLbBossSubTabs918();
+            paintLbDiffTabs1014(); // v1014
             const isChar832 = lbBoardTab775 === 'char';
             const listEl832 = document.getElementById('lb-list-container');
             const charEl832 = document.getElementById('lb-char-container');
@@ -7513,7 +7637,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const total832 = FIGHTERS.filter(f => !f.locked).length;
                 renderCharBoard832();
                 if (statusEl) statusEl.textContent = lbCharBoard832
-                    ? `🏅 角色高手榜：每位角色只計個人最高分一次，玩齊 ${total832} 位角色爭總分第一；單人同雙人（自己揀嘅角色）都計`
+                    ? `🏅 角色高手榜（${lbDiffLabel1014(lbDiffTab1014)}）：每位角色只計個人最高分一次，玩齊 ${total832} 位角色爭總分第一；單人同雙人（自己揀嘅角色）都計`
                     : '🏅 角色高手榜（後台更新緊，暫以現有頭50名紀錄計算，稍後會齊全）';
                 return;
             }
@@ -7540,8 +7664,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                         ? `📮 郵筒巨人榜共 ${rows.length} 筆紀錄（最快擊殺優先，同時間比剩餘HP）`
                         : (lbBossBoardVersion904 >= 1 ? '📮 郵筒巨人榜暫時未有紀錄，直入Boss關打贏郵筒巨人爭頭位！' : '📮 Boss關卡榜後台更新緊；打贏紀錄會保留，更新後自動補上榜')))
                 : (rows.length > 0
-                    ? `${lbBoardTab775 === '2v2' ? '🤝 雙人榜' : '🥊 單人榜'}共 ${rows.length} 筆紀錄（總分高者優先，同分比耗時）`
-                    : (lbBoardTab775 === '2v2' ? '🤝 雙人榜暫時未有紀錄，打場2vs2爭頭位！' : '🥊 單人榜暫時未有紀錄，快啲打爆機爭頭位！'));
+                    ? `${lbBoardTab775 === '2v2' ? '🤝 雙人榜' : '🥊 單人榜'}（${lbDiffLabel1014(lbDiffTab1014)}）共 ${rows.length} 筆紀錄（總分高者優先，同分比耗時）`
+                    : (lbBoardTab775 === '2v2' ? `🤝 雙人榜（${lbDiffLabel1014(lbDiffTab1014)}）暫時未有紀錄，打場2vs2爭頭位！` : `🥊 單人榜（${lbDiffLabel1014(lbDiffTab1014)}）暫時未有紀錄，快啲打爆機爭頭位！`));
         }
 
         // v832 角色高手榜計分：每位玩家×每位角色只計個人最高分一次（刷同一角色唔疊加）；
@@ -7557,7 +7681,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const key832 = String(r.nickname).trim().toLowerCase() + '|' + r.charId;
                 const prev832 = best832.get(key832);
                 if (!prev832 || score832 > prev832.score) {
-                    best832.set(key832, { nickname: String(r.nickname), charId: r.charId, score: score832, updatedAt: r.updatedAt || '' });
+                    best832.set(key832, { nickname: String(r.nickname), charId: r.charId, score: score832, updatedAt: r.updatedAt || '', difficulty: lbRowDiff1014(r) }); // v1014
                 }
             });
             const players832 = new Map();
@@ -7581,8 +7705,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const champsEl832 = document.getElementById('lb-char-champs');
             if (!playersEl832 || !champsEl832) return;
             const playable832 = FIGHTERS.filter(f => !f.locked);
-            const board832 = (lbCharBoard832 && Array.isArray(lbCharBoard832.players))
-                ? lbCharBoard832 : computeCharBoard832(lbAllRows775);
+            // v1014 角色榜分難度：後台有characterBoardByDiff就用嗰檔，否則用已讀rows按難度即場計（舊紀錄當新手）
+            const byDiff1014 = lbCharBoardByDiff1014 && lbCharBoardByDiff1014[lbDiffTab1014];
+            const board832 = (byDiff1014 && Array.isArray(byDiff1014.players))
+                ? byDiff1014 : computeCharBoard832(lbAllRows775.filter(r => lbRowDiff1014(r) === lbDiffTab1014));
             const myNick832 = getSavedNickname().trim().toLowerCase();
             playersEl832.innerHTML = '';
             if (!board832.players.length) {
@@ -7639,7 +7765,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     const date832 = champ832.updatedAt ? new Date(champ832.updatedAt) : null;
                     const dateText832 = (date832 && !isNaN(date832.getTime()))
                         ? ' ・ ' + date832.toLocaleDateString('zh-HK', { timeZone: 'Asia/Hong_Kong', month: '2-digit', day: '2-digit' }) : '';
-                    sub832.appendChild(document.createTextNode(champ832.nickname + ' '));
+                    sub832.appendChild(document.createTextNode(lbDiffIcon1014(lbRowDiff1014(champ832)) + ' ' + champ832.nickname + ' ')); // v1014 標明難度
                     const sc832 = document.createElement('span');
                     sc832.className = 'lb-char-score';
                     sc832.textContent = (Number(champ832.score) || 0).toLocaleString() + '分';
@@ -7752,9 +7878,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 lbAuthVersion778 = Number(data.authVersion || 0);
                 try {
                     if (data.characterBoard) lbCharBoard832 = data.characterBoard;
+                lbCharBoardByDiff1014 = data.characterBoardByDiff || null; // v1014 後台未部署時null，前端即場計
                     if (Array.isArray(data.leaderboardBoss)) lbBossRows904 = data.leaderboardBoss;
                     lbBossBoardVersion904 = Number(data.bossBoardVersion || lbBossBoardVersion904 || 0);
-                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now(), authVersion: lbAuthVersion778, characterBoard: lbCharBoard832, leaderboardBoss: lbBossRows904, bossBoardVersion: lbBossBoardVersion904 }));
+                    sessionStorage.setItem(LB_CACHE_KEY, JSON.stringify({ rows, ts: Date.now(), authVersion: lbAuthVersion778, characterBoard: lbCharBoard832, characterBoardByDiff: lbCharBoardByDiff1014, leaderboardBoss: lbBossRows904, bossBoardVersion: lbBossBoardVersion904 }));
                 } catch (_) {}
                 return { checked: true, taken: matchTaken(rows.concat(lbBossRows904)), authVersion: lbAuthVersion778 };
             } catch (_) {
@@ -7854,6 +7981,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 bossClearTime: game.mode === 'boss' ? Number(game.totalCombatTime.toFixed(1)) : null,
                 bossId: game.mode === 'boss' ? (game.selectedBossId908 === 'mangshen' ? 'mangshen' : 'mailbox') : null, // v962 Boss分榜跟揀嘅Boss
                 remainingHpPct: game.mode === 'boss' ? hpPct : null,
+                diff1010: diffForSummary1010(), // v1010 上榜閘門：1vs1/2vs2只限修羅
                 avgHpPct: `${avgHpPct}%`,
                 isRunFinished: isFinalClear
             };
@@ -7902,6 +8030,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 stageCleared: `${game.stageClears}/${totalStages}`,
                 totalTime: Number(finalTime.toFixed(1)),
                 avgHpPct: `${avgHpPct}%`,
+                diff1010: diffForSummary1010(),
                 isRunFinished: true
             };
         }
@@ -7943,6 +8072,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 boardMode: isBossBoard904 ? 'boss' : (is2v2Board ? '2v2' : '1v1'),
                 bossId: isBossBoard904 ? (summary.bossId || 'mailbox') : null, // v918 Boss分榜
                 boss2v1: isBoss2v1_964, // v971 明確俾後台知係2打1；playerId/entryId保留#boss2v1身份
+                difficulty: isBossBoard904 ? null : ((summary.diff1010 === 'easy' || summary.diff1010 === 'shura') ? summary.diff1010 : 'normal'), // v1014 分難度龍虎榜代碼 easy/normal/shura，Boss唔分難度
                 mode: isBossBoard904 ? 'boss' : (is2v2Board ? 'team2v2' : 'arcade'),
                 playerId: getOrCreatePlayerId() + (isBossBoard904 ? (isBoss2v1_964 ? '#boss2v1' : '#boss') : (is2v2Board ? '#2v2' : '')), // v964 #boss2v1同單挑分開，charName標明🤝Boss2打1
                 entryId: getOrCreatePlayerId() + (isBossBoard904 ? (isBoss2v1_964 ? '#boss2v1' : '#boss') : (is2v2Board ? '#2v2' : '')) + '#' + (game.runId || Date.now().toString(36)),
@@ -7972,7 +8102,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             ? (isBossBoard904 ? '已記錄（目前保留你更快擊殺紀錄）' : `已記錄（目前保留你更高紀錄）`)
                             : (isBossBoard904
                                 ? `✅ 已更新Boss關卡榜${isBoss2v1_964 ? '（🤝2打1）' : ''}（${summary.bossClearTime || summary.totalTime}秒擊殺・剩餘HP ${summary.remainingHpPct != null ? summary.remainingHpPct + '%' : summary.avgHpPct}）`
-                                : `✅ 已更新${is2v2Board ? '雙人' : '單人'}龍虎榜（${summary.score} 分・${summary.rankGrade} 級）`)
+                                : `✅ 已更新${is2v2Board ? '雙人' : '單人'}龍虎榜（${lbDiffLabel1014(summary.diff1010)}・${summary.score} 分・${summary.rankGrade} 級）`) // v1014
                     };
                 }
                 const code821 = backendErrorCode971(data);
@@ -8013,6 +8143,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     if (cached && Array.isArray(cached.rows) && Date.now() - cached.ts < 15000) {
                         lbAllRows775 = cached.rows;
                         if (cached.characterBoard) lbCharBoard832 = cached.characterBoard;
+                        if (cached.characterBoardByDiff) lbCharBoardByDiff1014 = cached.characterBoardByDiff; // v1014
                         if (Array.isArray(cached.leaderboardBoss)) lbBossRows904 = cached.leaderboardBoss;
                         lbBossBoardVersion904 = Number(cached.bossBoardVersion || lbBossBoardVersion904 || 0);
                         showLbBoard775(lbBoardTab775);
@@ -8142,7 +8273,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     : '';
                 subLine.textContent = lbBoardTab775 === 'boss'
                     ? `${String(item.charName || fighterObj.name).replace(' 📮Boss關卡','')} ・ 剩餘HP ${normalizeAvgHp(item.avgHpPct)}${lbTimeText}`
-                    : `${item.charName || fighterObj.name} ・ 進度 ${normalizeStageCleared(item.stageCleared)} ・ ${item.totalTime}s ・ 平均血量 ${normalizeAvgHp(item.avgHpPct)}${lbTimeText}`;
+                    : `${lbDiffLabel1014(lbRowDiff1014(item))} ・ ${item.charName || fighterObj.name} ・ 進度 ${normalizeStageCleared(item.stageCleared)} ・ ${item.totalTime}s ・ 平均血量 ${normalizeAvgHp(item.avgHpPct)}${lbTimeText}`;
 
                 nameCol.appendChild(topLine);
                 nameCol.appendChild(subLine);
@@ -8526,7 +8657,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const oldBox = document.getElementById('end-lb-box');
             if (oldBox) oldBox.remove();
 
-            if (game.mode !== 'challenge' && summary.score > 0 && summary.isRunFinished && (game.mode !== 'boss' || isVictory)) { // v964 Boss2打1照入榜；v913 直入Boss打贏入Boss關卡榜；v1000挑戰唔上榜
+            if (game.mode !== 'challenge' && summary.score > 0 && summary.isRunFinished && (game.mode !== 'boss' || isVictory)) { // v1014 三檔難度都上榜，入返該難度榜
                 const box = document.createElement('div');
                 box.id = 'end-lb-box';
                 box.className = 'rounded-2xl p-2.5 bg-slate-900/85 border border-cyan-400/40 flex flex-col gap-2 text-left';
@@ -8543,7 +8674,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
 
                 const statusLine = document.createElement('div');
                 statusLine.className = 'text-[11px] font-bold text-amber-200';
-                statusLine.textContent = game.mode === 'boss' ? `⏳ 正在自動登記Boss關卡榜（${summary.totalTime}秒擊殺）...` : `⏳ 正在自動登記龍虎榜（${summary.score} 分・${summary.rankGrade} 級）...`;
+                statusLine.textContent = game.mode === 'boss' ? `⏳ 正在自動登記Boss關卡榜（${summary.totalTime}秒擊殺）...` : `⏳ 正在自動登記龍虎榜（今場難度：${lbDiffLabel1014(summary.diff1010)}・${summary.score} 分・${summary.rankGrade} 級，入${lbDiffLabel1014(summary.diff1010)}榜）...`; // v1014
                 box.appendChild(statusLine);
 
                 const viewBtn = document.createElement('button');
@@ -8598,7 +8729,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 viewOnlyBtn.type = 'button';
                 viewOnlyBtn.style.touchAction = 'manipulation';
                 viewOnlyBtn.className = 'w-full py-2 rounded-2xl bg-slate-900 text-cyan-200 border border-cyan-400/50 font-black text-xs active:scale-95';
-                viewOnlyBtn.textContent = '🏆 查看龍虎榜';
+                viewOnlyBtn.textContent = '🏆 查看龍虎榜'; // v1014 三檔都上榜，冇修羅限定提示
                 viewOnlyBtn.onclick = openLeaderboardModal;
                 const btnSelect = document.getElementById('btn-modal-select');
                 modalCard.insertBefore(viewOnlyBtn, btnSelect);
@@ -9003,6 +9134,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             if (!player || player.hp <= 0) return { x: 0, z: 0, dash: false, guard: false };
             // v770: 2vs2敵AI易玩啲（反應慢啲、出招密率低啲、移動慢啲）；AI隊友同1vs1不變
             const foe2v2_770 = game.mode === 'team2v2' && ai.team === 1 && !ai.isSummon;
+            const dp1010 = diffParamsForAI1010(ai); // v1010 難度參數（挑戰/Boss/隊友=中等=v1009）
             const aggro770 = foe2v2_770 ? 0.55 : 1;
             ai.aiThinkTimer -= dt;
             if (ai.pp7Cd850 > 0) ai.pp7Cd850 -= dt; if (ai.hammerCd857 > 0) ai.hammerCd857 -= dt;
@@ -9046,19 +9178,19 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 if (aiFree1005 && !player.isGrounded && player.y > 26 && distX >= 80 && distX <= 310 && Math.abs(dz) <= 0.24 &&
                     h1005.antiAirCd <= 0 && !h1005.pending &&
                     (Math.sign(player.vx || 0) === Math.sign(ai.x - player.x) || player.facing === Math.sign(ai.x - player.x))) {
-                    if (Math.random() < 0.78) { h1005.pending = distX < 105 ? 'antiairGuard' : 'antiair'; h1005.pendingTimer = 0.14 + Math.random() * 0.10; }
+                    if (Math.random() < dp1010.antiair) { h1005.pending = distX < 105 ? 'antiairGuard' : 'antiair'; h1005.pendingTimer = (0.14 + Math.random() * 0.10) * dp1010.react; }
                     h1005.antiAirCd = 0.9;
                 }
                 // 懲罰打空：玩家攻擊進入尾段（stateTimer細）而距離可追
                 if (aiFree1005 && player.state === 'ATTACK' && player.stateTimer > 0 && player.stateTimer < 0.15 &&
                     distX >= 70 && distX <= 235 && Math.abs(dz) <= 0.19 && !h1005.pending && h1005.punishWindow <= 0) {
-                    if (Math.random() < 0.82) { h1005.pending = 'punish'; h1005.pendingTimer = 0.10 + Math.random() * 0.08; }
+                    if (Math.random() < dp1010.punish) { h1005.pending = 'punish'; h1005.pendingTimer = (0.10 + Math.random() * 0.08) * dp1010.react; }
                     h1005.punishWindow = 0.8;
                 }
                 // 玩家倒地：揀壓起身方式（每次唔同）
                 if (player.state === 'KNOCKDOWN' && !h1005.playerDown) {
                     h1005.playerDown = true;
-                    h1005.wakeChoice = pick1005([['meaty', 42 * h1005.aggro], ['wait', 36], ['retreat', 22 / h1005.aggro]]);
+                    h1005.wakeChoice = pick1005([['meaty', 42 * h1005.aggro * dp1010.wake], ['wait', 36], ['retreat', 22 / (h1005.aggro * dp1010.wake)]]);
                 }
                 if (player.state !== 'KNOCKDOWN' && h1005.playerDown) {
                     h1005.playerDown = false;
@@ -9070,7 +9202,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 // AI自己倒地起身：拉開/格擋/反打輪換，唔企原地俾人連
                 if (ai.state === 'KNOCKDOWN' && !h1005.aiDown) {
                     h1005.aiDown = true;
-                    h1005.ownWake = pick1005([['retreat', 40], ['guard', 35], ['attack', 25 * h1005.aggro]]);
+                    h1005.ownWake = pick1005([['retreat', 40 / dp1010.wake], ['guard', 35 * (dp1010.block === null ? 1 : dp1010.block / 0.62)], ['attack', 25 * h1005.aggro * dp1010.wake]]);
                 }
                 if (ai.state !== 'KNOCKDOWN' && h1005.aiDown) {
                     h1005.aiDown = false;
@@ -9110,7 +9242,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 // --- 走位計劃：節奏變化、假動作、距離管理、唔入牆角死位 ---
                 h1005.planTimer -= dt;
                 if (h1005.planTimer <= 0 && h1005.plan !== 'punishChase') {
-                    h1005.plan = pick1005([['approach', 66 * h1005.aggro], ['hold', 14], ['feint', 12], ['pause', 8 / h1005.aggro]]); // v1009 著重普攻：主動埋身
+                    h1005.plan = pick1005([['approach', 66 * h1005.aggro * dp1010.approach], ['hold', 14], ['feint', 12], ['pause', 8 / (h1005.aggro * dp1010.approach)]]); // v1009 著重普攻：主動埋身
                     h1005.planTimer = 0.65 + Math.random() * 0.95;
                 }
                 if (ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && ai.state !== 'HURT' && ai.state !== 'KNOCKDOWN') {
@@ -9174,7 +9306,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 ai.cfg.id !== 'ben' && player.hp > 0 && player.state !== 'KNOCKDOWN' && distX < 140 && Math.abs(dz) < 0.24) {
                 if (ai._comboFollow1008 !== ai.comboStep) {
                     ai._comboFollow1008 = ai.comboStep;
-                    const followP1008 = (human1005 && player.isGuarding && h1005.turtle > 0.42) ? 0.40 : (player.isGuarding ? 0.65 : 0.90);
+                    const followP1008 = (human1005 && player.isGuarding && h1005.turtle > 0.42) ? Math.max(0.05, dp1010.follow - 0.50) : (player.isGuarding ? dp1010.follow - 0.25 : dp1010.follow); // v1010 中等=0.40/0.65/0.90照舊
                     if (Math.random() < followP1008) { ai.facing = dx > 0 ? 1 : -1; ai.triggerAttack(false); }
                 }
             } else if (ai.state !== 'ATTACK') ai._comboFollow1008 = 0;
@@ -9194,10 +9326,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             ai.aiPrevPlayerCombo1006 = playerCombo1006;
             if (((playerAttacking && !playerWasAttacking) || newComboHit1006) && distX < 170 && Math.abs(dz) < 0.20 && ai.isGrounded) {
                 const stage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'challenge' || game.mode === 'team2v2') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2)) /* v1005 挑戰/2vs2第5關級反應，1vs1跟關數升 */; // v913 Boss用第5關難度反應（第一Boss）
-                let guardChance = Math.min(0.65, 0.32 + stage * 0.06);
+                let guardChance = dp1010.block !== null ? dp1010.block : Math.min(0.65, 0.32 + stage * 0.06); // v1010 新手35%/修羅75%，中等跟stage
                 if (ai.guardHp < 30) guardChance *= 0.4;
-                if (Math.random() < guardChance * (foe2v2_770 ? 0.7 : 1)) {
-                    ai.aiGuardDelayTimer = newComboHit1006 ? (0.08 + Math.random() * 0.08) : (0.16 + Math.random() * 0.14); // v1007 後續下反應快啲，第一下照舊慢
+                if (Math.random() < guardChance * (foe2v2_770 && dp1010.block === null ? 0.7 : 1)) {
+                    ai.aiGuardDelayTimer = (newComboHit1006 ? (0.08 + Math.random() * 0.08) : (0.16 + Math.random() * 0.14)) * dp1010.react; // v1007 後續下反應快啲，第一下照舊慢
                     ai.aiGuardHoldTimer = 0.55 + Math.random() * 0.45;
                 }
             }
@@ -9217,7 +9349,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const snap1005 = human1005 ? { state: ai.state, combo: ai.comboStep, dashCd: ai.dashCooldown, specCd: ai.specialCooldown, chokCd: ai.chokCooldowns ? ai.chokCooldowns.specific : 0 } : null;
             const repeatBlock1005 = (name) => human1005 && h1005.lastMove === name && h1005.repeat >= 2;
             if (ai.aiThinkTimer <= 0) {
-                ai.aiThinkTimer = foe2v2_770 ? (0.24 + Math.random() * 0.22) : (human1005 ? (0.14 + Math.random() * 0.20) / h1005.aggro : (0.16 + Math.random() * 0.18)) // v1009 Boss思考密啲，冷卻完快出技; // v1005 真人化思考間隔
+                ai.aiThinkTimer = (foe2v2_770 ? (0.24 + Math.random() * 0.22) : (human1005 ? (0.14 + Math.random() * 0.20) / h1005.aggro : (0.16 + Math.random() * 0.18))) * dp1010.think // v1009 Boss思考密啲，冷卻完快出技; // v1005 真人化思考間隔
                 const chokRange = {
                     rita: [0, 185, 0.25], lawrence: [45, 150, 0.18], gerald: [80, 430, 0.20],
                     man: [0, 300, 0.34], bp: [95, 430, 0.16], mike: [95, 520, 0.30],
@@ -9225,7 +9357,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     jessie: [70, 310, 0.20], tom: [105, 480, 0.18], crystal: [105, 480, 0.20], mailboxboss: [140, 620, 0.22] // v902 中距離同lane先直接拍紅印
                 }[ai.cfg.id];
                 const aiStage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'challenge' || game.mode === 'team2v2') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2)) /* v1005 挑戰/2vs2第5關級反應，1vs1跟關數升 */; // v913 Boss用第5關難度出招頻率（第一Boss）
-                const chokChance = Math.min(0.90, (0.45 + aiStage * 0.05) /* v1009 冷卻完盡快出chok */ * (human1005 ? (h1005.turtle > 0.42 ? 1.55 : (player.isGuarding ? 1.05 : 1)) : (player.isGuarding ? 0.45 : 1)) * aggro770); // v1005 對付龜縮反而多出chok
+                const chokChance = Math.min(0.92, (0.45 + aiStage * 0.05) /* v1009 冷卻完盡快出chok */ * (human1005 ? (h1005.turtle > 0.42 ? dp1010.turtle : (player.isGuarding ? 1.05 : 1)) : (player.isGuarding ? 0.45 : 1)) * aggro770 * dp1010.skill); // v1010 // v1005 對付龜縮反而多出chok
                 const canChok = !!chokRange && !ai.isSummon && ai.aiChokDelayTimer <= 0 &&
                     (!ai.chokCooldowns || ai.chokCooldowns.specific <= 0) &&
                     ai.isGrounded && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' &&
@@ -9247,23 +9379,23 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     ai.guardBreakTimer <= 0 && ai.stunTimer <= 0 && (ai.aiGuardHoldTimer || 0) <= 0 && Math.random() < 0.80) { // v891 Boss低過60%血召喚信鴿，冷卻30秒
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && (canUseSelfBuff || canUseAmbulance || canUseDrone || canUseCardMachine || canUseProjSpecial) && ai.mp >= 40 && ai.specialCooldown <= 0 && !repeatBlock1005('special') && Math.random() < 0.70 * aggro770 /* v1009 必殺冷卻完盡快出 */) {
+                } else if (ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && (canUseSelfBuff || canUseAmbulance || canUseDrone || canUseCardMachine || canUseProjSpecial) && ai.mp >= 40 && ai.specialCooldown <= 0 && !repeatBlock1005('special') && Math.random() < Math.min(0.92, 0.70 * aggro770 * dp1010.skill) /* v1009 必殺冷卻完盡快出，v1010難度縮放 */) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerSpecial();
-                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && ai.cfg.id === 'lawrence' && distX > 85 && distX < 320 && Math.abs(dz) < 0.16 && Math.random() < 0.68 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && ai.cfg.id === 'lawrence' && distX > 85 && distX < 320 && Math.abs(dz) < 0.16 && Math.random() < 0.68 * aggro770 * (human1005 && h1005.turtle > 0.42 ? dp1010.turtle + 0.05 : 1) * dp1010.skill) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && (ai.cfg.id === 'jessie' || ai.cfg.id === 'yan' || ai.cfg.id === 'man') && distX < 380 && Math.abs(dz) < 0.20 && Math.random() < 0.70 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && (ai.cfg.id === 'jessie' || ai.cfg.id === 'yan' || ai.cfg.id === 'man') && distX < 380 && Math.abs(dz) < 0.20 && Math.random() < 0.70 * aggro770 * (human1005 && h1005.turtle > 0.42 ? dp1010.turtle + 0.05 : 1) * dp1010.skill) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && (ai.cfg.id === 'bp' || ai.cfg.id === 'mike' || ai.cfg.id === 'crystal' || ai.cfg.id === 'rita' || ai.cfg.id === 'memo' || ai.cfg.id === 'mangyeh' || ai.cfg.id === 'ben') && distX > 125 && distX < 400 && Math.abs(dz) < 0.16 && Math.random() < 0.65 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && (ai.cfg.id === 'bp' || ai.cfg.id === 'mike' || ai.cfg.id === 'crystal' || ai.cfg.id === 'rita' || ai.cfg.id === 'memo' || ai.cfg.id === 'mangyeh' || ai.cfg.id === 'ben') && distX > 125 && distX < 400 && Math.abs(dz) < 0.16 && Math.random() < 0.65 * aggro770 * (human1005 && h1005.turtle > 0.42 ? dp1010.turtle + 0.05 : 1) * dp1010.skill) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && ai.state !== 'ATTACK' && ai.cfg.id === 'gerald' && distX > 110 && distX < 560 && Math.abs(dz) < 0.28 && !game.projectiles.some(pr => pr && pr.type === 'gerald_clone' && pr.owner === ai && pr.life > 0) && Math.random() < 0.68 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && ai.state !== 'ATTACK' && ai.cfg.id === 'gerald' && distX > 110 && distX < 560 && Math.abs(dz) < 0.28 && !game.projectiles.some(pr => pr && pr.type === 'gerald_clone' && pr.owner === ai && pr.life > 0) && Math.random() < 0.68 * aggro770 * (human1005 && h1005.turtle > 0.42 ? dp1010.turtle + 0.05 : 1) * dp1010.skill) {
                     // v752: AI謝G魔法技「祖師爺影分身」；中距離召喚，舊分身未完唔重複出
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && ai.state !== 'ATTACK' && ai.cfg.id === 'tom' && ai.stealthTimer <= 0 && distX > 130 && distX < 540 && Math.abs(dz) < 0.28 && Math.random() < 0.68 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && ai.state !== 'ATTACK' && ai.cfg.id === 'tom' && ai.stealthTimer <= 0 && distX > 130 && distX < 540 && Math.abs(dz) < 0.28 && Math.random() < 0.68 * aggro770 * (human1005 && h1005.turtle > 0.42 ? dp1010.turtle + 0.05 : 1) * dp1010.skill) {
                     // v752: AI Tom魔法技潛行；中距離先隱身接近，已經潛行唔重複出
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
@@ -9271,10 +9403,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     ai.hammerCd857 = 5.0; ai.triggerBossHammer857(player);
                 } else if (ai.cfg.id === 'mailboxboss' && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && distX >= 240 && distX <= 760 && Math.abs(dz) < 0.30 && (ai.pp7Cd850 || 0) <= 0 && Math.random() < 0.75) { // v850 Boss遠距離掉PP7
                     ai.pp7Cd850 = 3.2; ai.triggerBossPP7850(player);
-                } else if (ai.state !== 'SPECIAL' && distX < (ai.cfg.id === 'mailboxboss' ? 155 : 88) && Math.abs(dz) < (ai.cfg.id === 'mailboxboss' ? 0.17 : 0.15) /* v1009 普攻觸發範圍加大 */ /* v919 Boss近拳觸發對齊玩家普攻140px/lane0.16，封118-140死角 */ && Math.random() < 0.90 * (foe2v2_770 ? 0.85 : 1) /* v1009 普攻為主，唔受唔重複規則擋 */ * (human1005 && player.isGuarding && h1005.turtle > 0.42 ? 0.3 : 1)) { // v843 Boss身闊，唔使貼到中心先識出普攻
+                } else if (ai.state !== 'SPECIAL' && distX < (ai.cfg.id === 'mailboxboss' ? 155 : 88) && Math.abs(dz) < (ai.cfg.id === 'mailboxboss' ? 0.17 : 0.15) /* v1009 普攻觸發範圍加大 */ /* v919 Boss近拳觸發對齊玩家普攻140px/lane0.16，封118-140死角 */ && Math.random() < 0.90 * (foe2v2_770 ? 0.85 : 1) * dp1010.normal /* v1009 普攻為主，v1010新手普攻疏啲 */ * (human1005 && player.isGuarding && h1005.turtle > 0.42 ? 0.3 : 1)) { // v843 Boss身闊，唔使貼到中心先識出普攻
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(false);
-                } else if (ai.cfg.id !== 'mailboxboss' && ai.state !== 'ATTACK' && distX > 260 && !repeatBlock1005('jump') && Math.random() < 0.08 * aggro770 /* v1009 少跳入，多埋身普攻 */) { // v843 坦克履帶Boss唔跳；v751 唔好同chok同tick跳起搶招
+                } else if (ai.cfg.id !== 'mailboxboss' && ai.state !== 'ATTACK' && distX > 260 && !repeatBlock1005('jump') && Math.random() < 0.08 * aggro770 * dp1010.skill /* v1009 少跳入，v1010難度縮放 */) { // v843 坦克履帶Boss唔跳；v751 唔好同chok同tick跳起搶招
                     ai.triggerJump();
                 }
             }
@@ -12408,6 +12540,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const p1 = game.mode === 'online' ? getLocalOnlineFighter() : game.fighters[0];
             const p2 = game.mode === 'online' ? getRemoteOnlineFighter() : game.fighters[1];
             if (!p1 || !p2) return;
+            refreshHudDiff1018(); // v1018
             // v772: 冷卻倒數所有模式（連2vs2）都要更新，唔可以困喺else入面；原v759: 冷卻搬去AB掣（LOL式遮罩＋秒數），頂部冷卻文字唔再顯示
             const cdHud = document.getElementById('hud-p1-cd');
             const dashCdHud = document.getElementById('hud-p1-dash-cd');
@@ -16139,6 +16272,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             // v1000 撳下一位鎖卡 = arm挑戰，撳FIGHT開打（用而家揀緊嘅已解鎖角色）
                             enforceUnlockSelection1000();
                             game.challengeArmed1000 = f.id;
+                            refreshDiffUI1010(); // v1010 挑戰鎖定中等顯示
                             sfx.swing();
                             if (title1000) title1000.textContent = `⚔️ 解鎖挑戰：用${unlockShort1000(FIGHTERS[game.selectedIdx].id)}打贏${unlockShort1000(f.id)}解鎖・撳FIGHT開打`;
                             // v1001：FIGHT掣唔轉「挑戰」，arm狀態靠金邊卡＋標題提示
@@ -16255,6 +16389,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const f = FIGHTERS[idx];
             if (!isPickable1000(f)) return; // 凍結／未解鎖角色不可選擇（v1000）
             game.challengeArmed1000 = null; // 手動揀角取消已arm挑戰
+            refreshDiffUI1010();
 
             const target = (game.mode === 'team2v2' || (game.mode === 'boss' && game.boss2v1_962)) ? (target774 || game.selectTarget774 || 'self') : 'self';
             if (game.mode === 'boss' && game.selectedBossId908 === 'mangshen' && f.id === 'mangyeh') {
@@ -16360,6 +16495,23 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             selectFighter(slot983 === 'ally' ? game.teammateIdx : game.selectedIdx, slot983);
         });
 
+        document.querySelectorAll('.diff1010-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.disabled) return;
+                if (game.challengeArmed1000 || game.mode === 'challenge') {
+                    // v1013 挑戰狀態揀難度只改挑戰專用選擇，唔覆蓋1vs1選擇
+                    if (btn.dataset.diff === 'shura') return;
+                    challengeDiff1013 = btn.dataset.diff;
+                    try { localStorage.setItem('gpo_challenge_diff1013', challengeDiff1013); } catch (_) {}
+                } else {
+                    diff1010 = btn.dataset.diff;
+                    try { localStorage.setItem('gpo_diff1010', diff1010); } catch (_) {}
+                }
+                sfx.init(); sfx.swing();
+                refreshDiffUI1010();
+            });
+        });
+        refreshDiffUI1010();
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const prevMode = game.mode;
@@ -16383,6 +16535,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 selectFighter((game.mode === 'team2v2' || (game.mode === 'boss' && game.boss2v1_962)) && game.selectTarget774 === 'ally' ? game.teammateIdx : game.selectedIdx, game.selectTarget774);
                 updateOnlineRoomUI();
                 updateTeamPickUI774(); // v965 標題跟已揀Boss／單挑/2打1狀態
+                refreshDiffUI1010(); // v1011 Boss隱藏難度/連線鎖掣顯示
                 if (game.mode === 'boss') openBossSelect908(); // v965 撳Boss關卡即刻揀Boss，之後先揀角色／隊友
             });
         });
@@ -16678,6 +16831,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
         document.getElementById('btn-lb-boss-mangshen918').addEventListener('click', () => { sfx.init(); sfx.swing(); lbBossSubTab918 = 'mangshen'; showLbBoard775('boss'); });
         document.getElementById('btn-lb-tab-2v2').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('2v2'); });
         document.getElementById('btn-lb-tab-char').addEventListener('click', () => { sfx.init(); sfx.swing(); showLbBoard775('char'); });
+            document.querySelectorAll('.lb-diff1014-btn').forEach(b1014 => b1014.addEventListener('click', () => { sfx.init(); sfx.swing(); lbDiffTab1014 = b1014.dataset.lbdiff; showLbBoard775(lbBoardTab775); })); // v1014 難度篩選
         document.getElementById('select-nickname-badge').addEventListener('click', () => {
             sfx.init(); sfx.swing();
             logoutNickname781();
