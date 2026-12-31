@@ -3333,7 +3333,7 @@
             bossOnly: true
         };
 
-        const MANGSHEN_BOSS_CFG926 = { id:'mangshenboss', name:'魔化猛神', style:'魔攻型Boss・豹撲爪傷流血＋召喚魔豹', skin:'#d97706', shirt:'#111827', shorts:'#111827', shoes:'#111827', hair:'#111827', hatType:'none', hp:1000, speed:235, atk:40, specialName:'PDD亂舞空投', dashName:'召喚魔豹', dashShout:'出嚟啦，魔豹！', projType:'giant_pdd', projColor:'#22c55e', shout:'拼你媽呀！', bossOnly:true };
+        const MANGSHEN_BOSS_CFG926 = { id:'mangshenboss', name:'魔化猛神', style:'魔攻型Boss・豹撲爪傷流血＋召喚魔豹', skin:'#d97706', shirt:'#111827', shorts:'#111827', shoes:'#111827', hair:'#111827', hatType:'none', hp:1200, speed:235, atk:46 /* v1009 Boss中度加強 HP1200 傷害+15% */, specialName:'PDD亂舞空投', dashName:'召喚魔豹', dashShout:'出嚟啦，魔豹！', projType:'giant_pdd', projColor:'#22c55e', shout:'拼你媽呀！', bossOnly:true };
         // v983 可玩版魔化猛神（平衡版）：單挑擊敗Boss永久解鎖；身高205px（v994跟返Boss）
         const MANGSHEN_PLAY_CFG983 = { ...MANGSHEN_BOSS_CFG926, name:'魔化猛神', style:'魔化形態・豹爪流血＋召喚魔豹', hp:600, speed:245, atk:36, specialName:'PDD亂舞空投（5包裹＋重爪・冷卻16秒）', dashName:'召喚魔豹', bossOnly:false, playable983:true };
 
@@ -3508,7 +3508,7 @@
             { id: 'mailboxboss', cfg: MAILBOX_BOSS_CFG843, name: '郵筒巨人', type: '坦克型', hp: 1320,
               special: '必殺「退件洪流」', locked: false,
               portraitCrop908: { frame: 0, x: 0, y: 0, w: 437, h: 405 } /* v911: full width, both hands complete; taller crop fills portrait box so bottom sits flush, no background strip */ },
-            { id: 'mangshen', cfg: MANGSHEN_BOSS_CFG926, name: '魔化猛神', type: '魔攻型', hp: 1000, special: '召喚魔豹', locked: true, teaser921: true /* v1003 locked跟伺服器時間，render/open時重算 */, portraitSrc921: MANGSHEN_PORTRAIT921 }, // v1002 正式版暫時鎖起，敬請期待；測試版照開
+            { id: 'mangshen', cfg: MANGSHEN_BOSS_CFG926, name: '魔化猛神', type: '魔攻型', hp: 1200, special: '召喚魔豹', locked: true, teaser921: true /* v1003 locked跟伺服器時間，render/open時重算 */, portraitSrc921: MANGSHEN_PORTRAIT921 }, // v1002 正式版暫時鎖起，敬請期待；測試版照開
             { id: 'boss-coming-soon-3', name: 'Coming soon', locked: true }
         ];
         function bossEntry908(id) {
@@ -4294,6 +4294,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 this.fairyShieldHp = 0;
                 this.maxFairyShieldHp = 35;
                 this.guardHp = 140;
+                this.wakeGuardGrace1006 = 0; // v1007 起身頭0.2秒格擋唔扣槽
                 this.maxGuardHp = 140;
                 this.isGuarding = false;
                 this.guardJustTimer = 0;
@@ -6020,7 +6021,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     return true;
                 }
 
-                const guardCost = isHeavy ? 32 : Math.max(12, Math.round(damage * 0.55));
+                const wakeGrace1006 = (this.wakeGuardGrace1006 || 0) > 0; // v1007 起身保護：頭0.2秒格擋唔扣槽、唔破防（玩家同AI一樣）
+                const guardCost = wakeGrace1006 ? 0 : (isHeavy ? 32 : Math.max(12, Math.round(damage * 0.55)));
                 let chipDmg = isHeavy ? Math.max(1, Math.round(damage * 0.25)) : Math.max(0, Math.round(damage * 0.12));
                 if (this.cfg.id === 'mailboxboss' && (this.bossDownGuard877 || 0) > 0 && chipDmg > 0) chipDmg = Math.max(1, Math.ceil(chipDmg * 0.5)); // v877 紫盾：格擋削血都×0.5
                 this.guardHp = Math.max(0, this.guardHp - guardCost);
@@ -6031,7 +6033,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     if (this.cfg.id === 'mailboxboss') { this.bossPoise876 = Math.min(179, (this.bossPoise876 || 0) + chipDmg * 0.5); this.bossPoiseDelay876 = 2.5; } // v876 格擋削血只累積半數破勢，唔會因格擋直接破勢
                 }
 
-                if (this.guardHp <= 0) {
+                if (this.guardHp <= 0 && !wakeGrace1006) {
                     this.isGuarding = false;
                     this.guardBreakTimer = 1.4;
                     this.state = 'HURT';
@@ -6431,6 +6433,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 }
                 if (this.guardJustCooldownTimer > 0) this.guardJustCooldownTimer = Math.max(0, this.guardJustCooldownTimer - dt);
                 if (this.guardBufferTimer > 0) this.guardBufferTimer = Math.max(0, this.guardBufferTimer - dt);
+                if ((this.wakeGuardGrace1006 || 0) > 0) this.wakeGuardGrace1006 = Math.max(0, this.wakeGuardGrace1006 - dt); // v1007
                 if (inputDir && inputDir.guard && (this.state === 'HURT' || this.state === 'KNOCKDOWN')) {
                     this.guardBufferTimer = 0.14;
                 }
@@ -6851,6 +6854,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     if ((this.atkBuffer988 || 0) > 0 && this.isPlayer && this.state === 'ATTACK' && ((this.comboStep >= 1 && this.comboStep <= 3) || (this.cfg.playable983 && this.comboStep === 7)) && this.isGrounded && this.hp > 0 && this.stunTimer <= 0 && this.guardBreakTimer <= 0 && this.stateTimer <= (this.cfg.playable983 ? (this.caffeineTimer > 0 ? 0.06 : 0.09) : (this.caffeineTimer > 0 ? 0.07 : 0.11))) { this.atkBuffer988 = 0; this.triggerAttack(false); } // v997 緩衝到取消窗口自動接下一爪（施法完即出爪） // v988 緩衝窗口一到自動接下一段
                     if (this.stateTimer <= 0 && this.isGrounded && this.hp > 0) {
                         const wasKnockedDown = this.state === 'KNOCKDOWN';
+                        if (wasKnockedDown && this.hp > 0) this.wakeGuardGrace1006 = 0.2; // v1007 起身頭0.2秒格擋唔扣槽
                         if (this.cfg.id === 'mailboxboss') this.bossSpecial878 = null;
                         this.hurtComboCount = 0;
                         this.state = 'IDLE';
@@ -7090,7 +7094,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                         ? 560
                         : (isMikeFlyingKick
                             ? 540
-                            : (attacker.comboStep === 99 ? 460 : ((attacker.cfg.id === 'man' && attacker.comboStep < 3) ? 70 : (isHeavy ? 440 : 180))))));
+                            : (attacker.comboStep === 99 ? 460 : ((attacker.cfg.id === 'man' && attacker.comboStep < 3) ? 70 : (isHeavy ? 440 : 280) /* v1007 輕擊推距180→280，一套打完要行前一步，唔原地無限連（阿文70追蹤、Betty遠程不變） */)))));
                     const launchVy = (attacker.cfg.id === 'ben' && attacker.comboStep === 21) ? 0 : (manLocked744 ? 0 : (isRitaDive
                         ? 820
                         : (isMikeFlyingKick
@@ -9005,6 +9009,133 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             const dx = player.x - ai.x;
             const dz = player.zNorm - ai.zNorm;
             const distX = Math.abs(dx);
+            // ===== v1005 真人化AI（解鎖挑戰／普通1vs1／2vs2敵人+AI隊友；Boss/連線/召喚物/玩家唔入）=====
+            // 反應跟可見狀態，全部經反應延遲先執行，唔讀玩家按鍵、唔即時格擋。
+            const human1005 = (game.mode === 'challenge' || game.mode === 'arcade' || game.mode === 'team2v2') &&
+                !ai.isSummon && !ai.isPlayer && !game._mangSystemsOnly983 &&
+                ai.cfg.id !== 'mailboxboss' && ai.cfg.id !== 'mangshenboss';
+            let h1005 = null;
+            if (human1005) {
+                if (!ai.human1005) ai.human1005 = { lastMove:'', repeat:0, plan:'approach', planTimer:0, pending:'', pendingTimer:0,
+                    airAtkTimer:0, guardEma:0, seen:0, playerDown:false, wakeChoice:'', aiDown:false, ownWake:'',
+                    moveOverride:null, aggro:1, turtle:0, punishWindow:0, antiAirCd:0 };
+                h1005 = ai.human1005;
+                h1005.moveOverride = null;
+                h1005.seen += dt;
+                h1005.guardEma += ((player.isGuarding ? 1 : 0) - h1005.guardEma) * Math.min(1, dt * 0.55); // 約2秒記憶
+                h1005.turtle = h1005.seen > 2.5 ? h1005.guardEma : 0;
+                const hpRatioDiff1005 = (ai.hp / Math.max(1, ai.maxHp)) - (player.hp / Math.max(1, player.maxHp));
+                h1005.aggro = hpRatioDiff1005 < -0.15 ? 1.28 : (hpRatioDiff1005 > 0.25 ? 0.78 : 1); // 落後進取，領先耐心
+                if (h1005.antiAirCd > 0) h1005.antiAirCd -= dt;
+                if (h1005.punishWindow > 0) h1005.punishWindow -= dt;
+                const aiFree1005 = ai.isGrounded && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' &&
+                    ai.state !== 'HURT' && ai.state !== 'KNOCKDOWN' && ai.guardBreakTimer <= 0 && ai.stunTimer <= 0;
+                const noteMove1005 = (name) => { if (h1005.lastMove === name) h1005.repeat++; else { h1005.lastMove = name; h1005.repeat = 1; } };
+                h1005.noteMove = noteMove1005;
+                const pick1005 = (opts) => { // opts [[name,weight]...]，同招連出2次後第三次權重歸零（有其他選擇時）
+                    let pool = opts.map(o => [o[0], (h1005.lastMove === o[0] && h1005.repeat >= 2) ? 0 : o[1]]);
+                    let total = pool.reduce((s, o) => s + o[1], 0);
+                    if (total <= 0) { pool = opts; total = pool.reduce((s, o) => s + o[1], 0); }
+                    let r = Math.random() * total;
+                    for (const o of pool) { r -= o[1]; if (r <= 0) return o[0]; }
+                    return pool[pool.length - 1][0];
+                };
+                h1005.pick = pick1005;
+                // --- 事件偵測（只排隊，延遲後先做）---
+                // 對空：玩家跳向AI（空中、距離90-300、同lane、面向/移動向AI）
+                if (aiFree1005 && !player.isGrounded && player.y > 26 && distX >= 80 && distX <= 310 && Math.abs(dz) <= 0.24 &&
+                    h1005.antiAirCd <= 0 && !h1005.pending &&
+                    (Math.sign(player.vx || 0) === Math.sign(ai.x - player.x) || player.facing === Math.sign(ai.x - player.x))) {
+                    if (Math.random() < 0.78) { h1005.pending = distX < 105 ? 'antiairGuard' : 'antiair'; h1005.pendingTimer = 0.14 + Math.random() * 0.10; }
+                    h1005.antiAirCd = 0.9;
+                }
+                // 懲罰打空：玩家攻擊進入尾段（stateTimer細）而距離可追
+                if (aiFree1005 && player.state === 'ATTACK' && player.stateTimer > 0 && player.stateTimer < 0.15 &&
+                    distX >= 70 && distX <= 235 && Math.abs(dz) <= 0.19 && !h1005.pending && h1005.punishWindow <= 0) {
+                    if (Math.random() < 0.82) { h1005.pending = 'punish'; h1005.pendingTimer = 0.10 + Math.random() * 0.08; }
+                    h1005.punishWindow = 0.8;
+                }
+                // 玩家倒地：揀壓起身方式（每次唔同）
+                if (player.state === 'KNOCKDOWN' && !h1005.playerDown) {
+                    h1005.playerDown = true;
+                    h1005.wakeChoice = pick1005([['meaty', 42 * h1005.aggro], ['wait', 36], ['retreat', 22 / h1005.aggro]]);
+                }
+                if (player.state !== 'KNOCKDOWN' && h1005.playerDown) {
+                    h1005.playerDown = false;
+                    if (aiFree1005 && h1005.wakeChoice === 'meaty' && distX <= 118 && Math.abs(dz) <= 0.20 && player.invulnTimer <= 0.12) {
+                        ai.facing = dx > 0 ? 1 : -1; ai.triggerAttack(false); noteMove1005('normal');
+                    } else if (h1005.wakeChoice === 'wait') { h1005.plan = 'hold'; h1005.planTimer = 0.55; }
+                    h1005.wakeChoice = '';
+                }
+                // AI自己倒地起身：拉開/格擋/反打輪換，唔企原地俾人連
+                if (ai.state === 'KNOCKDOWN' && !h1005.aiDown) {
+                    h1005.aiDown = true;
+                    h1005.ownWake = pick1005([['retreat', 40], ['guard', 35], ['attack', 25 * h1005.aggro]]);
+                }
+                if (ai.state !== 'KNOCKDOWN' && h1005.aiDown) {
+                    h1005.aiDown = false;
+                    if (h1005.ownWake === 'retreat') { h1005.plan = 'retreat'; h1005.planTimer = 0.55; }
+                    else if (h1005.ownWake === 'guard') { ai.aiGuardDelayTimer = 0; ai.aiGuardHoldTimer = 0.45 + Math.random() * 0.3; }
+                    else if (h1005.ownWake === 'attack' && aiFree1005 && distX <= 105 && Math.abs(dz) <= 0.18) {
+                        ai.facing = dx > 0 ? 1 : -1; ai.triggerAttack(false); noteMove1005('normal');
+                    }
+                    h1005.ownWake = '';
+                }
+                // --- 延遲執行 ---
+                if (h1005.airAtkTimer > 0) {
+                    h1005.airAtkTimer -= dt;
+                    if (h1005.airAtkTimer <= 0 && !ai.isGrounded && ai.state !== 'HURT' && ai.state !== 'KNOCKDOWN') {
+                        ai.facing = dx > 0 ? 1 : -1; ai.triggerAttack(false); noteMove1005('antiair');
+                    }
+                }
+                if (h1005.pending) {
+                    h1005.pendingTimer -= dt;
+                    if (h1005.pendingTimer <= 0) {
+                        const act1005 = h1005.pending; h1005.pending = '';
+                        if (act1005 === 'antiair' && aiFree1005 && !player.isGrounded) {
+                            ai.facing = dx > 0 ? 1 : -1; ai.triggerJump(); h1005.airAtkTimer = 0.13;
+                        } else if (act1005 === 'antiairGuard' && ai.hp > 0 && ai.guardBreakTimer <= 0) {
+                            ai.aiGuardDelayTimer = 0; ai.aiGuardHoldTimer = 0.5;
+                        } else if (act1005 === 'punish' && aiFree1005) {
+                            ai.facing = dx > 0 ? 1 : -1;
+                            if (distX <= 102 && Math.abs(dz) <= 0.19) { ai.triggerAttack(false); noteMove1005('normal'); }
+                            else { h1005.plan = 'punishChase'; h1005.planTimer = 0.38; }
+                        }
+                    }
+                }
+                if (h1005.plan === 'punishChase' && aiFree1005 && distX <= 102 && Math.abs(dz) <= 0.19) {
+                    ai.facing = dx > 0 ? 1 : -1; ai.triggerAttack(false); noteMove1005('normal');
+                    h1005.plan = 'approach'; h1005.planTimer = 0.4;
+                }
+                // --- 走位計劃：節奏變化、假動作、距離管理、唔入牆角死位 ---
+                h1005.planTimer -= dt;
+                if (h1005.planTimer <= 0 && h1005.plan !== 'punishChase') {
+                    h1005.plan = pick1005([['approach', 66 * h1005.aggro], ['hold', 14], ['feint', 12], ['pause', 8 / h1005.aggro]]); // v1009 著重普攻：主動埋身
+                    h1005.planTimer = 0.65 + Math.random() * 0.95;
+                }
+                if (ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && ai.state !== 'HURT' && ai.state !== 'KNOCKDOWN') {
+                    const bandLo1005 = h1005.aggro > 1.1 ? 48 : (h1005.aggro < 0.9 ? 72 : 56); // v1009 距離帶收窄到普攻範圍
+                    const bandHi1005 = h1005.aggro > 1.1 ? 82 : (h1005.aggro < 0.9 ? 118 : 94);
+                    let mx1005 = 0;
+                    const toward1005 = Math.sign(dx) || ai.facing;
+                    if (player.state === 'KNOCKDOWN' && h1005.wakeChoice) {
+                        const want1005 = h1005.wakeChoice === 'meaty' ? 82 : (h1005.wakeChoice === 'wait' ? 128 : 195);
+                        if (distX > want1005 + 14) mx1005 = toward1005 * 0.95;
+                        else if (distX < want1005 - 14) mx1005 = -toward1005 * 0.8;
+                    } else if (h1005.plan === 'punishChase') mx1005 = toward1005 * 1;
+                    else if (h1005.plan === 'retreat') mx1005 = distX < 185 ? -toward1005 * 0.95 : 0;
+                    else if (h1005.plan === 'pause') mx1005 = 0;
+                    else if (h1005.plan === 'feint') mx1005 = h1005.planTimer > 0.45 ? toward1005 * 0.9 : -toward1005 * 0.75;
+                    else if (h1005.plan === 'hold') mx1005 = distX > bandHi1005 + 30 ? toward1005 * 0.7 : (distX < bandLo1005 ? -toward1005 * 0.7 : 0);
+                    else mx1005 = distX > bandHi1005 ? toward1005 * 0.95 : (distX < bandLo1005 - 18 ? -toward1005 * 0.65 : 0);
+                    if (distX < 52 && Math.sign(mx1005) === toward1005 && h1005.plan !== 'punishChase') mx1005 = -toward1005 * 0.5; // v1005 貼身唔再擠埋去
+                    // 牆角保護：貼邊就唔再向牆行，改向場中心
+                    if (ai.x < 150 && mx1005 < 0) mx1005 = 0.55;
+                    if (ai.x > game.worldWidth - 150 && mx1005 > 0) mx1005 = -0.55;
+                    const mz1005 = Math.abs(dz) > 0.055 ? Math.sign(dz) * 0.9 : 0;
+                    h1005.moveOverride = { x: mx1005, z: mz1005, dash: false, guard: false };
+                }
+            }
             // v872: Boss成功格擋後，如果對手喺隔離（175px內、同lane），即刻出近普攻拳反擊
             if (ai.cfg.id === 'mailboxboss' && (ai.bossBlockCounter872 || 0) > 0) {
                 ai.bossBlockCounter872 -= dt;
@@ -9038,20 +9169,35 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 if (ai.bossPoiseCounter876 <= 0) ai.bossPoiseCounter876 = 0;
             }
 
+            // v1009 普攻連段跟進：第一下入取消窗口通常接第二/三下；玩家龜縮格擋就收手等反龜縮技能，唔盲撳落盾
+            if (ai.state === 'ATTACK' && ai.comboStep >= 1 && ai.comboStep <= 2 && ai.stateTimer <= 0.12 && ai.isGrounded &&
+                ai.cfg.id !== 'ben' && player.hp > 0 && player.state !== 'KNOCKDOWN' && distX < 140 && Math.abs(dz) < 0.24) {
+                if (ai._comboFollow1008 !== ai.comboStep) {
+                    ai._comboFollow1008 = ai.comboStep;
+                    const followP1008 = (human1005 && player.isGuarding && h1005.turtle > 0.42) ? 0.40 : (player.isGuarding ? 0.65 : 0.90);
+                    if (Math.random() < followP1008) { ai.facing = dx > 0 ? 1 : -1; ai.triggerAttack(false); }
+                }
+            } else if (ai.state !== 'ATTACK') ai._comboFollow1008 = 0;
             if (ai.aiGuardHoldTimer === undefined) {
                 ai.aiGuardHoldTimer = 0;
                 ai.aiGuardDelayTimer = 0;
                 ai.aiPrevPlayerState = '';
+                ai.aiPrevPlayerCombo1006 = 0;
             }
             const playerAttacking = player.state === 'ATTACK' || player.state === 'SPECIAL';
             const playerWasAttacking = ai.aiPrevPlayerState === 'ATTACK' || ai.aiPrevPlayerState === 'SPECIAL';
             ai.aiPrevPlayerState = player.state;
-            if (playerAttacking && !playerWasAttacking && distX < 170 && Math.abs(dz) < 0.20 && ai.isGrounded) {
-                const stage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2) /* v1000 挑戰用梯難度stage */; // v913 Boss用第5關難度反應（第一Boss）
+            // v1007 A：真人化AI逐下重擲格擋。以前只喺玩家入ATTACK嗰刻擲一次，連撳普攻成套繞過格擋；
+            // 而家普攻第2/3下開始嗰陣重新擲（機率跟stage，延遲0.08-0.16秒，硬直期間預擋），唔係讀鍵完美格擋，第一下照樣多數中。
+            const playerCombo1006 = playerAttacking ? (player.comboStep || 0) : 0;
+            const newComboHit1006 = human1005 && player.state === 'ATTACK' && playerCombo1006 >= 2 && playerCombo1006 <= 3 && playerCombo1006 !== ai.aiPrevPlayerCombo1006;
+            ai.aiPrevPlayerCombo1006 = playerCombo1006;
+            if (((playerAttacking && !playerWasAttacking) || newComboHit1006) && distX < 170 && Math.abs(dz) < 0.20 && ai.isGrounded) {
+                const stage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'challenge' || game.mode === 'team2v2') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2)) /* v1005 挑戰/2vs2第5關級反應，1vs1跟關數升 */; // v913 Boss用第5關難度反應（第一Boss）
                 let guardChance = Math.min(0.65, 0.32 + stage * 0.06);
                 if (ai.guardHp < 30) guardChance *= 0.4;
                 if (Math.random() < guardChance * (foe2v2_770 ? 0.7 : 1)) {
-                    ai.aiGuardDelayTimer = 0.16 + Math.random() * 0.14;
+                    ai.aiGuardDelayTimer = newComboHit1006 ? (0.08 + Math.random() * 0.08) : (0.16 + Math.random() * 0.14); // v1007 後續下反應快啲，第一下照舊慢
                     ai.aiGuardHoldTimer = 0.55 + Math.random() * 0.45;
                 }
             }
@@ -9068,16 +9214,18 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             // 按每招有效距離/lane判斷，機率隨闖關stage上升，唔會冷卻一好就即刻屈機。
             if (ai.aiChokDelayTimer === undefined) ai.aiChokDelayTimer = 1.2 + Math.random() * 1.2;
             if (ai.aiChokDelayTimer > 0) ai.aiChokDelayTimer -= dt;
+            const snap1005 = human1005 ? { state: ai.state, combo: ai.comboStep, dashCd: ai.dashCooldown, specCd: ai.specialCooldown, chokCd: ai.chokCooldowns ? ai.chokCooldowns.specific : 0 } : null;
+            const repeatBlock1005 = (name) => human1005 && h1005.lastMove === name && h1005.repeat >= 2;
             if (ai.aiThinkTimer <= 0) {
-                ai.aiThinkTimer = foe2v2_770 ? (0.36 + Math.random() * 0.30) : (0.22 + Math.random() * 0.22);
+                ai.aiThinkTimer = foe2v2_770 ? (0.24 + Math.random() * 0.22) : (human1005 ? (0.14 + Math.random() * 0.20) / h1005.aggro : (0.16 + Math.random() * 0.18)) // v1009 Boss思考密啲，冷卻完快出技; // v1005 真人化思考間隔
                 const chokRange = {
                     rita: [0, 185, 0.25], lawrence: [45, 150, 0.18], gerald: [80, 430, 0.20],
                     man: [0, 300, 0.34], bp: [95, 430, 0.16], mike: [95, 520, 0.30],
                     mangyeh: [120, 620, 0.28], memo: [55, 230, 0.20], yan: [85, 430, 0.22],
                     jessie: [70, 310, 0.20], tom: [105, 480, 0.18], crystal: [105, 480, 0.20], mailboxboss: [140, 620, 0.22] // v902 中距離同lane先直接拍紅印
                 }[ai.cfg.id];
-                const aiStage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2) /* v1000 挑戰用梯難度stage */; // v913 Boss用第5關難度出招頻率（第一Boss）
-                const chokChance = Math.min(0.30, 0.14 + aiStage * 0.03) * (player.isGuarding ? 0.45 : 1) * aggro770;
+                const aiStage = (game.mode === 'boss' || ai.cfg.id === 'mailboxboss') ? 5 : ((game.mode === 'challenge' || game.mode === 'team2v2') ? 5 : ((game.mode === 'arcade') ? (game.arcadeStage || 1) : 2)) /* v1005 挑戰/2vs2第5關級反應，1vs1跟關數升 */; // v913 Boss用第5關難度出招頻率（第一Boss）
+                const chokChance = Math.min(0.90, (0.45 + aiStage * 0.05) /* v1009 冷卻完盡快出chok */ * (human1005 ? (h1005.turtle > 0.42 ? 1.55 : (player.isGuarding ? 1.05 : 1)) : (player.isGuarding ? 0.45 : 1)) * aggro770); // v1005 對付龜縮反而多出chok
                 const canChok = !!chokRange && !ai.isSummon && ai.aiChokDelayTimer <= 0 &&
                     (!ai.chokCooldowns || ai.chokCooldowns.specific <= 0) &&
                     ai.isGrounded && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' &&
@@ -9085,7 +9233,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     !(ai.cfg.id === 'rita' && ai.hulkTimer > 0) &&
                     player.state !== 'KNOCKDOWN' && player.invulnTimer <= 0.30 &&
                     distX >= chokRange[0] && distX <= chokRange[1] && Math.abs(dz) <= chokRange[2];
-                if (canChok && Math.random() < chokChance) {
+                if (canChok && !repeatBlock1005('chok') && Math.random() < chokChance) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerChok(ai.cfg.id);
                 }
@@ -9096,41 +9244,49 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const canUseProjSpecial = ai.cfg.id === 'mailboxboss' ? (distX >= 180 && distX <= 620 && Math.abs(dz) <= 0.24) : (ai.cfg.id !== 'rita' && ai.cfg.id !== 'mike' && ai.cfg.id !== 'man' && ai.cfg.id !== 'memo' && distX > 180 && distX < 460 && Math.abs(dz) < 0.14); // v878 Boss退件洪流中遠距離
                 if (ai.cfg.id === 'mailboxboss' && ai.hp > 0 && ai.hp < ai.maxHp * 0.60 && ai.dashCooldown <= 0 && !ai.bossPigeons891 &&
                     ai.isGrounded && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && ai.state !== 'HURT' && ai.state !== 'KNOCKDOWN' &&
-                    ai.guardBreakTimer <= 0 && ai.stunTimer <= 0 && (ai.aiGuardHoldTimer || 0) <= 0 && Math.random() < 0.55) { // v891 Boss低過60%血召喚信鴿，冷卻30秒
+                    ai.guardBreakTimer <= 0 && ai.stunTimer <= 0 && (ai.aiGuardHoldTimer || 0) <= 0 && Math.random() < 0.80) { // v891 Boss低過60%血召喚信鴿，冷卻30秒
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && (canUseSelfBuff || canUseAmbulance || canUseDrone || canUseCardMachine || canUseProjSpecial) && ai.mp >= 40 && ai.specialCooldown <= 0 && Math.random() < 0.34 * aggro770) {
+                } else if (ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && (canUseSelfBuff || canUseAmbulance || canUseDrone || canUseCardMachine || canUseProjSpecial) && ai.mp >= 40 && ai.specialCooldown <= 0 && !repeatBlock1005('special') && Math.random() < 0.70 * aggro770 /* v1009 必殺冷卻完盡快出 */) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerSpecial();
-                } else if (ai.dashCooldown <= 0 && ai.cfg.id === 'lawrence' && distX > 85 && distX < 320 && Math.abs(dz) < 0.16 && Math.random() < 0.30 * aggro770) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && ai.cfg.id === 'lawrence' && distX > 85 && distX < 320 && Math.abs(dz) < 0.16 && Math.random() < 0.68 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && (ai.cfg.id === 'jessie' || ai.cfg.id === 'yan' || ai.cfg.id === 'man') && distX < 380 && Math.abs(dz) < 0.20 && Math.random() < 0.32 * aggro770) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && (ai.cfg.id === 'jessie' || ai.cfg.id === 'yan' || ai.cfg.id === 'man') && distX < 380 && Math.abs(dz) < 0.20 && Math.random() < 0.70 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && (ai.cfg.id === 'bp' || ai.cfg.id === 'mike' || ai.cfg.id === 'crystal' || ai.cfg.id === 'rita' || ai.cfg.id === 'memo' || ai.cfg.id === 'mangyeh' || ai.cfg.id === 'ben') && distX > 125 && distX < 400 && Math.abs(dz) < 0.16 && Math.random() < 0.28 * aggro770) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && (ai.cfg.id === 'bp' || ai.cfg.id === 'mike' || ai.cfg.id === 'crystal' || ai.cfg.id === 'rita' || ai.cfg.id === 'memo' || ai.cfg.id === 'mangyeh' || ai.cfg.id === 'ben') && distX > 125 && distX < 400 && Math.abs(dz) < 0.16 && Math.random() < 0.65 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && ai.state !== 'ATTACK' && ai.cfg.id === 'gerald' && distX > 110 && distX < 560 && Math.abs(dz) < 0.28 && !game.projectiles.some(pr => pr && pr.type === 'gerald_clone' && pr.owner === ai && pr.life > 0) && Math.random() < 0.30 * aggro770) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && ai.state !== 'ATTACK' && ai.cfg.id === 'gerald' && distX > 110 && distX < 560 && Math.abs(dz) < 0.28 && !game.projectiles.some(pr => pr && pr.type === 'gerald_clone' && pr.owner === ai && pr.life > 0) && Math.random() < 0.68 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
                     // v752: AI謝G魔法技「祖師爺影分身」；中距離召喚，舊分身未完唔重複出
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.dashCooldown <= 0 && ai.state !== 'ATTACK' && ai.cfg.id === 'tom' && ai.stealthTimer <= 0 && distX > 130 && distX < 540 && Math.abs(dz) < 0.28 && Math.random() < 0.30 * aggro770) {
+                } else if (ai.dashCooldown <= 0 && !repeatBlock1005('subskill') && ai.state !== 'ATTACK' && ai.cfg.id === 'tom' && ai.stealthTimer <= 0 && distX > 130 && distX < 540 && Math.abs(dz) < 0.28 && Math.random() < 0.68 * aggro770 * (human1005 && h1005.turtle > 0.42 ? 1.6 : 1)) {
                     // v752: AI Tom魔法技潛行；中距離先隱身接近，已經潛行唔重複出
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.cfg.id === 'mailboxboss' && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && distX >= 130 && distX <= 310 && Math.abs(dz) < 0.25 && (ai.hammerCd857 || 0) <= 0 && Math.random() < 0.45) { // v857 Boss中近距離重擊查無此人錘
+                } else if (ai.cfg.id === 'mailboxboss' && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && distX >= 130 && distX <= 310 && Math.abs(dz) < 0.25 && (ai.hammerCd857 || 0) <= 0 && Math.random() < 0.70) { // v857 Boss中近距離重擊查無此人錘
                     ai.hammerCd857 = 5.0; ai.triggerBossHammer857(player);
-                } else if (ai.cfg.id === 'mailboxboss' && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && distX >= 240 && distX <= 760 && Math.abs(dz) < 0.30 && (ai.pp7Cd850 || 0) <= 0 && Math.random() < 0.55) { // v850 Boss遠距離掉PP7
+                } else if (ai.cfg.id === 'mailboxboss' && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && distX >= 240 && distX <= 760 && Math.abs(dz) < 0.30 && (ai.pp7Cd850 || 0) <= 0 && Math.random() < 0.75) { // v850 Boss遠距離掉PP7
                     ai.pp7Cd850 = 3.2; ai.triggerBossPP7850(player);
-                } else if (ai.state !== 'SPECIAL' && distX < (ai.cfg.id === 'mailboxboss' ? 140 : 74) && Math.abs(dz) < (ai.cfg.id === 'mailboxboss' ? 0.17 : 0.13) /* v919 Boss近拳觸發對齊玩家普攻140px/lane0.16，封118-140死角 */ && Math.random() < 0.65 * (foe2v2_770 ? 0.75 : 1)) { // v843 Boss身闊，唔使貼到中心先識出普攻
+                } else if (ai.state !== 'SPECIAL' && distX < (ai.cfg.id === 'mailboxboss' ? 155 : 88) && Math.abs(dz) < (ai.cfg.id === 'mailboxboss' ? 0.17 : 0.15) /* v1009 普攻觸發範圍加大 */ /* v919 Boss近拳觸發對齊玩家普攻140px/lane0.16，封118-140死角 */ && Math.random() < 0.90 * (foe2v2_770 ? 0.85 : 1) /* v1009 普攻為主，唔受唔重複規則擋 */ * (human1005 && player.isGuarding && h1005.turtle > 0.42 ? 0.3 : 1)) { // v843 Boss身闊，唔使貼到中心先識出普攻
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(false);
-                } else if (ai.cfg.id !== 'mailboxboss' && ai.state !== 'ATTACK' && distX > 260 && Math.random() < 0.18 * aggro770) { // v843 坦克履帶Boss唔跳；v751 唔好同chok同tick跳起搶招
+                } else if (ai.cfg.id !== 'mailboxboss' && ai.state !== 'ATTACK' && distX > 260 && !repeatBlock1005('jump') && Math.random() < 0.08 * aggro770 /* v1009 少跳入，多埋身普攻 */) { // v843 坦克履帶Boss唔跳；v751 唔好同chok同tick跳起搶招
                     ai.triggerJump();
                 }
             }
 
+            if (human1005 && snap1005) { // v1005 記錄今次出招類別，俾唔重複規則用
+                if (ai.specialCooldown > snap1005.specCd) h1005.noteMove('special');
+                else if (ai.chokCooldowns && ai.chokCooldowns.specific > snap1005.chokCd) h1005.noteMove('chok');
+                else if (ai.dashCooldown > snap1005.dashCd) h1005.noteMove('subskill');
+                else if (ai.state === 'ATTACK' && snap1005.state !== 'ATTACK') h1005.noteMove('normal');
+                else if (ai.state === 'JUMP' && snap1005.state !== 'JUMP') h1005.noteMove('jump');
+            }
+            if (human1005 && h1005.moveOverride) return h1005.moveOverride; // v1005 真人化走位
             let moveX = 0;
             let moveZ = 0;
             const moveScale770 = foe2v2_770 ? 0.78 : 1;
@@ -9177,7 +9333,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const target1000 = FIGHTERS.find(f => f.id === (game.challenge1000 && game.challenge1000.targetId)) || FIGHTERS.find(f => f.id === nextLadderId1000());
                 if (!target1000) { game.mode = 'arcade'; returnToMainMenu(); return; }
                 game.challenge1000 = { targetId: target1000.id, ladderIdx: UNLOCK_LADDER1000.indexOf(target1000.id) };
-                game.arcadeStage = 2; // v1004 挑戰AI跟正常1vs1（stage=2），唔跟梯級調弱
+                game.arcadeStage = 2; // v1005 挑戰AI真人化+第5關級反應（AI stage喺updateEnemyAI定），HP150%（v1007）
                 game.arcadeOpponents = [target1000];
             } else if (game.mode === 'arcade') {
                 game.arcadeStage = 1;
@@ -9214,8 +9370,12 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 p2.maxHp = Math.round(oppCfg.hp * (0.85 + game.arcadeStage * 0.08));
                 p2.hp = p2.maxHp;
             }
-            // v1004：挑戰對手HP跟正常1vs1一樣100%（oppCfg.hp），唔再0.85→1.15縮放
-            if (game.mode === 'boss' && oppCfg.id === 'mangshenboss') { p2.maxHp=game.boss2v1_962?2000:1000; p2.hp=p2.maxHp; p2.facing=-1; game.entrance926={start:performance.now()}; game.mangPanther926=null; game.mangParcels969=[]; p2.mangLuck989=null; p2.mangLuck989Rolled=false; } // v969 必殺包裹重置；v989 幸運回血每局重置
+            // v1007：解鎖挑戰對手HP 150%（Uy批准）；只限challenge模式，1vs1/2vs2/Boss/玩家HP不變
+            if (game.mode === 'challenge') {
+                p2.maxHp = Math.round(oppCfg.hp * 1.5);
+                p2.hp = p2.maxHp;
+            }
+            if (game.mode === 'boss' && oppCfg.id === 'mangshenboss') { p2.maxHp=game.boss2v1_962?2400:1200 /* v1009 */; p2.hp=p2.maxHp; p2.facing=-1; game.entrance926={start:performance.now()}; game.mangPanther926=null; game.mangParcels969=[]; p2.mangLuck989=null; p2.mangLuck989Rolled=false; } // v969 必殺包裹重置；v989 幸運回血每局重置
             if (game.mode === 'boss' && oppCfg.id === 'mailboxboss') {
                 // v972：直入Boss HP固定1320；闖關唔會遇到Boss
                 p2.maxHp = MAILBOX_BOSS_CFG843.hp;
@@ -13463,7 +13623,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             if(Math.abs(target969.x-pc969.x)<=105&&Math.abs(target969.zNorm-pc969.zNorm)<=0.20&&target969.y<=35){
                                 const knock969=Math.sign(target969.x-pc969.x)||ai.facing;
                                 if(target969.isGuarding&&target969.guardBreakTimer<=0){ const gd983=ai.cfg.playable983?5:5; target969.takeHit(gd983,-target969.facing*220,0,false); spawnTextPopup(target969.x,target969.y+118,target969.zNorm,'📦 格擋PDD包裹 -'+gd983,'#7dd3fc'); }
-                                else if(target969.invulnTimer<=0&&target969.shieldTimer<=0){ const pd983=ai.cfg.playable983?18:14; target969.takeHit(pd983,knock969*360,300,true); spawnTextPopup(target969.x,target969.y+126,target969.zNorm,'📦 PDD包裹砸中 -'+pd983+'！','#86efac'); } 
+                                else if(target969.invulnTimer<=0&&target969.shieldTimer<=0){ const pd983=ai.cfg.playable983?18:16 /* v1009 Boss包裹14→16 */; target969.takeHit(pd983,knock969*360,300,true); spawnTextPopup(target969.x,target969.y+126,target969.zNorm,'📦 PDD包裹砸中 -'+pd983+'！','#86efac'); } 
                             }
                         });
                     }
@@ -13523,7 +13683,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             if(guarded969){ const gd983=ai.cfg.playable983?8:8; target969.takeHit(gd983,ai.facing*340,0,false); spawnTextPopup(target969.x,target969.y+122,target969.zNorm,'🛡️ 格擋重爪 -'+gd983,'#7dd3fc'); }
                             else if(target969.invulnTimer<=0&&target969.shieldTimer<=0){
                                 const hpBefore969=target969.hp;
-                                const fd983=ai.cfg.playable983?60:42; target969.takeHit(fd983,ai.facing*620,620,true); 
+                                const fd983=ai.cfg.playable983?60:48 /* v1009 Boss重爪42→48 */; target969.takeHit(fd983,ai.facing*620,620,true); 
                                 if(target969.hp<hpBefore969){ mangBleed926(target969,ai.cfg.playable983); mangMark926(target969,'claw',ai.facing<0); mangMark926(target969,'claw',ai.facing>0); }
                                 spawnTextPopup(target969.x,target969.y+138,target969.zNorm,'🐆 PDD亂舞・重爪擊飛 -'+fd983+'！','#86efac');
                             }
@@ -13580,7 +13740,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                         w.hitDone=true;
                         const guarded931=player.isGuarding && player.facing===-w.facing;
                         if(guarded931){ player.takeHit(8,w.facing*320,0,false); spawnTextPopup(player.x,player.y+120,player.zNorm,'🛡️ 格擋地震波 -8','#7dd3fc'); }
-                        else if(player.invulnTimer<=0 && player.shieldTimer<=0){ const wd983=w.play983?24:28; player.takeHit(wd983,w.facing*560,580,true); spawnTextPopup(player.x,player.y+132,player.zNorm,'💥 地震波 -'+wd983+' 擊飛！','#facc15'); } 
+                        else if(player.invulnTimer<=0 && player.shieldTimer<=0){ const wd983=w.play983?24:32 /* v1009 Boss震波28→32 */; player.takeHit(wd983,w.facing*560,580,true); spawnTextPopup(player.x,player.y+132,player.zNorm,'💥 地震波 -'+wd983+' 擊飛！','#facc15'); } 
                         game.hitStopTimer=Math.max(game.hitStopTimer||0,0.07); game.shakeTimer=Math.max(game.shakeTimer||0,0.35); game.shakePower=18;
                     }
                 }); game.mangWaves926=(game.mangWaves926||[]).filter(w=>w.life>0);
@@ -13635,7 +13795,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             const bite=Math.random()<0.5; p.mode=bite?'bite':'claw'; p.modeT=0.16; p.facing=px948>=p.x?1:-1; // v938 短暫出招格後即閃，唔停留
                             if(player.state!=='KNOCKDOWN'){
                                 const guarded=player.isGuarding && player.facing===-p.facing;
-                                if(player.stealthTimer<=0 && !guarded && player.invulnTimer<=0 && player.shieldTimer<=0){ player.takeHit(p.play983?(bite?36:26):(bite?30:22),0,0,false); if(bite) mangBleed926(player,p.play983);  mangMark926(player,bite?'teeth':'claw',p.facing<0); spawnTextPopup(px948,player.y+112,pz948,bite?'🐆 魔豹撲咬！':'🐆 魔豹揮抓！','#4ade80'); if(player.hp>0) player.applyStun(1.5,0,'💫 魔豹命中・暈眩1.5秒！',p.x);  } // v941 黑豹命中未格擋暈眩1.5秒，格擋唔暈
+                                if(player.stealthTimer<=0 && !guarded && player.invulnTimer<=0 && player.shieldTimer<=0){ player.takeHit(p.play983?(bite?36:26):(bite?35:25) /* v1009 Boss魔豹22/30→25/35 */,0,0,false); if(bite) mangBleed926(player,p.play983);  mangMark926(player,bite?'teeth':'claw',p.facing<0); spawnTextPopup(px948,player.y+112,pz948,bite?'🐆 魔豹撲咬！':'🐆 魔豹揮抓！','#4ade80'); if(player.hp>0) player.applyStun(1.5,0,'💫 魔豹命中・暈眩1.5秒！',p.x);  } // v941 黑豹命中未格擋暈眩1.5秒，格擋唔暈
                                 else if(guarded){ player.takeHit(4,0,0,false); } // v938 格擋都唔推撞
                             }
                         }
@@ -13699,7 +13859,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             const direct=true;
                             const guarded=player.isGuarding&&player.facing===-ai.facing;
                             if(guarded) player.takeHit(8,ai.facing*320,0,false);
-                            else if(player.invulnTimer<=0&&player.shieldTimer<=0){ const hd983=ai.cfg.playable983?42:55; player.takeHit(hd983,ai.facing*580,600,true); spawnTextPopup(player.x,player.y+132,player.zNorm,'💥 重拍 -'+hd983+' 擊飛！','#facc15');  game.hitStopTimer=Math.max(game.hitStopTimer||0,0.08); }
+                            else if(player.invulnTimer<=0&&player.shieldTimer<=0){ const hd983=ai.cfg.playable983?42:63 /* v1009 Boss重擊55→63 */; player.takeHit(hd983,ai.facing*580,600,true); spawnTextPopup(player.x,player.y+132,player.zNorm,'💥 重拍 -'+hd983+' 擊飛！','#facc15');  game.hitStopTimer=Math.max(game.hitStopTimer||0,0.08); }
                         }
                     }
                     return {x:0,z:0,dash:false,guard:false};
@@ -13709,20 +13869,21 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 ai.mangHeavyCd926=Math.max(0,(ai.mangHeavyCd926||0)-dt);
                 if(game._mangSystemsOnly983) return {x:0,z:0,dash:false,guard:false}; // v983 玩家操作可玩版：只行系統（流血/魔豹/chok/重擊/必殺），唔行Boss AI決策
                 if(ai.mangMagicCd926===undefined) ai.mangMagicCd926=ai.cfg.playable983?6:8; ai.mangMagicCd926=Math.max(0,ai.mangMagicCd926-dt); // v931 首次8秒（入場後計），修復0||2.2永遠重置bug
+                if(player&&player.hp>0&&ai.state==='ATTACK'&&ai.comboStep>=1&&ai.comboStep<=2&&ai.stateTimer<=0.12&&ai.isGrounded&&Math.abs(player.x-ai.x)<170&&Math.abs(player.zNorm-ai.zNorm)<0.24&&ai._comboFollow1008!==ai.comboStep){ ai._comboFollow1008=ai.comboStep; if(Math.random()<(player.isGuarding?0.65:0.90)){ ai.facing=player.x>=ai.x?1:-1; ai.triggerAttack(false); } } // v1009 猛神普攻連段跟進
                 if(player&&player.hp>0&&ai.hp>0&&ai.isGrounded&&ai.state!=='ATTACK'&&ai.state!=='HURT'&&ai.state!=='KNOCKDOWN'&&ai.state!=='SPECIAL'&&ai.guardBreakTimer<=0&&ai.stunTimer<=0){
                     const dx=player.x-ai.x, distX=Math.abs(dx), dz=Math.abs(player.zNorm-ai.zNorm);
                     ai.aiThinkTimer-=dt;
                     if(ai.aiThinkTimer<=0){
-                        ai.aiThinkTimer=0.22+Math.random()*0.22;
+                        ai.aiThinkTimer=0.16+Math.random()*0.16; // v1009 猛神思考密啲
                         if(!game.mangPanther926 && ai.mangMagicCd926<=0){ // v931 保證觸發：唔限距離、唔擲骰，冷卻到就施法
                             ai.facing=dx>=0?1:-1; ai.state='ATTACK'; ai.comboStep=7; ai.stateTimer=0.75; ai.hitChecked=true; ai.vx=0; ai.mangCast926=0.75; ai.mangMagicCd926=999; // v934 冷卻消失後先計 spawnTextPopup(ai.x,ai.y+150,ai.zNorm,'「出嚟啦，魔豹！」','#bbf7d0'); return {x:0,z:0,dash:false,guard:false};
                         }
                         if(ai.mangChokCd950<=0 && !ai.mangHeavy926 && !ai.mangCast926){ ai.facing=dx>=0?1:-1; ai.state='ATTACK'; ai.comboStep=8; ai.stateTimer=2.2; ai.hitChecked=true; ai.vx=0; ai.superArmor=true; ai.mangChok950={phase:'ground',t:0.35}; ai.mangChokCd950=999; spawnTextPopup(ai.x,ai.y+160,ai.zNorm,'「PDD追蹤標記！」','#fca5a5'); return {x:0,z:0,dash:false,guard:false}; } // v950 chok
                         if(ai.mangSpecialCd969!==undefined&&ai.mangSpecialCd969<=0&&ai.mp>=35&&distX<=780&&dz<=0.55&&!ai.mangHeavy926&&!ai.mangCast926){ if(mangStartSpecial969(ai,player)) return {x:0,z:0,dash:false,guard:false}; } // v969 必殺保證觸發（入範圍先出，唔隔成個場亂舞）
-                        if(ai.mangHeavyCd926<=0 && distX>=150 && distX<=430 && dz<0.34 && Math.random()<0.45){
+                        if(ai.mangHeavyCd926<=0 && distX>=150 && distX<=430 && dz<0.34 && Math.random()<0.65){
                             ai.facing=dx>=0?1:-1; ai.state='ATTACK'; ai.comboStep=6; ai.stateTimer=0.95; ai.hitChecked=true; ai.vx=0; ai.superArmor=true; ai.mangHeavy926={phase:'crouch',t:0.25}; ai.mangHeavyCd926=5; return {x:0,z:0,dash:false,guard:false}; // v931 高速重擊
                         }
-                        if(distX<150 && dz<0.18 && Math.random()<0.72){ ai.facing=dx>=0?1:-1; ai.triggerAttack(false); return {x:0,z:0,dash:false,guard:false}; }
+                        if(distX<165 && dz<0.18 && Math.random()<0.92) /* v1009 猛神著重普攻 */{ ai.facing=dx>=0?1:-1; ai.triggerAttack(false); return {x:0,z:0,dash:false,guard:false}; }
                     }
                     // guard reaction handled by generic below would double-think; simple move toward player
                     const moveX=distX>74?Math.sign(dx):0;
