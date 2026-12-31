@@ -2563,6 +2563,16 @@
         #hud-diff1018[data-diff="easy"] { background: var(--post-green) !important; border-color: var(--post-green-d) !important; color: #fff !important; }
         #hud-diff1018[data-diff="normal"] { background: #2563EB !important; border-color: #1E40AF !important; color: #fff !important; }
         #hud-diff1018[data-diff="shura"] { background: var(--post-red) !important; border-color: var(--post-red-d) !important; color: #fff !important; }
+
+        /* v1022 結算彈窗：主掣+返回選單排喺內容之後黏底，唔再遮龍虎榜盒/查看掣 */
+        #screen-modal .glass { scroll-padding-bottom: 96px !important; }
+        #screen-modal .glass #unlock-banner1000, #screen-modal .glass #end-lb-box { order: 1; }
+        #screen-modal .glass #btn-modal-primary { order: 90; position: sticky; bottom: 44px; z-index: 3; }
+        #screen-modal .glass #btn-modal-select { order: 91; position: sticky; bottom: 0; z-index: 3; }
+        #end-lb-box { padding: 8px 10px !important; gap: 5px !important; }
+        #end-lb-box > div { line-height: 1.35 !important; }
+        #end-lb-box button { padding-top: 6px !important; padding-bottom: 6px !important; }
+        button#end-lb-box { padding-top: 7px !important; padding-bottom: 7px !important; }
 </style>
 </head>
 <body>
@@ -2836,7 +2846,7 @@
             <div class="notice923-body">
                 <div class="notice923-row"><span class="notice923-icon">🐆</span><span class="notice923-text" id="notice-mang1003">猛爺除夕搬太多PDD，元旦日正式魔化……</span></div>
                 <div class="notice923-row"><span class="notice923-icon">🔓</span><span class="notice923-text">全新解鎖模式：開局只可用阿Kit＋Mike，打贏邊個，解鎖邊個！</span></div>
-                <!-- v1021 更新通知簡化：只提三個難度 --><div class="notice923-row"><span class="notice923-icon">⚔️</span><span class="notice923-text">AI難度：🌱新手／⚔️中等／👹修羅</span></div>
+                <!-- v1022 結算彈窗黏底掣唔遮內容 --><div class="notice923-row"><span class="notice923-icon">⚔️</span><span class="notice923-text">AI難度：🌱新手／⚔️中等／👹修羅</span></div>
             </div>
             <div class="notice923-foot"><button id="btn-notice923-close" type="button">知道啦</button></div>
         </div>
