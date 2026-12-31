@@ -2373,8 +2373,8 @@
         #unlock-banner1000 .ub-title1000 { font-weight:900; color:#fef9c3; font-size:15px; line-height:1.25; }
         #unlock-banner1000 .ub-sub1000 { font-weight:800; color:#bbf7d0; font-size:11px; line-height:1.3; }
         /* v1001：結算卡捲動時主掣＋返回選單黏底，任何梯級都撳得到，唔俾內容推走 */
-        #screen-modal .glass #btn-modal-primary { position:sticky; bottom:42px; z-index:3; }
-        #screen-modal .glass #btn-modal-select { position:sticky; bottom:0; z-index:3; }
+        /* v1024 sticky removed */
+        
         @media (max-height: 620px) {
             #unlock-banner1000 { padding:6px 10px; gap:8px; }
             #unlock-banner1000 canvas { width:40px; height:40px; }
@@ -2564,11 +2564,11 @@
         #hud-diff1018[data-diff="normal"] { background: #2563EB !important; border-color: #1E40AF !important; color: #fff !important; }
         #hud-diff1018[data-diff="shura"] { background: var(--post-red) !important; border-color: var(--post-red-d) !important; color: #fff !important; }
 
-        /* v1022 結算彈窗：主掣+返回選單排喺內容之後黏底，唔再遮龍虎榜盒/查看掣 */
-        #screen-modal .glass { scroll-padding-bottom: 96px !important; }
+        /* v1024 結算彈窗：徹底移除黏底，掣跟內容正常流動，捲動永不遮龍虎榜盒/查看掣 */
         #screen-modal .glass #unlock-banner1000, #screen-modal .glass #end-lb-box { order: 1; }
-        #screen-modal .glass #btn-modal-primary { order: 90; position: sticky; bottom: 44px; z-index: 3; }
-        #screen-modal .glass #btn-modal-select { order: 91; position: sticky; bottom: 0; z-index: 3; }
+        #screen-modal .glass #btn-modal-primary { order: 90; position: static !important; }
+        #screen-modal .glass #btn-modal-select { order: 91; position: static !important; }
+        #screen-modal .glass #modal-title { line-height: 1.15 !important; }
         #end-lb-box { padding: 8px 10px !important; gap: 5px !important; }
         #end-lb-box > div { line-height: 1.35 !important; }
         #end-lb-box button { padding-top: 6px !important; padding-bottom: 6px !important; }
@@ -2846,7 +2846,7 @@
             <div class="notice923-body">
                 <div class="notice923-row"><span class="notice923-icon">🐆</span><span class="notice923-text" id="notice-mang1003">猛爺除夕搬太多PDD，元旦日正式魔化……</span></div>
                 <div class="notice923-row"><span class="notice923-icon">🔓</span><span class="notice923-text">全新解鎖模式：開局只可用阿Kit＋Mike，打贏邊個，解鎖邊個！</span></div>
-                <!-- v1022 結算彈窗黏底掣唔遮內容 --><div class="notice923-row"><span class="notice923-icon">⚔️</span><span class="notice923-text">AI難度：🌱新手／⚔️中等／👹修羅</span></div>
+                <!-- v1024 結算彈窗黏底掣唔遮內容 --><div class="notice923-row"><span class="notice923-icon">⚔️</span><span class="notice923-text">AI難度：🌱新手／⚔️中等／👹修羅</span></div>
             </div>
             <div class="notice923-foot"><button id="btn-notice923-close" type="button">知道啦</button></div>
         </div>
@@ -7461,6 +7461,30 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
             savePendingLbScore837();
         }
+
+        // v1024：待交分隊列逐份處理；boss_not_open（猛神未開放）保留並跳過，唔好阻塞後面2vs2/單人分。
+        let pendingQueueBusy1024 = false;
+        function pendingQueueItems1024() {
+            if (!pendingLbScore821) return [];
+            const q = Array.isArray(pendingLbScore821.queue971) ? pendingLbScore821.queue971 : [];
+            return [pendingLbScore821, ...q].filter(x => x && x.summary && x.nickname);
+        }
+        async function processPendingQueue1024() {
+            if (pendingQueueBusy1024 || !pendingLbScore821) return [];
+            if (typeof FRESH_START1007 !== 'undefined' && FRESH_START1007) return []; // fresh版唔上榜，唔郁正式待交分
+            pendingQueueBusy1024 = true;
+            const results1024 = [];
+            try {
+                for (const item1024 of pendingQueueItems1024()) {
+                    const res1024 = await submitScoreToSheet({ ...item1024.summary }, item1024.nickname);
+                    results1024.push({ item: item1024, res: res1024 });
+                    // 成功：submitScoreToSheet已清走嗰份；boss未開放/後台未支援：保留嗰份，繼續下一份。
+                    // 其他失敗（登入/網絡）：停低避免連環失敗，全部保留唔會唔見。
+                    if (!res1024.ok && res1024.code !== 'boss_not_open' && res1024.code !== 'boss_backend_pending') break;
+                }
+            } finally { pendingQueueBusy1024 = false; savePendingLbScore837(); }
+            return results1024;
+        }
         function getAuthToken778() { try { return localStorage.getItem(LB_AUTH_TOKEN_KEY) || ''; } catch (_) { return ''; } }
         function passwordUiText779(t) { return String(t || '').replaceAll('認領碼', '密碼').replaceAll('一次性碼', '一次性密碼').replaceAll('認領', '登入').replaceAll('PIN', '密碼'); }
         // v780：舊暱稱未設密碼，第一次由玩家自己設定密碼攞返個名（後台 authVersion 3）；舊後台回 legacy_no_pin 時唔好嚇親玩家
@@ -8145,7 +8169,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
         }
 
-        async function fetchLeaderboardRows(force = false) {
+        async function fetchLeaderboardRows(force = false, skipPending1024 = false) {
             const statusEl = document.getElementById('lb-status-msg');
             if (!force) {
                 try {
@@ -8157,6 +8181,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                         if (Array.isArray(cached.leaderboardBoss)) lbBossRows904 = cached.leaderboardBoss;
                         lbBossBoardVersion904 = Number(cached.bossBoardVersion || lbBossBoardVersion904 || 0);
                         showLbBoard775(lbBoardTab775);
+                        if (!skipPending1024 && pendingLbScore821) processPendingQueue1024().then(r1024 => { if (r1024.some(x => x.res.ok)) { try { sessionStorage.removeItem(LB_CACHE_KEY); } catch (_) {} fetchLeaderboardRows(true, true); } }).catch(() => {});
                         return;
                     }
                 } catch (_) {}
@@ -8177,17 +8202,14 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 } catch (_) {}
                 lbAllRows775 = rows;
                 showLbBoard775(lbBoardTab775);
-                // v904：後台更新完成後，自動補交之前保留嘅Boss擊殺紀錄（唔使玩家重打）。
-                if (lbBossBoardVersion904 >= 1 && pendingLbScore821 && pendingLbScore821.summary && pendingLbScore821.summary.boardMode === 'boss' && !window.__bossPendingRetry904) {
-                    window.__bossPendingRetry904 = true;
-                    const pendingBoss904 = pendingLbScore821;
-                    submitScoreToSheet({ ...pendingBoss904.summary }, pendingBoss904.nickname).then(res904 => {
-                        window.__bossPendingRetry904 = false;
-                        if (res904 && res904.ok) {
+                // v1024：開龍虎榜補交成條待交分隊列（唔止Boss隊頭）；猛神未開放嗰份保留跳過，元旦後再開榜自動補。
+                if (!skipPending1024 && pendingLbScore821) {
+                    processPendingQueue1024().then(r1024 => {
+                        if (r1024.some(x => x.res.ok)) {
                             try { sessionStorage.removeItem(LB_CACHE_KEY); } catch (_) {}
-                            fetchLeaderboardRows(true);
+                            fetchLeaderboardRows(true, true);
                         }
-                    }).catch(() => { window.__bossPendingRetry904 = false; });
+                    }).catch(() => {});
                 }
             } catch (_) {
                 if (statusEl) statusEl.textContent = '⚠️ 暫時未能讀取龍虎榜，請檢查網絡或稍後再試';
@@ -8460,15 +8482,12 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     setTimeout(refreshNicknameHeader, 1200);
                     if (pendingLbScore821) {
                         setMsg('✅ 密碼已生效，補上榜緊...', true);
-                        // v971：唔好補上榜前清走；逐份交，成功先清嗰份，失敗即停並保留餘下成績再試。
-                        let guard971 = 0;
-                        while (pendingLbScore821 && guard971++ < 20) {
-                            const pending821 = pendingLbScore821;
-                            const before971 = pendingFingerprint971(pending821);
-                            const res821 = await submitScoreToSheet(pending821.summary, pending821.nickname);
-                            setMsg(res821.ok ? '✅ 已補上榜：' + res821.message : '⚠️ 補上榜失敗：' + res821.message, res821.ok);
-                            if (!res821.ok || (pendingLbScore821 && pendingFingerprint971(pendingLbScore821) === before971)) break;
-                        }
+                        // v1024：成條隊列逐份交；猛神未開放保留跳過，後面分照交，訊息以成功嗰份為準。
+                        const results1024 = await processPendingQueue1024();
+                        const ok1024 = results1024.filter(x => x.res.ok);
+                        const bossHeld1024 = results1024.some(x => !x.res.ok && x.res.code === 'boss_not_open');
+                        if (ok1024.length) setMsg('✅ 已補上榜：' + ok1024[ok1024.length - 1].res.message + (bossHeld1024 ? '（魔化猛神成績已保留，元旦開放後開龍虎榜自動補上榜）' : ''), true);
+                        else if (results1024.length) setMsg('⚠️ 補上榜未成功：' + results1024[0].res.message, false);
                         try { sessionStorage.removeItem(LB_CACHE_KEY); } catch (_) {}
                     }
                 } else if (backendErrorCode971(data) === 'pin_already_set') {
