@@ -3394,7 +3394,7 @@
             bossOnly: true
         };
 
-        const MANGSHEN_BOSS_CFG926 = { id:'mangshenboss', name:'魔化猛神', style:'魔攻型Boss・豹撲爪傷流血＋召喚魔豹', skin:'#d97706', shirt:'#111827', shorts:'#111827', shoes:'#111827', hair:'#111827', hatType:'none', hp:1200, speed:235, atk:46 /* v1009 Boss中度加強 HP1200 傷害+15% */, specialName:'PDD亂舞空投', dashName:'召喚魔豹', dashShout:'出嚟啦，魔豹！', projType:'giant_pdd', projColor:'#22c55e', shout:'拼你媽呀！', bossOnly:true };
+        const MANGSHEN_BOSS_CFG926 = { id:'mangshenboss', name:'魔化猛神', style:'魔攻型Boss・豹撲爪傷流血＋召喚魔豹', skin:'#d97706', shirt:'#111827', shorts:'#111827', shoes:'#111827', hair:'#111827', hatType:'none', hp:1100, speed:235, atk:46 /* v1025 單挑HP1100、傷害-10%（2打1 HP2400/傷害不變） */, specialName:'PDD亂舞空投', dashName:'召喚魔豹', dashShout:'出嚟啦，魔豹！', projType:'giant_pdd', projColor:'#22c55e', shout:'拼你媽呀！', bossOnly:true };
         // v983 可玩版魔化猛神（平衡版）：單挑擊敗Boss永久解鎖；身高205px（v994跟返Boss）
         const MANGSHEN_PLAY_CFG983 = { ...MANGSHEN_BOSS_CFG926, name:'魔化猛神', style:'魔化形態・豹爪流血＋召喚魔豹', hp:600, speed:245, atk:36, specialName:'PDD亂舞空投（5包裹＋重爪・冷卻16秒）', dashName:'召喚魔豹', bossOnly:false, playable983:true };
 
@@ -3623,7 +3623,7 @@
             { id: 'mailboxboss', cfg: MAILBOX_BOSS_CFG843, name: '郵筒巨人', type: '坦克型', hp: 1320,
               special: '必殺「退件洪流」', locked: false,
               portraitCrop908: { frame: 0, x: 0, y: 0, w: 437, h: 405 } /* v911: full width, both hands complete; taller crop fills portrait box so bottom sits flush, no background strip */ },
-            { id: 'mangshen', cfg: MANGSHEN_BOSS_CFG926, name: '魔化猛神', type: '魔攻型', hp: 1200, special: '召喚魔豹', locked: true, teaser921: true /* v1003 locked跟伺服器時間，render/open時重算 */, portraitSrc921: MANGSHEN_PORTRAIT921 }, // v1002 正式版暫時鎖起，敬請期待；測試版照開
+            { id: 'mangshen', cfg: MANGSHEN_BOSS_CFG926, name: '魔化猛神', type: '魔攻型', hp: 1100, special: '召喚魔豹', locked: true, teaser921: true /* v1003 locked跟伺服器時間，render/open時重算 */, portraitSrc921: MANGSHEN_PORTRAIT921 }, // v1002 正式版暫時鎖起，敬請期待；測試版照開
             { id: 'boss-coming-soon-3', name: 'Coming soon', locked: true }
         ];
         function bossEntry908(id) {
@@ -7151,6 +7151,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             }
         }
 
+        // v1025：只限單挑魔化猛神Boss傷害×0.9（四捨五入）；2打1、可玩版、其他模式原值。
+        function mangSoloDmg1025(base, bossForm) { return (bossForm && game.mode === 'boss' && !game.boss2v1_962) ? Math.max(1, Math.round(base * 0.9)) : base; }
         function performMeleeHitCheck(attacker) {
             const isHulk = attacker.hulkTimer > 0;
             const isMikeFlyingKick = attacker.comboStep === 4 && attacker.cfg.id === 'mike';
@@ -7161,7 +7163,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             if ((attacker.bossCounterReach919 || 0) > 0) attacker.bossCounterReach919 = 0; // v919 反擊判定補償只用一次
             const reachZ = isRitaDive ? 0.20 : (isLawrenceDumbbell ? 0.19 : (attacker.comboStep === 4 && attacker.cfg.id === 'tom' ? 0.25 : (isHulk ? 0.20 : 0.16)));
             const atkMult = (isHulk ? 1.6 : (attacker.caffeineTimer > 0 ? 1.25 : 1)) * (attacker.loveBuffTimer > 0 ? 1.5 : 1);
-            const dmg = attacker.cfg.playable983 && attacker.comboStep>=1 && attacker.comboStep<=3 ? Math.round((attacker.comboStep===3?52:35)*atkMult) /* v999 可玩版普攻35/35/52（Boss不變） */ : Math.round(attacker.cfg.atk * atkMult * ((attacker.cfg.id === 'ben' && attacker.comboStep === 21) ? 1.25 : (isMikeFlyingKick ? 0.75 : (isRitaDive ? 1.5 : (attacker.comboStep === 4 ? 1.45 : (attacker.comboStep === 3 ? 1.3 : 0.9))))));
+            const dmg = mangSoloDmg1025(attacker.cfg.playable983 && attacker.comboStep>=1 && attacker.comboStep<=3 ? Math.round((attacker.comboStep===3?52:35)*atkMult) : Math.round(attacker.cfg.atk * atkMult * ((attacker.cfg.id === 'ben' && attacker.comboStep === 21) ? 1.25 : (isMikeFlyingKick ? 0.75 : (isRitaDive ? 1.5 : (attacker.comboStep === 4 ? 1.45 : (attacker.comboStep === 3 ? 1.3 : 0.9)))))), attacker.cfg.id === 'mangshenboss' && !attacker.cfg.playable983); // v1025 普攻/重擊通用路徑；可玩版35/35/52不變
 
             game.fighters.forEach(target => {
                 if (target === attacker || target.team === attacker.team || target.hp <= 0) return;
@@ -9536,7 +9538,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 p2.maxHp = Math.round(oppCfg.hp * 1.5);
                 p2.hp = p2.maxHp;
             }
-            if (game.mode === 'boss' && oppCfg.id === 'mangshenboss') { p2.maxHp=game.boss2v1_962?2400:1200 /* v1009 */; p2.hp=p2.maxHp; p2.facing=-1; game.entrance926={start:performance.now()}; game.mangPanther926=null; game.mangParcels969=[]; p2.mangLuck989=null; p2.mangLuck989Rolled=false; } // v969 必殺包裹重置；v989 幸運回血每局重置
+            if (game.mode === 'boss' && oppCfg.id === 'mangshenboss') { p2.maxHp=game.boss2v1_962?2400:1100 /* v1025 單挑1100／2打1 2400不變 */; p2.hp=p2.maxHp; p2.facing=-1; game.entrance926={start:performance.now()}; game.mangPanther926=null; game.mangParcels969=[]; p2.mangLuck989=null; p2.mangLuck989Rolled=false; } // v969 必殺包裹重置；v989 幸運回血每局重置
             if (game.mode === 'boss' && oppCfg.id === 'mailboxboss') {
                 // v972：直入Boss HP固定1320；闖關唔會遇到Boss
                 p2.maxHp = MAILBOX_BOSS_CFG843.hp;
@@ -13784,8 +13786,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             if(!target969||target969===ai||target969.team===ai.team||target969.hp<=0||target969.stealthTimer>0||target969.state==='KNOCKDOWN') return;
                             if(Math.abs(target969.x-pc969.x)<=105&&Math.abs(target969.zNorm-pc969.zNorm)<=0.20&&target969.y<=35){
                                 const knock969=Math.sign(target969.x-pc969.x)||ai.facing;
-                                if(target969.isGuarding&&target969.guardBreakTimer<=0){ const gd983=ai.cfg.playable983?5:5; target969.takeHit(gd983,-target969.facing*220,0,false); spawnTextPopup(target969.x,target969.y+118,target969.zNorm,'📦 格擋PDD包裹 -'+gd983,'#7dd3fc'); }
-                                else if(target969.invulnTimer<=0&&target969.shieldTimer<=0){ const pd983=ai.cfg.playable983?18:16 /* v1009 Boss包裹14→16 */; target969.takeHit(pd983,knock969*360,300,true); spawnTextPopup(target969.x,target969.y+126,target969.zNorm,'📦 PDD包裹砸中 -'+pd983+'！','#86efac'); } 
+                                if(target969.isGuarding&&target969.guardBreakTimer<=0){ const gd983=mangSoloDmg1025(ai.cfg.playable983?5:5,!ai.cfg.playable983); target969.takeHit(gd983,-target969.facing*220,0,false); spawnTextPopup(target969.x,target969.y+118,target969.zNorm,'📦 格擋PDD包裹 -'+gd983,'#7dd3fc'); }
+                                else if(target969.invulnTimer<=0&&target969.shieldTimer<=0){ const pd983=mangSoloDmg1025(ai.cfg.playable983?18:16,!ai.cfg.playable983) /* v1025 單挑包裹16→14 */; target969.takeHit(pd983,knock969*360,300,true); spawnTextPopup(target969.x,target969.y+126,target969.zNorm,'📦 PDD包裹砸中 -'+pd983+'！','#86efac'); } 
                             }
                         });
                     }
@@ -13842,10 +13844,10 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                         if(!target969||target969===ai||target969.team===ai.team||target969.hp<=0||target969.stealthTimer>0||target969.state==='KNOCKDOWN') return;
                         if(Math.abs(target969.x-ai.x)<=175&&Math.abs(target969.zNorm-ai.zNorm)<=0.24&&target969.y<=90){
                             const guarded969=target969.isGuarding&&target969.guardBreakTimer<=0&&target969.facing===-ai.facing;
-                            if(guarded969){ const gd983=ai.cfg.playable983?8:8; target969.takeHit(gd983,ai.facing*340,0,false); spawnTextPopup(target969.x,target969.y+122,target969.zNorm,'🛡️ 格擋重爪 -'+gd983,'#7dd3fc'); }
+                            if(guarded969){ const gd983=mangSoloDmg1025(ai.cfg.playable983?8:8,!ai.cfg.playable983); target969.takeHit(gd983,ai.facing*340,0,false); spawnTextPopup(target969.x,target969.y+122,target969.zNorm,'🛡️ 格擋重爪 -'+gd983,'#7dd3fc'); }
                             else if(target969.invulnTimer<=0&&target969.shieldTimer<=0){
                                 const hpBefore969=target969.hp;
-                                const fd983=ai.cfg.playable983?60:48 /* v1009 Boss重爪42→48 */; target969.takeHit(fd983,ai.facing*620,620,true); 
+                                const fd983=mangSoloDmg1025(ai.cfg.playable983?60:48,!ai.cfg.playable983) /* v1025 單挑重爪48→43 */; target969.takeHit(fd983,ai.facing*620,620,true); 
                                 if(target969.hp<hpBefore969){ mangBleed926(target969,ai.cfg.playable983); mangMark926(target969,'claw',ai.facing<0); mangMark926(target969,'claw',ai.facing>0); }
                                 spawnTextPopup(target969.x,target969.y+138,target969.zNorm,'🐆 PDD亂舞・重爪擊飛 -'+fd983+'！','#86efac');
                             }
@@ -13862,7 +13864,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             if(ai && ai.cfg && ai.cfg.id==='mangshenboss'){
                 if(game.entrance926 && !ai.cfg.playable983){ if((performance.now()-game.entrance926.start)/1000>=5.9) game.entrance926=null; return {x:0,z:0,dash:false,guard:false}; }
                 // bleed ticks
-                game.fighters.forEach(f=>{ if(f&&f.bleed926&&f.hp>0){ f.bleed926.t-=dt; f.bleed926.tick-=dt; if(f.bleed926.tick<=0){ const bd950=f.bleed926.play983?((f.mangTrack950>0)?3:2):((f.mangTrack950>0)?4:3);  f.bleed926.tick=(f.mangTrack950>0)?0.3:0.5; f.hp=Math.max(0,f.hp-bd950); if(f.cfg&&f.cfg.id==='man'){(game.ambulances||[]).forEach(amb986=>{if(amb986.owner===f&&!amb986.interrupted986&&amb986.healTicksDone<3){amb986.interrupted986=true;spawnTextPopup(f.x,f.y+118,f.zNorm,'🚑 救援被打斷！','#fca5a5');}});} spawnTextPopup(f.x,f.y+96,f.zNorm,'🩸 流血 -'+bd950,'#f87171'); } if(f.bleed926.t<=0) f.bleed926=null; } });
+                game.fighters.forEach(f=>{ if(f&&f.bleed926&&f.hp>0){ f.bleed926.t-=dt; f.bleed926.tick-=dt; if(f.bleed926.tick<=0){ const bd950=mangSoloDmg1025(f.bleed926.play983?((f.mangTrack950>0)?3:2):((f.mangTrack950>0)?4:3),!f.bleed926.play983); /* v1025 流血3/4×0.9四捨五入仍3/4 */ f.bleed926.tick=(f.mangTrack950>0)?0.3:0.5; f.hp=Math.max(0,f.hp-bd950); if(f.cfg&&f.cfg.id==='man'){(game.ambulances||[]).forEach(amb986=>{if(amb986.owner===f&&!amb986.interrupted986&&amb986.healTicksDone<3){amb986.interrupted986=true;spawnTextPopup(f.x,f.y+118,f.zNorm,'🚑 救援被打斷！','#fca5a5');}});} spawnTextPopup(f.x,f.y+96,f.zNorm,'🩸 流血 -'+bd950,'#f87171'); } if(f.bleed926.t<=0) f.bleed926=null; } });
                 game.fighters.forEach(f=>{ if(f&&f.mangTrack950>0) f.mangTrack950=Math.max(0,f.mangTrack950-dt); }); (game.mangMarks926||[]).forEach(m=>m.life-=dt); game.mangMarks926=(game.mangMarks926||[]).filter(m=>m.life>0);
                 // v991 Tea Break回血（Boss專用，可玩版冇）：血量首次跌到10%或以下擲一次骰，80%觸發，只出一次，唔中成場唔再觸發
                 if(!ai.cfg.playable983 && game.mode==='boss'){
@@ -13901,8 +13903,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     if(!w.hitDone && player && player.hp>0 && player.isGrounded && player.state!=='KNOCKDOWN' && Math.abs(player.x-w.x)>=120 && Math.abs(player.x-w.x)<=360 && Math.abs(player.zNorm-w.zNorm)<0.34 && w.r>=Math.abs(player.x-w.x)){
                         w.hitDone=true;
                         const guarded931=player.isGuarding && player.facing===-w.facing;
-                        if(guarded931){ player.takeHit(8,w.facing*320,0,false); spawnTextPopup(player.x,player.y+120,player.zNorm,'🛡️ 格擋地震波 -8','#7dd3fc'); }
-                        else if(player.invulnTimer<=0 && player.shieldTimer<=0){ const wd983=w.play983?24:32 /* v1009 Boss震波28→32 */; player.takeHit(wd983,w.facing*560,580,true); spawnTextPopup(player.x,player.y+132,player.zNorm,'💥 地震波 -'+wd983+' 擊飛！','#facc15'); } 
+                        if(guarded931){ const gd1025=mangSoloDmg1025(8,!w.play983); player.takeHit(gd1025,w.facing*320,0,false); spawnTextPopup(player.x,player.y+120,player.zNorm,'🛡️ 格擋地震波 -'+gd1025,'#7dd3fc'); }
+                        else if(player.invulnTimer<=0 && player.shieldTimer<=0){ const wd983=mangSoloDmg1025(w.play983?24:32,!w.play983) /* v1025 單挑震波32→29 */; player.takeHit(wd983,w.facing*560,580,true); spawnTextPopup(player.x,player.y+132,player.zNorm,'💥 地震波 -'+wd983+' 擊飛！','#facc15'); } 
                         game.hitStopTimer=Math.max(game.hitStopTimer||0,0.07); game.shakeTimer=Math.max(game.shakeTimer||0,0.35); game.shakePower=18;
                     }
                 }); game.mangWaves926=(game.mangWaves926||[]).filter(w=>w.life>0);
@@ -13957,8 +13959,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             const bite=Math.random()<0.5; p.mode=bite?'bite':'claw'; p.modeT=0.16; p.facing=px948>=p.x?1:-1; // v938 短暫出招格後即閃，唔停留
                             if(player.state!=='KNOCKDOWN'){
                                 const guarded=player.isGuarding && player.facing===-p.facing;
-                                if(player.stealthTimer<=0 && !guarded && player.invulnTimer<=0 && player.shieldTimer<=0){ player.takeHit(p.play983?(bite?36:26):(bite?35:25) /* v1009 Boss魔豹22/30→25/35 */,0,0,false); if(bite) mangBleed926(player,p.play983);  mangMark926(player,bite?'teeth':'claw',p.facing<0); spawnTextPopup(px948,player.y+112,pz948,bite?'🐆 魔豹撲咬！':'🐆 魔豹揮抓！','#4ade80'); if(player.hp>0) player.applyStun(1.5,0,'💫 魔豹命中・暈眩1.5秒！',p.x);  } // v941 黑豹命中未格擋暈眩1.5秒，格擋唔暈
-                                else if(guarded){ player.takeHit(4,0,0,false); } // v938 格擋都唔推撞
+                                if(player.stealthTimer<=0 && !guarded && player.invulnTimer<=0 && player.shieldTimer<=0){ player.takeHit(mangSoloDmg1025(p.play983?(bite?36:26):(bite?35:25),!p.play983) /* v1025 單挑魔豹揮抓25→23、撲咬35→32 */,0,0,false); if(bite) mangBleed926(player,p.play983);  mangMark926(player,bite?'teeth':'claw',p.facing<0); spawnTextPopup(px948,player.y+112,pz948,bite?'🐆 魔豹撲咬！':'🐆 魔豹揮抓！','#4ade80'); if(player.hp>0) player.applyStun(1.5,0,'💫 魔豹命中・暈眩1.5秒！',p.x);  } // v941 黑豹命中未格擋暈眩1.5秒，格擋唔暈
+                                else if(guarded){ player.takeHit(mangSoloDmg1025(4,!p.play983),0,0,false); } // v938 格擋都唔推撞；v1025 4×0.9四捨五入仍4
                             }
                         }
                     } else if(p.phase934==='retreat'){
@@ -14020,8 +14022,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                         if(player&&player.hp>0&&player.isGrounded&&Math.abs(player.x-ai.x)<140&&Math.abs(player.zNorm-ai.zNorm)<0.34&&player.state!=='KNOCKDOWN'){
                             const direct=true;
                             const guarded=player.isGuarding&&player.facing===-ai.facing;
-                            if(guarded) player.takeHit(8,ai.facing*320,0,false);
-                            else if(player.invulnTimer<=0&&player.shieldTimer<=0){ const hd983=ai.cfg.playable983?42:63 /* v1009 Boss重擊55→63 */; player.takeHit(hd983,ai.facing*580,600,true); spawnTextPopup(player.x,player.y+132,player.zNorm,'💥 重拍 -'+hd983+' 擊飛！','#facc15');  game.hitStopTimer=Math.max(game.hitStopTimer||0,0.08); }
+                            if(guarded) player.takeHit(mangSoloDmg1025(8,!ai.cfg.playable983),ai.facing*320,0,false);
+                            else if(player.invulnTimer<=0&&player.shieldTimer<=0){ const hd983=mangSoloDmg1025(ai.cfg.playable983?42:63,!ai.cfg.playable983) /* v1025 單挑重拍63→57 */; player.takeHit(hd983,ai.facing*580,600,true); spawnTextPopup(player.x,player.y+132,player.zNorm,'💥 重拍 -'+hd983+' 擊飛！','#facc15');  game.hitStopTimer=Math.max(game.hitStopTimer||0,0.08); }
                         }
                     }
                     return {x:0,z:0,dash:false,guard:false};
@@ -16645,7 +16647,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const info = document.createElement('div'); info.className = 'boss908-info';
                 info.textContent = entry.id==='mangshen' ? (entry.locked ? '元旦開放' : '魔豹・追蹤・PDD空投') : entry.teaser921 ? '敬請期待' : entry.locked ? '新Boss籌備中' : '318・退件洪流'; /* v1002 */ card.appendChild(info);
                 const info2 = document.createElement('div'); info2.className = 'boss908-info';
-                info2.textContent = entry.id==='mangshen' ? (entry.locked ? '暫時鎖起' : '魔攻型・HP1000') : entry.teaser921 ? 'Coming soon' : entry.locked ? '敬請期待' : (entry.type + '・HP' + entry.hp); /* v1002 */ card.appendChild(info2);
+                info2.textContent = entry.id==='mangshen' ? (entry.locked ? '暫時鎖起' : '魔攻型・HP'+entry.hp) : entry.teaser921 ? 'Coming soon' : entry.locked ? '敬請期待' : (entry.type + '・HP' + entry.hp); /* v1002 */ card.appendChild(info2);
                 const cta = document.createElement('div'); cta.className = 'boss908-cta';
                 cta.textContent = entry.locked ? (entry.id === 'mangshen' ? '🔒 元旦開放' : 'Coming soon') : '挑戰'; /* v1002 猛神鎖起顯示敬請期待 */ card.appendChild(cta);
                 card.addEventListener('click', () => {
