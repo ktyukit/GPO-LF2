@@ -3414,12 +3414,16 @@
             normal: { label:'中等', block:null, think:1.00, react:1.00, punish:0.82, antiair:0.78, wake:1.00, skill:1.00, normal:1.00, follow:0.90, turtle:1.55, approach:1.00 },
             shura:  { label:'修羅', block:0.75, think:0.70, react:0.65, punish:0.93, antiair:0.92, wake:1.60, skill:1.30, normal:1.00, follow:0.96, turtle:1.85, approach:1.25 }
         };
+        // v1026（Uy）：郵筒巨人AI行為調到中等80%（第一Boss唔好太大壓迫感）；HP1320/傷害/冷卻/霸體/紫盾/回血全部不變。
+        // 機率全部中等×0.8（格擋stage5 62%→49.6%），think/react×1.25慢返；只限mailboxboss，猛神Boss照舊中等參數。
+        const MAILBOX_AI1026 = { label:'中等80%', block:0.496, think:1.25, react:1.25, punish:0.656, antiair:0.624, wake:0.80, skill:0.80, normal:0.80, follow:0.72, turtle:1.24, approach:0.80 };
         let diff1010 = 'normal';
         try { const saved1010 = localStorage.getItem('gpo_diff1010'); if (DIFF1010_TABLE[saved1010]) diff1010 = saved1010; } catch (_) {}
         let challengeDiff1013 = 'normal'; // v1013 挑戰專用難度選擇（新手/中等），同1vs1選擇分開記
         try { const savedCh1013 = localStorage.getItem('gpo_challenge_diff1013'); if (savedCh1013 === 'easy' || savedCh1013 === 'normal') challengeDiff1013 = savedCh1013; } catch (_) {}
         function diffParamsForAI1010(ai){
             // v1013 挑戰用挑戰專用難度（新手/中等）；Boss/連線一律中等；2vs2隊友固定中等
+            if (ai && ai.cfg && ai.cfg.id === 'mailboxboss') return MAILBOX_AI1026; // v1026 郵筒巨人專屬中等80%，唔影響猛神/角色AI
             if (game.mode === 'challenge') return DIFF1010_TABLE[challengeDiff1013] || DIFF1010_TABLE.normal;
             if (!ai || game.mode === 'boss' || game.mode === 'online') return DIFF1010_TABLE.normal;
             if (game.mode === 'team2v2' && ai.team === 0) return DIFF1010_TABLE.normal;
@@ -5468,7 +5472,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     game.projectiles.push({ owner: this, type: 'betty_link', color: '#818cf8', x: this.x + this.facing * 58, y: this.y + 78, zNorm: this.zNorm, vx: this.facing * 680, vy: 0, vz: 0, gravity: 0, damage: 10, life: 0.62, delay: 0.12, rot: 0, facing: this.facing });
                     return true;
                 }
-                if (kind === 'mailboxboss') { // v902 chok「地址不詳」：唔再飛貼紙，紅色退件印章0.16秒後直接拍喺目標身上；100%命中、唔扣血、左右反轉3秒，格擋/護盾都擋唔到
+                if (kind === 'mailboxboss') { // v1027 chok「地址不詳」：紅色退件印章0.16秒後拍向目標；60%命中、唔扣血、左右反轉3秒，格擋/護盾都擋唔到；40%唔中出Miss!，冷卻照食16秒
                     this.comboStep = 8; this.stateTimer = 0.52; this.vx = 0; this.vz = 0;
                     sfx.swing(); sfx.tone(620, 980, 0.14, 'triangle', 0.16);
                     spawnTextPopup(this.x - this.facing * 36, this.y + 150, this.zNorm, '「地址不詳！」', '#fef08a', { isShout: true, life: 1.25, scale: 1.25 });
@@ -6132,7 +6136,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     spawnShockwaveRing(this.x + this.facing * 20, this.y + 44, this.zNorm, '#facc15', 74, 0.26);
                     spawnHitSparks(this.x + this.facing * 22, this.y + 44, this.zNorm, '#fde047', 16);
                     spawnTextPopup(this.x, this.y + 88, this.zNorm, '⚡ 精準格擋！+14MP', '#fde047');
-                    if (this.cfg.id === 'mailboxboss') { this.bossBlockCounter872 = Math.max(0.45, (this.bossDownGuard877 || 0) + 0.45); this.bossBlockCounterDelay872 = 0.15; } // v872/v877 紫盾期間唔即刻取消格擋，尾段先反擊
+                    if (this.cfg.id === 'mailboxboss') { this.bossBlockCounter872 = Math.max(0.45, (this.bossDownGuard877 || 0) + 0.45); this.bossBlockCounterDelay872 = 0.1875; } // v872/v877 紫盾期間唔即刻取消格擋，尾段先反擊；v1026 反擊延遲0.15→0.1875秒
                     return true;
                 }
 
@@ -6167,7 +6171,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     sfx.block();
                     spawnHitSparks(this.x + this.facing * 20, this.y + 44, this.zNorm, '#38bdf8', 10);
                     spawnTextPopup(this.x, this.y + 82, this.zNorm, chipDmg > 0 ? `🛡️ 格擋 -${chipDmg}` : '🛡️ 格擋！', '#7dd3fc');
-                    if (this.cfg.id === 'mailboxboss') { this.bossBlockCounter872 = Math.max(0.45, (this.bossDownGuard877 || 0) + 0.45); this.bossBlockCounterDelay872 = 0.15; } // v872/v877 成功格擋後近身反擊（紫盾尾段先出，破防唔反擊）
+                    if (this.cfg.id === 'mailboxboss') { this.bossBlockCounter872 = Math.max(0.45, (this.bossDownGuard877 || 0) + 0.45); this.bossBlockCounterDelay872 = 0.1875; } // v872/v877 成功格擋後近身反擊（紫盾尾段先出，破防唔反擊）；v1026 反擊延遲0.15→0.1875秒
                 }
                 return true;
             }
@@ -6332,7 +6336,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             // v919: 霸體企穩保證反擊——對手喺175px同lane內即刻排入格擋反擊queue，唔使等AI諗招擲骰；必殺鎖定/KO唔排
                             if (this.hp > 0 && !this.isBossSpecialLocked903() && this.state !== 'SPECIAL' && this.state !== 'KNOCKDOWN') {
                                 const foe919 = (game.fighters || []).find(f => f && f !== this && f.team !== this.team && f.hp > 0 && Math.abs(f.x - this.x) <= 175 && Math.abs(f.zNorm - this.zNorm) <= 0.22);
-                                if (foe919) { this.bossBlockCounter872 = Math.max(this.bossBlockCounter872 || 0, 0.60); this.bossBlockCounterDelay872 = 0.15; }
+                                if (foe919) { this.bossBlockCounter872 = Math.max(this.bossBlockCounter872 || 0, 0.60); this.bossBlockCounterDelay872 = 0.1875; } // v1026 反擊延遲0.15→0.1875秒
                             }
                         }
                     }
@@ -6477,18 +6481,20 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 if (this.invulnTimer > 0) this.invulnTimer -= dt;
                 if ((this.reverseControls901 || 0) > 0) this.reverseControls901 = this.hp > 0 ? Math.max(0, this.reverseControls901 - dt) : 0; // v902
                 if ((this.returnStamp902 || 0) > 0) this.returnStamp902 = this.hp > 0 ? Math.max(0, this.returnStamp902 - dt) : 0; // v902 紅印跟反轉3秒
-                if (this.bossStampPending902) { // v902 印章拍落判定：100%命中唔扣血；格擋/護盾/無敵/潛行/倒地都擋唔到
+                if (this.bossStampPending902) { // v1027 印章拍落判定：60%命中唔扣血；格擋/護盾/無敵/潛行/倒地都擋唔到；唔中唔反轉、玩家頭上出Miss!
                     const pend902 = this.bossStampPending902; pend902.timer -= dt;
                     if (this.hp <= 0) this.bossStampPending902 = null;
                     else if (pend902.timer <= 0) {
                         this.bossStampPending902 = null;
                         const target902 = pend902.target;
                         const dx902 = target902 ? (target902.x - this.x) * this.facing : 9999;
-                        if (target902 && target902.hp > 0 && dx902 >= -50 && dx902 <= 700 && Math.abs(target902.zNorm - this.zNorm) <= 0.28) {
+                        if (target902 && target902.hp > 0 && dx902 >= -50 && dx902 <= 700 && Math.abs(target902.zNorm - this.zNorm) <= 0.28 && Math.random() >= 0.60) { // v1027 40%唔中
+                            spawnTextPopup(target902.x, target902.y + 140, target902.zNorm, 'Miss!', '#e5e7eb', { life: 1.0, scale: 1.25 }); // v1027 玩家頭上Miss!，唔反轉
+                        } else if (target902 && target902.hp > 0 && dx902 >= -50 && dx902 <= 700 && Math.abs(target902.zNorm - this.zNorm) <= 0.28) { // v1027 60%命中
                             spawnShockwaveRing(target902.x, target902.y + 58, target902.zNorm, '#ef4444', 88, 0.32);
                             spawnHitSparks(target902.x, target902.y + 62, target902.zNorm, '#fca5a5', 18);
                             sfx.tone(180, 70, 0.16, 'square', 0.18); sfx.tone(760, 1180, 0.13, 'triangle', 0.13);
-                            target902.reverseControls901 = 3.0; target902.returnStamp902 = 3.0; // v902 100%命中、唔扣血
+                            target902.reverseControls901 = 3.0; target902.returnStamp902 = 3.0; // v1027 60%命中、唔扣血
                             spawnTextPopup(target902.x, target902.y + 112, target902.zNorm, '↔ 地址不詳・左右反轉 3.0s！', '#fde68a');
                         }
                     }
@@ -6803,7 +6809,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                             if (sp878.tickTimer <= 0 && sp878.tick < 8) {
                                 sp878.tickTimer = 0.20; sp878.tick += 1;
                                 const final878 = sp878.tick >= 8;
-                                const dmg878 = final878 ? 25 : 10; // v878 7×10+25=95全中
+                                const dmg878 = mailboxDmg1027(final878 ? 25 : 10); // v1027 退件洪流7×8+20=76全中（原7×10+25=95×0.8）
                                 game.fighters.forEach(target => {
                                     if (!target || target === this || target.team === this.team || target.hp <= 0 || target.stealthTimer > 0) return;
                                     const dx878 = (target.x - this.x) * this.facing;
@@ -6840,7 +6846,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                         game.projectiles.push({ owner: this, type: 'pp7_box', color: '#ffffff', x: sx850, y: sy850, zNorm: this.zNorm,
                             vx: (tx850 - sx850) / flight850, vy: (42 - sy850 + 0.5 * grav850 * flight850 * flight850) / flight850,
                             vz: ((this.pp7TargetZ850 || this.zNorm) - this.zNorm) / flight850, gravity: grav850,
-                            damage: 38, waveDamage: 26, facing: this.facing, life: 2.2, rot: 0, age: 0, landed: false, hitTargets: new Set() });
+                            damage: mailboxDmg1027(38), waveDamage: mailboxDmg1027(26), /* v1027 PP7箱38→30、地震波26→21 */ facing: this.facing, life: 2.2, rot: 0, age: 0, landed: false, hitTargets: new Set() });
                         spawnTextPopup(this.x - this.facing * 36, 118, this.zNorm, '「自己報關啦！」', '#fef08a', { isShout: true, life: 1.40, scale: 1.30 }); // v871 PP7掟出手一刻講對白
                         sfx.swing();
                     }
@@ -6867,8 +6873,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                                 if (!target || target === this || target.team === this.team || target.hp <= 0 || target.stealthTimer > 0) return;
                                 const direct857 = Math.abs(target.x - hx857) <= 108 && Math.abs(target.zNorm - this.zNorm) <= 0.22 && target.y <= 125;
                                 const wave857 = !direct857 && target.y <= 24 && Math.abs(target.x - hx857) <= 240 && Math.abs(target.zNorm - this.zNorm) <= 0.24;
-                                if (direct857) target.takeHit(52, this.facing * 600, 620, true); // v857 錘面直擊52擊飛
-                                else if (wave857) target.takeHit(30, (Math.sign(target.x - hx857) || this.facing) * 540, 560, true); // v857 衝擊波30擊飛，跳起可避
+                                if (direct857) target.takeHit(mailboxDmg1027(52), this.facing * 600, 620, true); // v1027 錘面直擊52→42擊飛
+                                else if (wave857) target.takeHit(mailboxDmg1027(30), (Math.sign(target.x - hx857) || this.facing) * 540, 560, true); // v1027 衝擊波30→24擊飛，跳起可避
                             });
                         }
                     }
@@ -7153,6 +7159,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
 
         // v1025：只限單挑魔化猛神Boss傷害×0.9（四捨五入）；2打1、可玩版、其他模式原值。
         function mangSoloDmg1025(base, bossForm) { return (bossForm && game.mode === 'boss' && !game.boss2v1_962) ? Math.max(1, Math.round(base * 0.9)) : base; }
+        // v1027：郵筒巨人全部傷害×0.8（四捨五入，單一乘數唔雙重縮放）；HP1320/atk42設定/AI/冷卻不變，格擋削血跟已減傷害自動縮。
+        function mailboxDmg1027(base) { return Math.max(1, Math.round(base * 0.8)); }
         function performMeleeHitCheck(attacker) {
             const isHulk = attacker.hulkTimer > 0;
             const isMikeFlyingKick = attacker.comboStep === 4 && attacker.cfg.id === 'mike';
@@ -7163,7 +7171,8 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
             if ((attacker.bossCounterReach919 || 0) > 0) attacker.bossCounterReach919 = 0; // v919 反擊判定補償只用一次
             const reachZ = isRitaDive ? 0.20 : (isLawrenceDumbbell ? 0.19 : (attacker.comboStep === 4 && attacker.cfg.id === 'tom' ? 0.25 : (isHulk ? 0.20 : 0.16)));
             const atkMult = (isHulk ? 1.6 : (attacker.caffeineTimer > 0 ? 1.25 : 1)) * (attacker.loveBuffTimer > 0 ? 1.5 : 1);
-            const dmg = mangSoloDmg1025(attacker.cfg.playable983 && attacker.comboStep>=1 && attacker.comboStep<=3 ? Math.round((attacker.comboStep===3?52:35)*atkMult) : Math.round(attacker.cfg.atk * atkMult * ((attacker.cfg.id === 'ben' && attacker.comboStep === 21) ? 1.25 : (isMikeFlyingKick ? 0.75 : (isRitaDive ? 1.5 : (attacker.comboStep === 4 ? 1.45 : (attacker.comboStep === 3 ? 1.3 : 0.9)))))), attacker.cfg.id === 'mangshenboss' && !attacker.cfg.playable983); // v1025 普攻/重擊通用路徑；可玩版35/35/52不變
+            const dmgRaw1027 = mangSoloDmg1025(attacker.cfg.playable983 && attacker.comboStep>=1 && attacker.comboStep<=3 ? Math.round((attacker.comboStep===3?52:35)*atkMult) : Math.round(attacker.cfg.atk * atkMult * ((attacker.cfg.id === 'ben' && attacker.comboStep === 21) ? 1.25 : (isMikeFlyingKick ? 0.75 : (isRitaDive ? 1.5 : (attacker.comboStep === 4 ? 1.45 : (attacker.comboStep === 3 ? 1.3 : 0.9)))))), attacker.cfg.id === 'mangshenboss' && !attacker.cfg.playable983); // v1025 普攻/重擊通用路徑；可玩版35/35/52不變
+            const dmg = attacker.cfg.id === 'mailboxboss' ? mailboxDmg1027(dmgRaw1027) : dmgRaw1027; // v1027 郵筒普攻38/38/55→30/30/44
 
             game.fighters.forEach(target => {
                 if (target === attacker || target.team === attacker.team || target.hp <= 0) return;
@@ -9337,7 +9346,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 ai.cfg.id !== 'ben' && player.hp > 0 && player.state !== 'KNOCKDOWN' && distX < 140 && Math.abs(dz) < 0.24) {
                 if (ai._comboFollow1008 !== ai.comboStep) {
                     ai._comboFollow1008 = ai.comboStep;
-                    const followP1008 = (human1005 && player.isGuarding && h1005.turtle > 0.42) ? Math.max(0.05, dp1010.follow - 0.50) : (player.isGuarding ? dp1010.follow - 0.25 : dp1010.follow); // v1010 中等=0.40/0.65/0.90照舊
+                    const followP1008 = (human1005 && player.isGuarding && h1005.turtle > 0.42) ? Math.max(0.05, dp1010.follow - 0.50) : (player.isGuarding ? (ai.cfg.id === 'mailboxboss' ? 0.52 : dp1010.follow - 0.25) : dp1010.follow); // v1010 中等=0.40/0.65/0.90照舊；v1026 郵筒跟進90%→72%、玩家格擋時65%→52%
                     if (Math.random() < followP1008) { ai.facing = dx > 0 ? 1 : -1; ai.triggerAttack(false); }
                 }
             } else if (ai.state !== 'ATTACK') ai._comboFollow1008 = 0;
@@ -9407,7 +9416,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                 const canUseProjSpecial = ai.cfg.id === 'mailboxboss' ? (distX >= 180 && distX <= 620 && Math.abs(dz) <= 0.24) : (ai.cfg.id !== 'rita' && ai.cfg.id !== 'mike' && ai.cfg.id !== 'man' && ai.cfg.id !== 'memo' && distX > 180 && distX < 460 && Math.abs(dz) < 0.14); // v878 Boss退件洪流中遠距離
                 if (ai.cfg.id === 'mailboxboss' && ai.hp > 0 && ai.hp < ai.maxHp * 0.60 && ai.dashCooldown <= 0 && !ai.bossPigeons891 &&
                     ai.isGrounded && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && ai.state !== 'HURT' && ai.state !== 'KNOCKDOWN' &&
-                    ai.guardBreakTimer <= 0 && ai.stunTimer <= 0 && (ai.aiGuardHoldTimer || 0) <= 0 && Math.random() < 0.80) { // v891 Boss低過60%血召喚信鴿，冷卻30秒
+                    ai.guardBreakTimer <= 0 && ai.stunTimer <= 0 && (ai.aiGuardHoldTimer || 0) <= 0 && Math.random() < 0.80 * dp1010.skill) { // v891 Boss低過60%血召喚信鴿，冷卻30秒；v1026 出招機率80%→64%
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
                 } else if (ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && (canUseSelfBuff || canUseAmbulance || canUseDrone || canUseCardMachine || canUseProjSpecial) && ai.mp >= 40 && ai.specialCooldown <= 0 && !repeatBlock1005('special') && Math.random() < Math.min(0.92, 0.70 * aggro770 * dp1010.skill) /* v1009 必殺冷卻完盡快出，v1010難度縮放 */) {
@@ -9430,9 +9439,9 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                     // v752: AI Tom魔法技潛行；中距離先隱身接近，已經潛行唔重複出
                     ai.facing = dx > 0 ? 1 : -1;
                     ai.triggerAttack(true);
-                } else if (ai.cfg.id === 'mailboxboss' && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && distX >= 130 && distX <= 310 && Math.abs(dz) < 0.25 && (ai.hammerCd857 || 0) <= 0 && Math.random() < 0.70) { // v857 Boss中近距離重擊查無此人錘
+                } else if (ai.cfg.id === 'mailboxboss' && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && distX >= 130 && distX <= 310 && Math.abs(dz) < 0.25 && (ai.hammerCd857 || 0) <= 0 && Math.random() < 0.70 * dp1010.skill) { // v857 Boss中近距離重擊查無此人錘；v1026 70%→56%
                     ai.hammerCd857 = 5.0; ai.triggerBossHammer857(player);
-                } else if (ai.cfg.id === 'mailboxboss' && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && distX >= 240 && distX <= 760 && Math.abs(dz) < 0.30 && (ai.pp7Cd850 || 0) <= 0 && Math.random() < 0.75) { // v850 Boss遠距離掉PP7
+                } else if (ai.cfg.id === 'mailboxboss' && ai.state !== 'ATTACK' && ai.state !== 'SPECIAL' && distX >= 240 && distX <= 760 && Math.abs(dz) < 0.30 && (ai.pp7Cd850 || 0) <= 0 && Math.random() < 0.75 * dp1010.skill) { // v850 Boss遠距離掉PP7；v1026 75%→60%
                     ai.pp7Cd850 = 3.2; ai.triggerBossPP7850(player);
                 } else if (ai.state !== 'SPECIAL' && distX < (ai.cfg.id === 'mailboxboss' ? 155 : 88) && Math.abs(dz) < (ai.cfg.id === 'mailboxboss' ? 0.17 : 0.15) /* v1009 普攻觸發範圍加大 */ /* v919 Boss近拳觸發對齊玩家普攻140px/lane0.16，封118-140死角 */ && Math.random() < 0.90 * (foe2v2_770 ? 0.85 : 1) * dp1010.normal /* v1009 普攻為主，v1010新手普攻疏啲 */ * (human1005 && player.isGuarding && h1005.turtle > 0.42 ? 0.3 : 1)) { // v843 Boss身闊，唔使貼到中心先識出普攻
                     ai.facing = dx > 0 ? 1 : -1;
@@ -14646,7 +14655,7 @@ if (fighter.id === 'rita' && RITA_PORTRAIT.complete && RITA_PORTRAIT.naturalWidt
                                         pr.waveHit.add(target);
                                         const dir850 = Math.sign(target.x - pr.x) || pr.facing || 1;
                                         spawnTextPopup(target.x, target.y + 104, target.zNorm, '🌋 地震波擊飛！', '#fdba74');
-                                        target.takeHit(pr.waveDamage || 26, dir850 * 520, 540, true);
+                                        target.takeHit(pr.waveDamage || mailboxDmg1027(26), dir850 * 520, 540, true);
                                     }
                                 });
                                 if (pr.landAge >= 0.95) { game.projectiles.splice(i, 1); }
